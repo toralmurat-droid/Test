@@ -17,5 +17,6 @@ One entry per reel: idea, hook, what we test, numbers after 48 h, lesson.
 ## REWORK 3 (2026-11-21 19:30): Murat wants reel 1 = an impactful intro to the game; no music fade at the end; place names Capitalized.
 APPROVED by Murat 2026-12-08 ("OK and continue posting after"). Meta access was blocked at first, fixed by Murat.
 POSTED 2026-12-08 13:10: reels/2026-11-22-intro (type: intro) https://www.instagram.com/reel/Dgr9_71NqZB/
-Next: village-rule Wed 12-09 18:00, vampire-eats Thu 12-10 18:00 (approved). Original plan order: 1 reels/2026-11-22-intro (intro montage, Sun 18:00), 2 reels/2026-11-23-village-rule (gameplay, Mon), 3 reels/2026-11-24-vampire-eats (characters, Tue).
+POSTED 2026-12-09 18:00: reels/2026-11-23-village-rule (type: gameplay) https://www.instagram.com/reel/DgvEF3YIe8E/
+Next: vampire-eats Thu 12-10 18:00 (approved). Original plan order: 1 reels/2026-11-22-intro (intro montage, Sun 18:00), 2 reels/2026-11-23-village-rule (gameplay, Mon), 3 reels/2026-11-24-vampire-eats (characters, Tue).
 QUEUED after those: reels/2026-11-25-desert-find (exploration, Fri 12-11; scheduled run posts it once 3 are posted).
