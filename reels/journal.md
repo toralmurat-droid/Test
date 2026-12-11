@@ -1,5 +1,14 @@
 # Promotion journal
 
+## WEEKLY REPORT Fri 2026-12-11 (week 1, first 4 posts)
+- Posts: intro (Mon 12-08), village-rule (Tue 12-09), vampire-eats (Wed 12-10), desert-find (Fri 12-11, just posted).
+- Numbers (12-11 17:09 Zurich): intro 91 views / 76 reach / 2 likes / 0 shares / avg watch 4.9 s (3 days);
+  village-rule 147 views / 115 reach / 4 likes / 1 share / 1 save / avg watch 7.0 s (47 h);
+  vampire-eats 115 views / 107 reach / 1 like / 1 share / avg watch 3.7 s (23 h). 0 comments overall. Followers: 2.
+- Best type: gameplay (village-rule: most views, best watch time, only save). Worst: intro montage (genre pitch).
+- Lesson: premise hook with one clear rule holds attention ~2x longer than a montage; questions have not pulled comments yet.
+- Next tests: mobs reel with a premise hook (sphinx / Mother Blob splits); community reel (/idea features); try a reply-bait question that is easier to answer (one-word answers).
+
 One entry per reel: idea, hook, what we test, numbers after 48 h, lesson.
 
 ## 2026-11-21 vampire-browser (reel 1)
@@ -21,3 +30,11 @@ POSTED 2026-12-09 18:00: reels/2026-11-23-village-rule (type: gameplay) https://
 POSTED 2026-12-10 18:00: reels/2026-11-24-vampire-eats (type: characters) https://www.instagram.com/reel/Dgxo3GQy2fV/
 3 approved reels posted: from here the daily promotion run posts on its own (desert-find first). Original plan order: 1 reels/2026-11-22-intro (intro montage, Sun 18:00), 2 reels/2026-11-23-village-rule (gameplay, Mon), 3 reels/2026-11-24-vampire-eats (characters, Tue).
 QUEUED after those: reels/2026-11-25-desert-find (exploration, Fri 12-11; scheduled run posts it once 3 are posted).
+
+## STATS 2026-12-11 (48 h)
+- intro (intro): 91 views, avg watch 4.9 s, 2 likes, 0 comments. village-rule (gameplay): 147 views, 7.0 s, 4 likes, 1 share, 1 save. vampire-eats (characters, 23 h): 115 views, 3.7 s, 1 like, 1 share.
+- Lesson: gameplay premise hook wins (views + watch time); montage/class reels lose viewers after ~4 s.
+
+## POSTED 2026-12-11 17:10: reels/2026-11-25-desert-find (type: exploration) https://www.instagram.com/reel/Dg0IDe7S8xt/
+- Hook 'there's a whole desert behind a portal', Kel Ashar music, 14.6 s. Test: exploration/discovery vs gameplay premise.
+- Next type: mobs (then community, updates).
