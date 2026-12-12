@@ -38,3 +38,14 @@ QUEUED after those: reels/2026-11-25-desert-find (exploration, Fri 12-11; schedu
 ## POSTED 2026-12-11 17:10: reels/2026-11-25-desert-find (type: exploration) https://www.instagram.com/reel/Dg0IDe7S8xt/
 - Hook 'there's a whole desert behind a portal', Kel Ashar music, 14.6 s. Test: exploration/discovery vs gameplay premise.
 - Next type: mobs (then community, updates).
+
+## STATS 2026-12-12 (17:09 Zurich)
+- vampire-eats (characters, 48 h): 115 views, avg watch 3.8 s, 1 like, 1 share (no growth after day 1).
+- desert-find (exploration, 24 h): 60 views / 57 reach, avg watch 3.4 s, 1 like, 0 comments: weakest start so far.
+- village-rule (gameplay, 3 days): 148 views, 7.0 s. Followers still 2.
+- Lesson: types ranked by watch time: gameplay 7.0 s > intro 5.2 s > characters 3.8 s > exploration 3.4 s. Walking/scenery without a rule or threat loses viewers fast; reach ~60-110 per post = IG test pool only, nothing broke out yet.
+
+## 2026-12-12 buried-guards (type: mobs)
+- Kharsun (desert), live fight: Sand-Dead + Sphinx Warriors attack the vampire; hook 'this buried city is still guarded'; music The Buried City from its swell (52.6 s); 5 cuts, ~12 s.
+- Test: mobs/threat premise vs exploration; caption question with a one-word answer ('sphinx or sand-dead?') to try to pull first comments.
+- Next type: community (then updates).
