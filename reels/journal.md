@@ -49,3 +49,5 @@ QUEUED after those: reels/2026-11-25-desert-find (exploration, Fri 12-11; schedu
 - Kharsun (desert), live fight: Sand-Dead + Sphinx Warriors attack the vampire; hook 'this buried city is still guarded'; music The Buried City from its swell (52.6 s); 5 cuts, ~12 s.
 - Test: mobs/threat premise vs exploration; caption question with a one-word answer ('sphinx or sand-dead?') to try to pull first comments.
 - Next type: community (then updates).
+POSTED 2026-12-12 17:33: reels/2026-12-12-buried-guards (type: mobs) https://www.instagram.com/reel/Dg2vag4sr0c/
+- Render note: Kharsun's well (58,482) drops the hero into the Undercity; keep routes 4+ tiles away (rows 484 west of x52, or 496).
