@@ -613,6 +613,21 @@ async function settle(k: string): Promise<boolean> {
   return !writing && !dirty.has(k);
 }
 
+const DAY = 86_400_000;
+/**
+ * The admin stats (/admin/stats, server/index.ts): accounts, saved heroes, accounts made in the last 7 days and, on
+ * Postgres, accounts saved (played) in the last 7 days (null on the JSON store, which keeps no write times).
+ */
+export async function accountCounts(now = Date.now()) {
+  const all = await backupAccounts();
+  const list = Object.values(all);
+  const heroes = list.reduce((n, a) => n + Object.keys(a?.heroes ?? {}).length, 0);
+  const new7d = list.filter((a) => (a?.created ?? 0) > now - 7 * DAY).length;
+  let active7d: number | null = null;
+  if (store.activeSince) { try { active7d = await store.activeSince(7 * DAY); } catch { active7d = null; } }
+  return { accounts: list.length, heroes, newAccounts7d: new7d, activeAccounts7d: active7d };
+}
+
 /** The admin backup, every account as stored (password hashes, never passwords). Shared mode reads the table (memory holds only some), with this server's held ones on top. */
 export async function backupAccounts(): Promise<Record<string, Account>> {
   if (!guard) return accounts;

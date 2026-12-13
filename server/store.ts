@@ -15,6 +15,8 @@ export interface Store<A> {
   loadOne?(key: string): Promise<A | undefined>;
   /** Persist these changed accounts (`all` is every account, for backends that write everything). */
   save(changed: Record<string, A>, all: Record<string, A>): Promise<void>;
+  /** Rows written in the last `ms` milliseconds (Postgres updated_at; the admin stats, server/accounts.ts accountCounts). */
+  activeSince?(ms: number): Promise<number>;
   /** Blocking write of everything (JSON only; used while shutting down). */
   saveSync?(all: Record<string, A>): void;
   /** Writes a row only when the key does not exist yet (true when it wrote): a brand-new account, never over another server's. */
@@ -114,6 +116,10 @@ export async function postgresStore<A>(url: string, importFrom?: string, table =
       return (r.rowCount ?? 0) > 0;
     },
     saveFenced: (changed, holder, prefix) => fencedUpdate(pool, changed, table, holder, prefix),
+    async activeSince(ms) {
+      const r = await pool.query<{ n: string }>(`SELECT count(*) AS n FROM ${table} WHERE updated_at > now() - ($1::double precision * interval '1 millisecond')`, [ms]);
+      return Number(r.rows[0]?.n ?? 0);
+    },
     async findBy(field, value, limit = 5) {
       const r = await pool.query<{ key: string; data: A }>(`SELECT key, data FROM ${table} WHERE data->>$1 = $2 ORDER BY key LIMIT $3`, [field, value, limit]);
       const out: Record<string, A> = {};
