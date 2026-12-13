@@ -94,6 +94,19 @@ app.get("/war.json", (_req, res) => {
 });
 // Ages (server/ageCross.ts): this server's slot, build, account version and classes, for the gateway's list of open Ages
 app.get(AGE_INFO_PATH, (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.json(ageInfo(BUILD)); });
+// Player numbers for the loading screen and the wiki (client/src/playerCount.ts): counts only, no names; cached a minute
+let playersCache: { at: number; body: { accounts: number; online: number } } | null = null;
+app.get("/players.json", async (_req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=60");
+  try {
+    if (!playersCache || Date.now() - playersCache.at > 60_000) {
+      const c = await accountCounts();
+      playersCache = { at: Date.now(), body: { accounts: c.accounts, online: onlineNow().accounts } };
+    }
+    res.json(playersCache.body);
+  } catch { res.sendStatus(503); }
+});
 // The player idea log (read-only), newest first
 app.get("/ideas.json", (_req, res) => { res.json(publicLog()); });
 

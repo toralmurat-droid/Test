@@ -3,6 +3,7 @@ import "./pixelfont.css";
 import "./skillsPage.css";
 import { installWeatheredFrames } from "./weathered";
 import { WIKI } from "./wikiPages";
+import { showPlayerCount } from "./playerCount";
 
 installWeatheredFrames();
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -13,3 +14,4 @@ document.getElementById("sk-main")!.innerHTML = WIKI.map((shelf) => `<section cl
     <div class="sk-text"><h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p></div>
   </a>`).join("")}</div>
 </section>`).join("");
+showPlayerCount(document.getElementById("wk-count"));

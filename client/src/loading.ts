@@ -3,6 +3,7 @@
 // and the painted ground around it is done, then it fades out. The "Game is upgrading!" notice
 // (reconnect.ts) sits above it, and the first quest banner waits for it to be gone (afterLoading).
 import { paintBonfire } from "./bonfireArt";
+import { showPlayerCount } from "./playerCount";
 
 export const FRAMES = 8, FW = 96, FH = 112; // bonfire art is 48x56 design units, drawn at 2 cells per unit
 const FADE_MS = 450;
@@ -55,8 +56,10 @@ export function showLoading(title = "Lighting the fires…") {
     `<div class="ld-title">${title}</div>` +
     `<div class="ld-bar"><div></div></div>` +
     `<div class="ld-step">Loading the art</div>` +
-    `<div class="ld-tip">${TIPS[Math.floor(Math.random() * TIPS.length)]}</div>`;
+    `<div class="ld-tip">${TIPS[Math.floor(Math.random() * TIPS.length)]}</div>` +
+    `<div class="ld-count"></div>`;
   document.body.appendChild(box);
+  showPlayerCount(box.querySelector<HTMLElement>(".ld-count"));
   fill = box.querySelector(".ld-bar > div");
   label = box.querySelector(".ld-step");
   const view = box.querySelector("canvas")!.getContext("2d")!;
