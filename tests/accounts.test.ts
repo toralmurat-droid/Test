@@ -84,3 +84,15 @@ test("accounts: reset codes expire and lock after 5 wrong tries", async () => {
   const code2 = /Code: (\d{6})/.exec(outbox.at(-1)!.text)![1];
   await assert.rejects(acc.resetPassword("Locky", code2, "newpass123", ip, t + 61_000 + 31 * 60_000), /too old/);
 });
+
+test("accounts: admin stats count accounts, heroes and new accounts", async () => {
+  const acc = await import("../server/accounts");
+  const before = await acc.accountCounts();
+  await acc.login("Counted", "longenough", "7.7.7.7");
+  acc.saveHero("Counted", "vampire", { color: 0, xp: 0, level: 1, kills: 0 } as any);
+  const after = await acc.accountCounts();
+  assert.equal(after.accounts, before.accounts + 1);
+  assert.equal(after.heroes, before.heroes + 1);
+  assert.equal(after.newAccounts7d, before.newAccounts7d + 1);
+  assert.equal(after.activeAccounts7d, null); // the JSON store keeps no write times
+});

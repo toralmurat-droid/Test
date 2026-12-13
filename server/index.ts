@@ -11,7 +11,7 @@ import { mountAgesStatus } from "./agesStatus";
 import { ageInfo } from "./ageCross";
 import { AGE_INFO_PATH } from "../shared/ageCross";
 import { flushIdeas, ideaLog, initIdeas, publicLog } from "./ideaStore";
-import { backupAccounts, flushFinal, initAccounts, peek, releaseAccounts, requestReset, resetPassword, setEmail } from "./accounts";
+import { accountCounts, backupAccounts, flushFinal, initAccounts, peek, releaseAccounts, requestReset, resetPassword, setEmail } from "./accounts";
 import { useHandoffKv, writeHandoff } from "./handoff";
 import { sharedStateOn } from "./ageQueue";
 import { flushWorldFinal, initWorld } from "./worldStore";
@@ -113,6 +113,14 @@ app.get("/admin/backup", async (req, res) => {
   res.setHeader("Content-Disposition", `attachment; filename="game-backup-${day}.json"`);
   res.setHeader("Cache-Control", "no-store");
   res.json({ at: new Date().toISOString(), saves, ideas: ideaLog });
+});
+
+// Player numbers at a glance: /admin/stats?key=ADMIN_KEY (accounts, heroes, new and active in 7 days, online now)
+app.get("/admin/stats", async (req, res) => {
+  if (!adminOk(req)) { res.sendStatus(404); return; }
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json({ ...(await accountCounts()), online: onlineNow(), at: new Date().toISOString() }); }
+  catch (e: any) { res.status(500).send(String(e?.message ?? e)); }
 });
 
 // War Councils (M3, server/warCouncil.ts): the daily digests and the council log; the kill switch (?kill=1 / ?kill=0)
