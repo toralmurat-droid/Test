@@ -51,3 +51,14 @@ QUEUED after those: reels/2026-11-25-desert-find (exploration, Fri 12-11; schedu
 - Next type: community (then updates).
 POSTED 2026-12-12 17:33: reels/2026-12-12-buried-guards (type: mobs) https://www.instagram.com/reel/Dg2vag4sr0c/
 - Render note: Kharsun's well (58,482) drops the hero into the Undercity; keep routes 4+ tiles away (rows 484 west of x52, or 496).
+
+## STATS 2026-12-13 (17:09 Zurich)
+- buried-guards (mobs, 24 h): 434 views / 372 reach, avg watch 5.0 s, 7 likes, 2 shares, 2 saves: best post by far (3x any other).
+- desert-find (exploration, 48 h): 63 views, 3.2 s, 1 like: worst. village-rule 152 / 7.1 s, vampire-eats 117 / 3.8 s, intro 97 / 5.2 s. Followers 2, 0 comments.
+- Lesson: live fight against a real threat in the first second (mobs) broke out of the test pool; scenery walking (exploration) did not. Keep live fights in every reel, whatever the type.
+
+## 2026-12-13 clan-war (type: community)
+- Thornwood glade (row 22, x184-203), vampire fighting live packs next to a clan standard; hook 'five clans fight over these lands', then 'stay out / swear at its flag / tip the war with other players'; Pale Marshal's March from 26.8 s; 5 cuts, ~12 s.
+- First render's text ('this war never stops') didn't match the footage (no clan soldiers in the local test world, only monsters), so it was re-rendered with text pointing at the flag; the second render did catch Warden soldiers fighting (troops at Thornwood come and go per render: check frames).
+- Test: community/multiplayer premise (clan war, players tip it) with the same live-fight format as buried-guards. Caption question with a 2-option answer ('join a clan or stay out of it?').
+- Next type: updates (2026-12-13 player-count patch or a recent visual one), then characters.
