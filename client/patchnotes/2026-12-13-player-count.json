@@ -1,5 +1,6 @@
 {
   "date": "2026-12-13",
+  "patch": 369,
   "title": "How many heroes are out there",
   "changes": [
     "The loading screen now shows how many players have joined the game and how many are online right now.",
