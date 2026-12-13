@@ -56,3 +56,4 @@ a { color: #e3bf6a; }
 .rm-pr { color: #8fe0a6; }
 .rm-exit { color: #a8977a; }
 @media (max-width: 600px) { .rm-item { grid-template-columns: 1fr; gap: 2px; } .rm-badge { justify-self: start; } .rm-when { margin-left: 0; } }
+#wk-count { color: #ffcf52; }

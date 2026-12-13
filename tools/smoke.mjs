@@ -38,6 +38,8 @@ room.send("input", { up: true, down: false, left: false, right: false, seq: 1 })
 for (let i = 0; i < 50 && !mobs; i++) await wait(100);
 if (!mobs) fail("no monsters received");
 await wait(1500); // several patches with monster changes
+const players = await fetch(`http://localhost:${PORT}/players.json`).then((r) => r.json()).catch(() => null);
+if (typeof players?.accounts !== "number" || players.accounts < 1) fail("/players.json count missing");
 await room.leave();
 console.log(`SMOKE OK: hero at ${Math.round(me.x)},${Math.round(me.y)}, ${mobs} monsters in view`);
 server.kill("SIGTERM");

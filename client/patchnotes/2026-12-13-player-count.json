@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-13",
+  "title": "How many heroes are out there",
+  "changes": [
+    "The loading screen now shows how many players have joined the game and how many are online right now.",
+    "The game wiki shows the same numbers under its title."
+  ]
+}
