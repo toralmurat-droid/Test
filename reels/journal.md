@@ -62,3 +62,4 @@ POSTED 2026-12-12 17:33: reels/2026-12-12-buried-guards (type: mobs) https://www
 - First render's text ('this war never stops') didn't match the footage (no clan soldiers in the local test world, only monsters), so it was re-rendered with text pointing at the flag; the second render did catch Warden soldiers fighting (troops at Thornwood come and go per render: check frames).
 - Test: community/multiplayer premise (clan war, players tip it) with the same live-fight format as buried-guards. Caption question with a 2-option answer ('join a clan or stay out of it?').
 - Next type: updates (2026-12-13 player-count patch or a recent visual one), then characters.
+POSTED 2026-12-13 17:31: reels/2026-12-13-clan-war (type: community) https://www.instagram.com/reel/Dg5UAE9tkmt/
