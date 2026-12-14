@@ -78,3 +78,4 @@ POSTED 2026-12-13 17:31: reels/2026-12-13-clan-war (type: community) https://www
 - Render note: Summoner AoE near the Warden banner (x~258-262) pulls Warden soldiers in and can kill the hero (respawn in Oakvale mid-reel): put a goto on every shot and stay east of x266.
 - Test: characters type with a one-mechanic hook on live packs (vs vampire-eats 117 views); caption question 'black hole or colossus?'.
 - Next type: updates (needs melee close-ups or a skill-based patch), else gameplay.
+POSTED 2026-12-14 ~19:20: reels/2026-12-14-summoner-void (type: characters) https://www.instagram.com/reel/Dg79V-ih8jQ/
