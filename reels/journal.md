@@ -63,3 +63,18 @@ POSTED 2026-12-12 17:33: reels/2026-12-12-buried-guards (type: mobs) https://www
 - Test: community/multiplayer premise (clan war, players tip it) with the same live-fight format as buried-guards. Caption question with a 2-option answer ('join a clan or stay out of it?').
 - Next type: updates (2026-12-13 player-count patch or a recent visual one), then characters.
 POSTED 2026-12-13 17:31: reels/2026-12-13-clan-war (type: community) https://www.instagram.com/reel/Dg5UAE9tkmt/
+
+## STATS 2026-12-14 (17:09 Zurich)
+- buried-guards (mobs, 48 h): 445 views / 383 reach, avg watch 4.9 s, 8 likes, 2 shares, 2 saves: still the best by far (growth slowed after day 1).
+- clan-war (community, 24 h): 144 views / 129 reach, avg watch 3.4 s, 1 like, 1 share: 2nd-best day-1 views but weak watch time.
+- Followers 3 (+1). 0 comments on all 6 posts.
+- Lesson: type ranking by views: mobs 445 > gameplay 153 > community 144 > characters 117 > intro 97 > exploration 63. A text-heavy premise (clan politics) keeps viewers less than a plain threat ('still guarded'). Keep hooks short and visual.
+
+## DROPPED 2026-12-14 real-swings (updates: patch 344 'Real weapon swings')
+- Redfang Hollow is held by Warden soldiers now (no bandits on screen), and the render tool's 'attack' swings in place: 2 more takes (Kharsun, skill stage) showed the hero swinging at empty air. Melee updates need a close-range shot mode before they can be filmed. Updates type moved to a later run.
+
+## 2026-12-14 summoner-void (type: characters)
+- Cinder Scar row 74 (x266-276), Summoner vs live fire blob packs: black hole, colossus, void blades + step, wisps/horizon; hook 'this class opens black holes'; Blob Slayer drop 8.6 s; 4 cuts, 10 s.
+- Render note: Summoner AoE near the Warden banner (x~258-262) pulls Warden soldiers in and can kill the hero (respawn in Oakvale mid-reel): put a goto on every shot and stay east of x266.
+- Test: characters type with a one-mechanic hook on live packs (vs vampire-eats 117 views); caption question 'black hole or colossus?'.
+- Next type: updates (needs melee close-ups or a skill-based patch), else gameplay.

@@ -1,0 +1,122 @@
+{
+ "caption": "the Summoner in Pixel Town Brawl fights with the void: a black hole pulls the whole pack in, a colossus does the rest 🌀 better with a party. the next skills come from player /idea requests.\n\nblack hole or colossus?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #summoner",
+ "music": "blob-slayer.mp3",
+ "musicStart": 8.6,
+ "shots": [
+  {
+   "cls": "summoner",
+   "time": "day",
+   "grade": false,
+   "goto": [
+    266,
+    74
+   ],
+   "route": [
+    [
+     270,
+     74
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2400,
+   "casts": [
+    {
+     "id": "su_blackhole",
+     "at": 300,
+     "aim": "mob"
+    }
+   ],
+   "text": "this class opens\nblack holes",
+   "textStyle": "voice"
+  },
+  {
+   "cls": "summoner",
+   "time": "day",
+   "grade": false,
+   "route": [
+    [
+     273,
+     74
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "su_colossus",
+     "at": 150,
+     "aim": "mob"
+    }
+   ],
+   "text": "then calls a colossus",
+   "textStyle": "voice",
+   "goto": [
+    270,
+    74
+   ]
+  },
+  {
+   "cls": "summoner",
+   "time": "day",
+   "grade": false,
+   "route": [
+    [
+     272,
+     74
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "su_blades",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "su_step",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "and cuts through\nwhat's left",
+   "textStyle": "voice",
+   "goto": [
+    268,
+    74
+   ]
+  },
+  {
+   "cls": "summoner",
+   "time": "day",
+   "grade": false,
+   "route": [
+    [
+     276,
+     74
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2800,
+   "casts": [
+    {
+     "id": "su_wisps",
+     "at": 150,
+     "aim": "mob"
+    },
+    {
+     "id": "su_horizon",
+     "at": 1200,
+     "aim": "mob"
+    }
+   ],
+   "text": "Cinder Scar\nplay.fmtpa.ch",
+   "textStyle": "voice",
+   "textAt": "center",
+   "goto": [
+    272,
+    74
+   ]
+  }
+ ]
+}
