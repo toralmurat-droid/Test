@@ -12,8 +12,8 @@ export const IDEA = {
   minLevel: 3, // to submit (stops throwaway heroes spamming)
   perDay: 1, // per player name and per network address
   globalPerDay: 10, // whole game
-  winMinVoters: 2, // (Murat 2026-12-15: few players, so a small real vote is enough)
-  winMinScore: 1,
+  winMinVoters: 5, // (Murat 2026-12-15: kept)
+  winMinScore: 3,
   removeAtScore: -5,
   expireMs: 24 * 3600_000,
   roundMs: 3600_000, // a winner every hour, on the hour

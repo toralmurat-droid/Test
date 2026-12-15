@@ -4,7 +4,6 @@
   "title": "Player ideas get built",
   "changes": [
     "Winning ideas from the Ideas board are now built into the game, or answered with a reason.",
-    "An idea now wins the hourly vote with 2 voters and a score of +1.",
     "The board shows Live or Rejected for each winning idea, and the game announces ideas that go live."
   ]
 }
