@@ -1,7 +1,9 @@
 /**
  * Player ideas (phase 1 of the player change requests design): players suggest one improvement a day,
- * everyone votes, and every hour the best-scored idea wins. Winners are built by hand for now
- * (later by a bot that opens a pull request). This file is pure logic, shared by server and client.
+ * everyone votes, and every hour the best-scored idea wins. A daily Claude run (IDEAS_RULES.md) reads the winners from
+ * /ideas.json, builds each one in a pull request or rejects it, and records the result in shared/ideaOutcomes.ts; the
+ * server applies those outcomes (applyOutcomes) so the board shows Live / Rejected once the PR is deployed.
+ * This file is pure logic, shared by server and client.
  */
 
 export const IDEA = {
@@ -10,8 +12,8 @@ export const IDEA = {
   minLevel: 3, // to submit (stops throwaway heroes spamming)
   perDay: 1, // per player name and per network address
   globalPerDay: 10, // whole game
-  winMinVoters: 5,
-  winMinScore: 3,
+  winMinVoters: 2, // (Murat 2026-12-15: few players, so a small real vote is enough)
+  winMinScore: 1,
   removeAtScore: -5,
   expireMs: 24 * 3600_000,
   roundMs: 3600_000, // a winner every hour, on the hour
@@ -189,6 +191,25 @@ export function boardFor(log: IdeaLog, a: Asker, now: number): BoardView {
     now, nextRound: nextRound(now), nextSubmitAt: nextAt, canSubmit: !nextAt && a.level >= IDEA.minLevel, minLevel: IDEA.minLevel,
     open, history, lastWinner: winners[0] ? view(winners[0]) : undefined,
   };
+}
+
+/** What happened to a winning idea, written by the idea builder into shared/ideaOutcomes.ts. */
+export interface IdeaOutcome { id: number; status: "building" | "live" | "rejected" | "reverted"; reason?: string; pr?: number }
+
+/** Puts the recorded outcomes on the log's ideas (only ideas that won, or already have an outcome). Returns the changed ones. */
+export function applyOutcomes(log: IdeaLog, outcomes: readonly IdeaOutcome[], now: number): Idea[] {
+  const changed: Idea[] = [];
+  for (const o of outcomes) {
+    const i = log.ideas.find((x) => x.id === o.id);
+    if (!i || !(i.status === "won" || i.status === "building" || i.status === "live" || i.status === "rejected" || i.status === "reverted")) continue;
+    const reason = o.reason ?? (o.pr ? `PR #${o.pr}` : undefined);
+    if (i.status === o.status && i.reason === reason) continue;
+    i.status = o.status;
+    i.closedAt = now;
+    if (reason) i.reason = reason; else delete i.reason;
+    changed.push(i);
+  }
+  return changed;
 }
 
 export function waitText(ms: number) {

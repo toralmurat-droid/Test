@@ -1337,12 +1337,13 @@ export class TownRoom extends Room<TownState> {
       for (const w of news.won) this.broadcast("ideawin", { id: w.id, text: w.text, author: w.author });
       for (const c of this.clients) this.sendBoard(c);
     }
-    const { winners, expired } = ideaRoundNow(Date.now());
+    const { winners, expired, decided } = ideaRoundNow(Date.now());
     for (const w of winners) {
       console.log(`Idea #${w.id} won this hour's vote: ${w.text}`);
       this.broadcast("ideawin", { id: w.id, text: w.text, author: w.author });
     }
-    if (winners.length || expired.length) this.ideasChanged();
+    for (const i of decided) if (i.status === "live") this.broadcast("chat", { id: "", name: "Ideas", text: `Idea #${i.id} by ${i.author} is now in the game!` });
+    if (winners.length || expired.length || decided.length) this.ideasChanged();
   }
 
   onJoin(client: Client, options: { name?: string; color?: number; cls?: string; newGame?: boolean }, auth?: { name: string }) {
