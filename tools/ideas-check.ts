@@ -1,6 +1,7 @@
 // Checks the player-ideas rules in shared/ideas.ts. Run: npx tsx tools/ideas-check.ts
 import assert from "node:assert/strict";
-import { boardFor, emptyLog, IDEA, submit, tick, vote } from "../shared/ideas";
+import { applyOutcomes, boardFor, emptyLog, IDEA, submit, tick, vote } from "../shared/ideas";
+import { IDEA_OUTCOMES } from "../shared/ideaOutcomes";
 
 const H = 3600_000;
 const t0 = Date.parse("2026-11-02T10:15:00Z");
@@ -29,9 +30,11 @@ let b = boardFor(log, p("V1", "ip-V1"), t0);
 assert.equal(b.open.find((i) => i.id === 1)!.score, 2);
 assert.equal(b.open.find((i) => i.id === 1)!.myVote, 1);
 
-// Hourly round: needs 5 voters and +3
-assert.equal(tick(log, t0 + H).winners.length, 0, "only 4 voters");
-for (const n of ["V5", "V6"]) vote(log, p(n, "ip-" + n), 1, 1, t0 + H);
+// Hourly round: needs IDEA.winMinVoters voters and +IDEA.winMinScore
+for (const n of ["V1", "V2", "V3", "V4alt"]) vote(log, p(n, "ip-" + n.replace("alt", "")), 1, 0, t0); // (votes taken back)
+assert.equal(tick(log, t0 + H).winners.length, 0, "no voters");
+for (let k = 0; k < IDEA.winMinVoters; k++) vote(log, p("W" + k, "ip-W" + k), 1, 1, t0 + H);
+assert.ok(IDEA.winMinVoters >= IDEA.winMinScore);
 assert.equal(tick(log, t0 + H + 1000).winners.length, 0, "not yet the next hour");
 const r = tick(log, Date.parse("2026-11-02T12:00:00Z"));
 assert.deepEqual(r.winners.map((i) => i.id), [1]);
@@ -52,5 +55,15 @@ assert.ok(b.lastWinner?.id === 1);
 const log2 = emptyLog(t0);
 for (let i = 0; i < IDEA.globalPerDay; i++) assert.ok(submit(log2, p("P" + i), `Idea number ${i} for the game`, t0).ok);
 assert.equal(submit(log2, p("Late"), "One idea too many today", t0).ok, false);
+
+// Outcomes from the idea builder: only on ideas that won
+const won = log.ideas.find((i) => i.id === 1)!;
+assert.deepEqual(applyOutcomes(log, [{ id: 1, status: "live", pr: 900 }, { id: 2, status: "live" }], t0 + 50 * H).map((i) => i.id), [1]);
+assert.equal(won.status, "live");
+assert.equal(won.reason, "PR #900");
+assert.equal(log.ideas[1].status, "votedDown", "an idea that did not win is left alone");
+assert.equal(applyOutcomes(log, [{ id: 1, status: "live", pr: 900 }], t0 + 51 * H).length, 0, "applied once");
+assert.equal(applyOutcomes(log, [{ id: 1, status: "reverted", reason: "Broke the map" }], t0 + 51 * H)[0].status, "reverted");
+for (const o of IDEA_OUTCOMES) assert.ok(Number.isInteger(o.id) && o.id > 0 && ["building", "live", "rejected", "reverted"].includes(o.status), `bad outcome ${JSON.stringify(o)}`);
 
 console.log("ideas: all checks passed");

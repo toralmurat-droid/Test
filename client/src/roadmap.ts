@@ -141,7 +141,7 @@ export const MILESTONES: Milestone[] = [
     items: [
       { name: "Re-add archived classes one by one", owner: "Gameplay + Art", status: "doing", note: "Songweaver in progress" },
       { name: "Houses and props rework", owner: "Art Director", status: "doing" },
-      { name: "Winning player ideas", owner: "Community", status: "doing" },
+      { name: "Winning player ideas", owner: "Community", status: "doing", note: "Daily idea builder" },
       { name: "Skills page with filmed clips", owner: "Client + QA", status: "done", pr: 391 },
     ],
   },

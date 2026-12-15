@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { emptyLog, IdeaLog, score, submit, tick, vote, voters, type Asker, type Idea, type Result } from "../shared/ideas";
+import { applyOutcomes, emptyLog, IdeaLog, score, submit, tick, vote, voters, type Asker, type Idea, type Result } from "../shared/ideas";
+import { IDEA_OUTCOMES } from "../shared/ideaOutcomes";
 import { AgeQueue, requeue, sameDrained, type Drained } from "./ageQueue";
 import { LEASE, Leases } from "./lease";
 import type { Kv } from "./store";
@@ -110,7 +111,15 @@ export function voteIdea(a: Asker, id: number, v: number, now = Date.now()): Res
   return { ...r, queued: true };
 }
 /** The hourly round: decided by the owner only (a follower hears the winners through ideaNews). */
-export function ideaRoundNow(now = Date.now()) { return ideasFollow() ? { winners: [] as Idea[], expired: [] as Idea[] } : tick(ideaLog, now); }
+export function ideaRoundNow(now = Date.now()) {
+  if (ideasFollow()) return { winners: [] as Idea[], expired: [] as Idea[], decided: [] as Idea[] };
+  const r = tick(ideaLog, now);
+  // (the builder's outcomes, shipped with the code: Live / Rejected on the board after the deploy)
+  const decided = applyOutcomes(ideaLog, IDEA_OUTCOMES, now);
+  for (const i of decided) console.log(`Idea #${i.id} is now ${i.status}${i.reason ? ` (${i.reason})` : ""}`);
+  if (decided.length && kv) { ver++; void writeRow(); }
+  return { ...r, decided };
+}
 
 /**
  * A follower's idea shown here at once (until the owner's row has it): checked against the log as this server knows
