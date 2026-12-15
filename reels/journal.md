@@ -91,3 +91,4 @@ POSTED 2026-12-14 ~19:20: reels/2026-12-14-summoner-void (type: characters) http
 - First take at Cinder Scar failed: Warden soldiers now camp row 74 x266-276 and killed the hero (respawn in Oakvale mid-reel). Cinder Scar is no longer a safe fight spot; Kharsun is.
 - Test: updates type with one visual change (a skill-based update films fine; melee-only updates still don't). Caption question 'wolf or bat?'.
 - Next type: gameplay or mobs (best performers); avoid characters for a while.
+POSTED 2026-12-15 17:29: reels/2026-12-15-wolf-gallop (type: updates) https://www.instagram.com/reel/Dg-dWSiwEY3/
