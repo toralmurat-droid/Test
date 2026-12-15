@@ -44,7 +44,14 @@ and send a weekly report.
 - GAMEPLAY: one rule or moment (no magic in the village, clan war battles, shrine boon, night undead).
 - EXPLORATION: walking around one biome/place (desert, moors, badlands, sinkholes, Crown, Oakvale at dusk).
 - COMMUNITY: multiplayer + players shaping the game (/idea requests that shipped, parties, trading, PvP).
+- MECHANICS (Murat 2026-12-15): how the game itself works, above all the IDEA BOX: players post /idea, everyone
+  votes up/down, every hour the best-scored idea (5+ voters) wins and gets built (statuses Open -> Won -> Being built
+  -> Live; shared/ideas.ts). Show the loop: an idea typed in chat, votes, "won", then the feature live in game.
+  Other mechanics: portal stones, bounty boards, trading/stash, clan oaths. Counts with COMMUNITY for the core theme.
+  Filming note: render.ts hides all HTML UI (ideas panel included); add a shot option to show a panel before the
+  first idea-box reel, and only show ideas that really exist (never fake votes or features).
 - UPDATES: what's new from client/patchnotes/ ("new this week").
+Next up (Murat 2026-12-15): an idea-box MECHANICS reel soon.
 Order so far: A village rule (gameplay) -> B vampire eats (characters) -> C desert (exploration) -> next: mobs, community, updates.
 Log each reel's type in journal.md and compare types at 48 h.
 
