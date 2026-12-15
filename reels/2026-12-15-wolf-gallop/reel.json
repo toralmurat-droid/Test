@@ -1,0 +1,114 @@
+{
+ "caption": "the vampire in Pixel Town Brawl can turn into a wolf, and since the last update it really gallops: paws land one after another, then it pounces 🐺 run it with a party, every hero you meet is another player.\n\nwolf or bat?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #vampire",
+ "music": "sand-and-steel.mp3",
+ "musicStart": 49.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "goto": [
+    42,
+    484
+   ],
+   "route": [
+    [
+     51,
+     484
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_wolfform",
+     "at": 0,
+     "aim": "mob"
+    }
+   ],
+   "text": "the vampire's wolf\nnow really gallops",
+   "textStyle": "voice"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "route": [
+    [
+     57,
+     496
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2000,
+   "casts": [
+    {
+     "id": "v_pounce",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "paws land\none after another",
+   "textStyle": "voice",
+   "goto": [
+    49,
+    496
+   ]
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "ms": 2000,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1100,
+     "aim": "mob"
+    }
+   ],
+   "text": "then it bites",
+   "textStyle": "voice",
+   "route": [
+    [
+     63,
+     496
+    ]
+   ]
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "route": [
+    [
+     71,
+     496
+    ]
+   ],
+   "zoom": 3,
+   "ms": 2400,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "v_bats",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "Kharsun\nplay.fmtpa.ch",
+   "textAt": "center",
+   "textStyle": "voice"
+  }
+ ]
+}

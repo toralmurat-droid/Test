@@ -79,3 +79,15 @@ POSTED 2026-12-13 17:31: reels/2026-12-13-clan-war (type: community) https://www
 - Test: characters type with a one-mechanic hook on live packs (vs vampire-eats 117 views); caption question 'black hole or colossus?'.
 - Next type: updates (needs melee close-ups or a skill-based patch), else gameplay.
 POSTED 2026-12-14 ~19:20: reels/2026-12-14-summoner-void (type: characters) https://www.instagram.com/reel/Dg79V-ih8jQ/
+
+## STATS 2026-12-15 (17:09 Zurich)
+- summoner-void (characters, 23 h): 124 views / 104 reach, avg watch 2.5 s (lowest so far), 2 likes, 1 save, 0 shares.
+- clan-war (community, 48 h): 157 views / 142 reach, 3.4 s, 1 like, 1 share. buried-guards 447 / 4.9 s (flat now), village-rule 154 / 7.1 s.
+- Followers 3, 0 comments on all 7 posts.
+- Lesson: characters is the weakest type twice (117 and 124 views, 3.8 s and 2.5 s): a class showcase with skill names loses viewers fast, even on live packs. Views by type: mobs 447 > community 157 > gameplay 154 > characters 124 > intro 98 > exploration 66. Watch time: gameplay 7.1 s > intro 5.2 s > mobs 4.9 s > community 3.4 s > characters 2.5-3.8 s > exploration 3.1 s.
+
+## 2026-12-15 wolf-gallop (type: updates, patch 367 'More natural running')
+- Kharsun (rows 484/496, x42-71), vampire casts Wolf Form, gallops into Sand-Dead, pounces and bites, turns back with a tide + bats; hook 'the vampire's wolf now really gallops'; music Sand and Steel from its lift (49.6 s); 4 cuts, 8.6 s.
+- First take at Cinder Scar failed: Warden soldiers now camp row 74 x266-276 and killed the hero (respawn in Oakvale mid-reel). Cinder Scar is no longer a safe fight spot; Kharsun is.
+- Test: updates type with one visual change (a skill-based update films fine; melee-only updates still don't). Caption question 'wolf or bat?'.
+- Next type: gameplay or mobs (best performers); avoid characters for a while.
