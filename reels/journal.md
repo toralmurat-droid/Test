@@ -105,3 +105,4 @@ POSTED 2026-12-15 17:29: reels/2026-12-15-wolf-gallop (type: updates) https://ww
 - Warden troopers patrol Barrow Downs (x28-52, y125-145): keep shots west of x31 / south of row 143. Probe for mob spots: tools in this run used a colyseus client with /max then /goto (without /max the hero dies and respawns in Oakvale).
 - Test: gameplay rule + live fight vs a real threat (combining the 2 best types). Caption question 'day run or night run?'.
 - Next type: community or mechanics (idea box needs a panel shot option first), then mobs.
+POSTED 2026-12-16 17:33: reels/2026-12-16-dead-rise (type: gameplay) https://www.instagram.com/reel/DhBCnjbuFQe/
