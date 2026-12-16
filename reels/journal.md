@@ -92,3 +92,16 @@ POSTED 2026-12-14 ~19:20: reels/2026-12-14-summoner-void (type: characters) http
 - Test: updates type with one visual change (a skill-based update films fine; melee-only updates still don't). Caption question 'wolf or bat?'.
 - Next type: gameplay or mobs (best performers); avoid characters for a while.
 POSTED 2026-12-15 17:29: reels/2026-12-15-wolf-gallop (type: updates) https://www.instagram.com/reel/Dg-dWSiwEY3/
+
+## STATS 2026-12-16 (17:09 Zurich)
+- wolf-gallop (updates, 24 h): 144 views / 117 reach, avg watch 3.9 s, 0 likes, 1 share, 1 save.
+- summoner-void (characters, 48 h): 124 views / 104 reach, 2.5 s, 2 likes, 1 save (flat after day 1).
+- buried-guards 448 / 4.9 s, clan-war 157 / 3.4 s, village-rule 154 / 7.1 s. Followers 3, 0 comments on all 8 posts.
+- Lesson: updates landed mid-pack (144 views, 3.9 s: above characters, below mobs). Views by type: mobs 448 > community 157 > gameplay 154 > updates 144 > characters 124 > intro 98 > exploration 67. Every post except buried-guards stalls at ~100-160 views (IG test pool); the only breakout had a live threat + one-line premise.
+
+## 2026-12-16 dead-rise (type: gameplay, rule 'the dead keep the night')
+- Barrow Downs at dusk (DAY_TIME 0.685), west graves rows 143-150 x20-31: vampire vs skeletons, skeleton mages and a necromancer ritual; hook 'after dusk, the dead get up'; Pale Marshal's March from 26.8 s; 5 cuts, 11.2 s.
+- First take on the east side (x57-65) failed: siege catapult filled the frame, hero off-screen, 2nd Crimson Tide on cooldown printed 'too little blood'. One Tide per reel (20 s cd). Barrow is full of skeletons by day too right after a server start, so no day/night cut was filmed (would mislead).
+- Warden troopers patrol Barrow Downs (x28-52, y125-145): keep shots west of x31 / south of row 143. Probe for mob spots: tools in this run used a colyseus client with /max then /goto (without /max the hero dies and respawns in Oakvale).
+- Test: gameplay rule + live fight vs a real threat (combining the 2 best types). Caption question 'day run or night run?'.
+- Next type: community or mechanics (idea box needs a panel shot option first), then mobs.

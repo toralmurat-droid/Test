@@ -1,0 +1,153 @@
+{
+ "caption": "in Pixel Town Brawl the dead keep the night: by day most of Barrow Downs sleeps under its graves, from dusk to dawn the skeletons climb out, mages and necromancers with them 💀 safer with a party.\n\nday run or night run?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #skeleton",
+ "music": "pale-marshals-march.mp3",
+ "musicStart": 26.8,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "dusk",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    21,
+    146
+   ],
+   "route": [
+    [
+     28,
+     146
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 900,
+     "aim": "mob"
+    }
+   ],
+   "text": "after dusk,\nthe dead get up"
+  },
+  {
+   "cls": "vampire",
+   "time": "dusk",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    22,
+    149
+   ],
+   "route": [
+    [
+     29,
+     149
+    ]
+   ],
+   "ms": 2000,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "v_lance",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "all of them"
+  },
+  {
+   "cls": "vampire",
+   "time": "dusk",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    24,
+    143
+   ],
+   "route": [
+    [
+     31,
+     143
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 500,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1400,
+     "aim": "mob"
+    }
+   ],
+   "text": "and the graves\nstay open till dawn"
+  },
+  {
+   "cls": "vampire",
+   "time": "dusk",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    20,
+    150
+   ],
+   "route": [
+    [
+     27,
+     150
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 600,
+     "aim": "mob"
+    },
+    {
+     "id": "v_rend",
+     "at": 1500,
+     "aim": "mob"
+    }
+   ],
+   "text": "bring a party"
+  },
+  {
+   "cls": "vampire",
+   "time": "dusk",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    22,
+    147
+   ],
+   "route": [
+    [
+     29,
+     147
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "Barrow Downs\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}
