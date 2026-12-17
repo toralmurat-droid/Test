@@ -118,3 +118,4 @@ POSTED 2026-12-16 17:33: reels/2026-12-16-dead-rise (type: gameplay) https://www
 - Render notes: rows 140+ there are under tree canopy (hero hidden): stay on rows 136-139. Lair guard mothers sit at fixed chest spots (shared/chests.ts CHESTS); free-roaming mothers spawn at random each server start.
 - Test: mobs again (only breakout type) with a one-line visual premise in daylight vs dead-rise's dusk. Caption question 'mother first or babies first?'.
 - Next type: community or mechanics (idea box), then gameplay.
+POSTED 2026-12-17 17:26: reels/2026-12-17-blob-brood (type: mobs) https://www.instagram.com/reel/DhDmokeK1gB/
