@@ -1,0 +1,148 @@
+{
+ "caption": "in Whispering Woods the blobs have a mother. she sits on the loot chest and keeps budding new blobs until someone takes her down 🟢 easier with a party.\n\nmother first or babies first?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #slime",
+ "music": "blob-slayer.mp3",
+ "musicStart": 8.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    233,
+    138
+   ],
+   "route": [
+    [
+     238,
+     138
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "this blob\nhas babies"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    235,
+    138
+   ],
+   "route": [
+    [
+     239,
+     138
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "kill the mother first"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    243,
+    137
+   ],
+   "route": [
+    [
+     238,
+     137
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 500,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1400,
+     "aim": "mob"
+    }
+   ],
+   "text": "or the brood\nkeeps growing"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    234,
+    137
+   ],
+   "route": [
+    [
+     240,
+     137
+    ]
+   ],
+   "ms": 2000,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 400,
+     "aim": "mob"
+    },
+    {
+     "id": "v_bats",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "bring a party"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    236,
+    138
+   ],
+   "route": [
+    [
+     241,
+     138
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "Whispering Woods\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}

@@ -106,3 +106,15 @@ POSTED 2026-12-15 17:29: reels/2026-12-15-wolf-gallop (type: updates) https://ww
 - Test: gameplay rule + live fight vs a real threat (combining the 2 best types). Caption question 'day run or night run?'.
 - Next type: community or mechanics (idea box needs a panel shot option first), then mobs.
 POSTED 2026-12-16 17:33: reels/2026-12-16-dead-rise (type: gameplay) https://www.instagram.com/reel/DhBCnjbuFQe/
+
+## STATS 2026-12-17 (17:09 Zurich)
+- dead-rise (gameplay, 24 h): 112 views / 98 reach, avg watch 4.5 s, 1 like, 1 share.
+- wolf-gallop (updates, 48 h): 146 views / 120 reach, 4.0 s, 1 like, 1 share, 1 save (flat after day 1).
+- buried-guards 448 / 4.9 s, clan-war 157, village-rule 154 / 7.1 s. Followers 3, 0 comments on all 9 posts.
+- Lesson: gameplay+threat (dead-rise) started below the median (112 vs ~145); dusk footage is darker and text-heavier than buried-guards. Views by type still: mobs 448 > community 157 > gameplay 154/112 > updates 146 > characters 125 > intro 98 > exploration 67. Only mobs broke out, so mobs again today with a one-line visual premise in daylight.
+
+## 2026-12-17 blob-brood (type: mobs)
+- Whispering Woods SE lair (mother blob guard by the chest at 239.5,138.6; clearing x233-243 rows 135-139, no Warden troopers there): vampire vs 2 Mother Blobs, bloblings, storm/warrior/shooter blobs; hook 'this blob has babies' -> 'kill the mother first' -> 'or the brood keeps growing' -> 'bring a party'; Blob Slayer drop 8.6 s; 5 cuts, 11.2 s, day.
+- Render notes: rows 140+ there are under tree canopy (hero hidden): stay on rows 136-139. Lair guard mothers sit at fixed chest spots (shared/chests.ts CHESTS); free-roaming mothers spawn at random each server start.
+- Test: mobs again (only breakout type) with a one-line visual premise in daylight vs dead-rise's dusk. Caption question 'mother first or babies first?'.
+- Next type: community or mechanics (idea box), then gameplay.
