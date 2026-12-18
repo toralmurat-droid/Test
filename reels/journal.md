@@ -1,5 +1,15 @@
 # Promotion journal
 
+## WEEKLY REPORT Fri 2026-12-18 (week 2, 7 posts)
+- Posts (views / avg watch / likes / shares / saves, 12-18 17:09 Zurich): buried-guards (mobs, Sat) 448 / 4.9 s / 8 / 2 / 2;
+  clan-war (community, Sun) 157 / 3.4 s / 1 / 1 / 0; summoner-void (characters, Mon) 125 / 2.4 s / 2 / 0 / 1;
+  wolf-gallop (updates, Tue) 146 / 4.0 s / 1 / 1 / 1; dead-rise (gameplay, Wed) 113 / 4.4 s / 1 / 1 / 0;
+  blob-brood (mobs, Thu, 24 h) 110 / 4.2 s / 1 / 0 / 0; idea-box (mechanics/community, Fri, just posted).
+- Followers: 3 (+1 this week). 0 comments on all 10 posts.
+- Best: mobs (buried-guards, only breakout, 3x any other). Worst: characters (2.4 s watch). Second mobs reel (blob-brood) did NOT repeat the breakout, so the win was that clip (bright desert, threat in frame 1, plain hook), not the type alone.
+- Pattern: 9 of 10 posts stall at ~100-160 views (IG test pool) with 3-5 s watch; zero comments despite questions.
+- Next tests: (1) a hook where the threat hits the hero in the first 0.5 s (fail/death moment, plan says fails are content); (2) a seamless loop reel (no end card cut); (3) one post at a different hour (12:00 Zurich) to compare reach; (4) after 12-21, decide cadence from the month (likely 3-4 strong reels/week instead of daily, plus cross-posting the same cuts to TikTok/Shorts).
+
 ## WEEKLY REPORT Fri 2026-12-11 (week 1, first 4 posts)
 - Posts: intro (Mon 12-08), village-rule (Tue 12-09), vampire-eats (Wed 12-10), desert-find (Fri 12-11, just posted).
 - Numbers (12-11 17:09 Zurich): intro 91 views / 76 reach / 2 likes / 0 shares / avg watch 4.9 s (3 days);
@@ -119,3 +129,16 @@ POSTED 2026-12-16 17:33: reels/2026-12-16-dead-rise (type: gameplay) https://www
 - Test: mobs again (only breakout type) with a one-line visual premise in daylight vs dead-rise's dusk. Caption question 'mother first or babies first?'.
 - Next type: community or mechanics (idea box), then gameplay.
 POSTED 2026-12-17 17:26: reels/2026-12-17-blob-brood (type: mobs) https://www.instagram.com/reel/DhDmokeK1gB/
+
+## STATS 2026-12-18 (17:09 Zurich)
+- blob-brood (mobs, 24 h): 110 views / 102 reach, avg watch 4.2 s, 1 like, 0 shares/saves.
+- dead-rise (gameplay, 48 h): 113 views / 99 reach, 4.4 s, 1 like, 1 share (flat after day 1).
+- buried-guards 448 / 4.9 s, clan-war 157, village-rule 154 / 7.0 s, wolf-gallop 146. Followers 3, 0 comments on all 10 posts.
+- Lesson: mobs again did not break out (110 vs 448): the breakout came from that one clip (bright, threat in the first frame, plain 1-line hook), not the type. Views by type (best post): mobs 448 > community 157 > gameplay 154 > updates 146 > characters 125 > intro 98 > exploration 67.
+
+## 2026-12-18 idea-box (type: mechanics/community, patch 370 'Player ideas get built')
+- Kharsun (rows 484/496, x42-70, day), vampire fighting Sand-Dead + Sphinx Warriors; hook 'players decide what gets built' -> 'type /idea in chat' -> 'everyone votes' -> 'every hour one idea wins' -> 'and gets built'; The Buried City from 52.6 s; 6 cuts, 12.6 s.
+- Ideas panel not filmed (render.ts hides HTML UI): text over live fights instead, all claims true per shared/ideas.ts (hourly round, winners built or answered).
+- Test: core theme (players shape the game) on the breakout location/music; caption question with an open answer 'what should get built next?' (also a real idea source).
+- Next type: gameplay or mobs with a fail/death hook in the first 0.5 s.
+POSTED 2026-12-18 17:17: reels/2026-12-18-idea-box (type: mechanics) https://www.instagram.com/reel/DhGKXndtK2b/
