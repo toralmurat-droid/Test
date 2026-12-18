@@ -1,0 +1,19 @@
+{
+ "caption": "in Pixel Town Brawl the players write the to-do list. type /idea in chat, everyone votes, and every hour the top idea wins and gets built (or answered with a reason) 🛠️\n\nwhat should get built next?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #gamedev",
+ "music": "the-buried-city.mp3",
+ "musicStart": 52.6,
+ "shots": [
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[42,484],"route":[[51,484]],"ms":2200,
+   "casts":[{"id":"v_tide","at":600,"aim":"mob"}],"text":"players decide\nwhat gets built"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[49,496],"route":[[56,496]],"ms":2000,
+   "casts":[{"id":"v_bats","at":500,"aim":"mob"},{"id":"attack","at":1300,"aim":"mob"}],"text":"type /idea in chat"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[62,496]],"ms":2000,
+   "casts":[{"id":"v_lance","at":500,"aim":"mob"}],"text":"everyone votes"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[66,496]],"ms":2000,
+   "casts":[{"id":"v_rend","at":400,"aim":"mob"},{"id":"v_bats","at":1300,"aim":"mob"}],"text":"every hour\none idea wins"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[70,496]],"ms":2000,
+   "casts":[{"id":"v_lance","at":500,"aim":"mob"},{"id":"attack","at":1300,"aim":"mob"}],"text":"and gets built"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[64,496]],"ms":2400,
+   "casts":[{"id":"v_bats","at":600,"aim":"mob"}],"text":"Kharsun\nplay.fmtpa.ch","textAt":"center"}
+ ]
+}
