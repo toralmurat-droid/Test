@@ -3,7 +3,7 @@
 A scheduled Claude routine (a fresh cloud session each run, on the owner's subscription) that develops Pixel Town
 Brawl as it sees fit: game mechanics, characters and monsters, UI and UX, quests and map expansion.
 
-**Owner decision (Murat, 2026-12-19).** "A game master type routine that can improve game mechanics, characters, UI
+**Owner decisions (Murat, 2026-12-19).** Majors ship on their own like daily tweaks (once green and OK TO MERGE). "A game master type routine that can improve game mechanics, characters, UI
 and UX, expand the game map, develop the game as it sees fit, with some minor tweaks every day and a major release
 every other week."
 
@@ -11,8 +11,8 @@ every other week."
 
 | Run | When | Ships |
 |---|---|---|
-| Daily tweak | every day 05:47, except major-release Sundays | one small PR, auto-merges when green |
-| Major release | every other Sunday 04:47, first on 2026-12-27 (a Sunday is a major day when the days since 2026-12-27 divide by 14) | one feature PR (or a short stack), auto-merges when green and the reviewer says OK TO MERGE |
+| Daily tweak | Monday to Saturday 05:47 (scheduled task "Game master: daily tweak") | one small PR, auto-merges when green |
+| Major release | every Sunday 04:47 (scheduled task "Game master: major release"): a major on every other Sunday, first on 2026-12-27 (a Sunday is a major day when the days since 2026-12-27 divide by 14); a normal daily tweak on the other Sundays | one feature PR (or a short stack), auto-merges when green and the reviewer says OK TO MERGE |
 
 The Friday daily run before a major Sunday also writes the major's plan into the log (section "Next major").
 Other routines run at other hours and own other things: clan code (Mon-Fri 02:13, `shared/clans/` only), player
@@ -82,7 +82,7 @@ Read CLAUDE.md, CONTRIBUTING.md, docs/game-master-routine.md (this routine's rul
 and docs/game-master-log.md, and follow them exactly. They win over anything here except the owner's messages.
 
 1. Day check (Europe/Zurich date). Major days are Sundays where (date - 2026-12-27) in days divides by 14.
-   - daily mode on a major day: stop quietly (no message).
+   - daily mode on a Sunday: stop quietly (no message); the Sunday run does the work.
    - major mode on a Sunday that is not a major day: run as daily instead.
 2. If an earlier [game master] PR is still open (gh api "repos/toralmurat-droid/Test/pulls?state=open&per_page=100",
    head ref starting claude/gm-): finish it (merge the default branch in, fix, pass the checks, mark ready when the
