@@ -47,15 +47,15 @@ test("hold tiers: a clan's capital is always a fortress, even fresh and shaken",
 
 test("hold tiers: a flip resets the Hold to an outpost; quiet ticks grow it back; a sack cuts the works", () => {
   const s = newWar();
-  // quiet ticks (nobody attacks): every land's fort grows WAR.fortGrow a tick, the Wardens' twice as fast
+  // quiet ticks (nobody attacks): every land's fort grows WAR.fortGrow a tick, the Wardens' WAR.palisadeFort (1.25x) as fast
   for (let i = 0; i < 20; i++) warTick(s, {});
   const nonWarden = TERRITORIES.find((t) => !t.capitalOf && s.owner[t.id] !== "wardens")!.id;
   const warden = TERRITORIES.find((t) => !t.capitalOf && s.owner[t.id] === "wardens")!.id;
   assert.equal(holdTier(s, nonWarden), 1, "20 quiet ticks (3 h 20 min): a camp");
-  for (let i = 0; i < 10; i++) warTick(s, {});
-  assert.equal(holdTier(s, warden), 2, "the Wardens: a fortress in 30 quiet ticks (5 h)");
+  for (let i = 0; i < 29; i++) warTick(s, {});
+  assert.equal(holdTier(s, warden), 2, "the Wardens: a fortress in about 48 quiet ticks (8 h; 49 for float rounding)");
   assert.equal(holdTier(s, nonWarden), 1);
-  for (let i = 0; i < 30; i++) warTick(s, {});
+  for (let i = 0; i < 11; i++) warTick(s, {});
   assert.equal(holdTier(s, nonWarden), 2, "60 quiet ticks (10 h): a fortress");
   // the war's own flip sets fort to 0 (rules.ts warTick): the new holder starts with an outpost
   const before = { owner: [...s.owner], fort: [...s.fort], control: [...s.control] };

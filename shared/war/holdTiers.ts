@@ -24,9 +24,9 @@ export const HOLD_TIERS: readonly HoldTier[] = [0, 1, 2];
 export const HOLD_TIER_KEYS = ["outpost", "camp", "fortress"] as const;
 
 /**
- * The thresholds. A camp needs `fort` >= camp.fort (20 quiet ticks: 3 h 20 min, the Wardens half) and Control above
+ * The thresholds. A camp needs `fort` >= camp.fort (20 quiet ticks: 3 h 20 min, the Wardens 16) and Control above
  * WAR.siegeAt (a besieged Hold is an outpost); a fortress needs `fort` >= fortress.fort (60 quiet ticks: 10 h, the
- * Wardens half) and Control >= fortress.control.
+ * Wardens 48: WAR.palisadeFort) and Control >= fortress.control.
  */
 export const HOLD_TIER = {
   camp: { fort: 0.2, control: WAR.siegeAt },

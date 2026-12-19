@@ -203,7 +203,7 @@ function play(clever?: ClanKey): Result {
   const slots = pitchedTicks();
   for (let r = 0; r < RUNS; r++) {
     const rnd = mulberry(SEED * 7919 + r), s = newWar(), minds = newMinds();
-    let streak = 0, dominated = false, prev = s.owner.slice();
+    let streak = 0, dominated = false, domBy = "", prev = s.owner.slice();
     const days: number[][] = [];
     daily.push(days);
     const towns: Record<string, TownState> = {};
@@ -336,7 +336,7 @@ function play(clever?: ClanKey): Result {
       if (d < SETTLE_DAYS) continue;
       const top = Math.max(...CLAN_KEYS.map((k) => landOf(s, k))) / F;
       streak = top > WAR.leaderShare ? streak + 1 : 0;
-      if (streak > STREAK_DAYS) dominated = true;
+      if (streak > STREAK_DAYS && !dominated) { dominated = true; domBy = CLAN_KEYS.reduce((a, b) => (landOf(s, b) > landOf(s, a) ? b : a)); }
       for (const k of CLAN_KEYS) { const sh = landOf(s, k) / F; avg[k] += sh; worst[k] = Math.max(worst[k], sh); }
       days.push(CLAN_KEYS.map((k) => Math.round((landOf(s, k) / F) * 1e4) / 1e4));
       if (TOWNS_ON) for (const t of TOWNS) townsHeld[towns[t.id].k]++;
@@ -353,7 +353,7 @@ function play(clever?: ClanKey): Result {
       }
     }
     if (dominated) dominatedRuns++;
-    if (VERBOSE) console.log(`run ${r}${clever ? ` (${clever} ruse)` : ""}: ${CLAN_KEYS.map((k) => `${k} ${landOf(s, k)}`).join(", ")}${dominated ? "  DOMINATED" : ""}`);
+    if (VERBOSE) console.log(`run ${r}${clever ? ` (${clever} ruse)` : ""}: ${CLAN_KEYS.map((k) => `${k} ${landOf(s, k)}`).join(", ")}${dominated ? `  DOMINATED by ${domBy}` : ""}`);
   }
   for (const k of CLAN_KEYS) { avg[k] /= Math.max(1, samples); townsHeld[k] /= Math.max(1, samples); crownAvg[k] /= Math.max(1, samples); }
   for (const k of CLAN_KEYS) { hunted[k] /= Math.max(1, nights); rally[k] /= Math.max(1, ticks); }
