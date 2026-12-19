@@ -15,6 +15,7 @@ import { atWar, grudgeActive, type FeudState } from "./feuds";
 import { isClan, STANDARD } from "./standards";
 import { TERRITORIES } from "./territories";
 import { parseWork, type WorkKind } from "./holdFall";
+import { learnedRole, unitOf } from "./muster";
 
 export const WAR_TROOPS = {
   /** Master switch: off, no land ever wakes (the cosmetic client squads stay). */
@@ -167,7 +168,7 @@ export interface ClanRole { name: string; shot?: string; shotSpeed?: number }
  * Which roles each clan fields, by doctrine rather than the same for all: the Wardens' longbows and pikes, Redfang's
  * slingers (no pikes: they rush), the Host's bone archers and phalanx, the Hide-Kin's burrow-spears (no ranged: they
  * close in), the Veiled's sun-casters; every clan has its riders (Warden lancers, Redfang raiders, the Host's bone riders,
- * Hide-Kin boar riders, Veiled dune riders). A role a clan lacks is filled with foot (roleOf).
+ * Hide-Kin boar riders, Veiled dune riders). A role a clan lacks is filled with foot (roleOf) until a muster teaches it (muster.ts learnedRole).
  */
 export const CLAN_ROLES: Record<ClanKey, Partial<Record<Exclude<TroopRole, "foot">, ClanRole>>> = {
   wardens: { archer: { name: "longbowman", shot: "arrow", shotSpeed: 230 }, pike: { name: "pikeman" }, rider: { name: "lancer" } },
@@ -221,9 +222,9 @@ export const ROLE_PLAN: {
 /** Formation shifts by role (px) where a module stands its men in a line (sieges, battles: shared/war/troopRoles.ts rolePlace): archers this far behind their place, riders this far out on their flank. */
 export const ROLE_FORM = { archerBack: 20, riderWide: 18 };
 
-/** Clan `k`'s soldier for a planned role: a role the clan lacks (CLAN_ROLES), or riders while not fielded, is foot. */
+/** Clan `k`'s soldier for a planned role: a role the clan lacks (CLAN_ROLES) and no muster has taught it yet (muster.ts learnedRole), or riders while not fielded, is foot. */
 export function fieldRole(k: ClanKey, r: TroopRole | undefined): TroopRole {
-  if (!r || r === "foot" || !CLAN_ROLES[k]?.[r] || (r === "rider" && !TROOP_ROLE.rider.fielded)) return "foot";
+  if (!r || r === "foot" || (!CLAN_ROLES[k]?.[r] && !learnedRole(k, r)) || (r === "rider" && !TROOP_ROLE.rider.fielded)) return "foot"; // (a mustered unit teaches a role the clan lacked, for good: muster.ts)
   return r;
 }
 
@@ -255,17 +256,18 @@ export function planRole(k: ClanKey, kind: RolePlace, i: number): TroopRole {
 
 /**
  * A trooper's fighting numbers at `level` (server/warTroops.ts and the PvE sim read the same); `shot` only for an archer
- * (its bow's damage). `mod`: a role soldier's squad multipliers (TROOP_ROLE.squad, squadMod); never on foot.
+ * (its bow's damage). A soldier (not an officer) whose role the clan has a live mustered unit for fights with its numbers (muster.ts). `mod`: a role soldier's squad multipliers (TROOP_ROLE.squad, squadMod); never on foot.
  */
 export function troopStats(k: ClanKey, level: number, officer = false, role: TroopRole = "foot", mod?: { hp: number; dmg: number }): { hp: number; dmg: number; speed: number; cd: number; shot?: number } {
   const d = MOBS.trooper, c = TROOP_COMBAT[k], o = officer ? TROOP_OFFICER : { hp: 1, dmg: 1 }, V = TROOP_VETERAN, up = Math.max(0, level - V.from);
   const q = role !== "foot" && mod ? mod : { hp: 1, dmg: 1 };
-  const r0 = TROOP_ROLE.mult[role] ?? TROOP_ROLE.mult.foot, r = { hp: r0.hp * q.hp, dmg: r0.dmg * q.dmg, speed: r0.speed }, base = d.damage * mobScale(level, "damage") * c.dmg * o.dmg;
+  const u = officer ? undefined : unitOf(k, role), um = u ?? { hp: 1, dmg: 1, speed: 1 }; // (a mustered unit's numbers on its role's: muster.ts)
+  const r0 = TROOP_ROLE.mult[role] ?? TROOP_ROLE.mult.foot, r = { hp: r0.hp * q.hp * um.hp, dmg: r0.dmg * q.dmg * um.dmg, speed: r0.speed * um.speed }, base = d.damage * mobScale(level, "damage") * c.dmg * o.dmg;
   const st: { hp: number; dmg: number; speed: number; cd: number; shot?: number } = {
     hp: Math.max(1, Math.round(d.maxHp * mobScale(level, "hp") * c.hp * o.hp * r.hp * (1 + V.hp * up))),
     dmg: Math.max(1, Math.round(base * r.dmg * (1 + V.dmg * up))),
     speed: d.speed * c.speed * r.speed, cd: d.attackCooldownMs * c.cd };
-  if (role === "archer") st.shot = Math.max(1, Math.round(base * TROOP_ROLE.ranged.shotMult * q.dmg * (1 + V.dmg * up)));
+  if (role === "archer") st.shot = Math.max(1, Math.round(base * TROOP_ROLE.ranged.shotMult * q.dmg * um.dmg * (1 + V.dmg * up)));
   return st;
 }
 
@@ -334,7 +336,7 @@ export function troopStance(troop: ClanKey, hero: { clan?: ClanKey; level: numbe
 export function troopName(k: ClanKey, officer = false, cart = false, ram = false, mouth = false, role: TroopRole = "foot"): string {
   if (mouth) return `${TROOP_SHORT[k]} tunnel`;
   if (ram) return `${k === "host" ? "Ossuary Host" : TROOP_SHORT[k]} bone ram`;
-  const named = !cart && !officer && role !== "foot" ? CLAN_ROLES[k]?.[role]?.name : undefined;
+  const named = !cart && !officer && role !== "foot" ? unitOf(k, role)?.name ?? CLAN_ROLES[k]?.[role]?.name ?? learnedRole(k, role)?.name : undefined;
   return `${TROOP_SHORT[k]} ${named ?? (cart ? "supply cart" : officer ? "captain" : "soldier")}`;
 }
 /** The word a clan's soldiers go by (name tags): "The Hearthbound Wardens" -> "Warden". */

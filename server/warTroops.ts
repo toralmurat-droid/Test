@@ -593,7 +593,7 @@ export class WarTroops {
     const st = troopStats(tr.clan, m.level, tr.officer, tr.role, tr.mod), speed = st.speed * (m.slowed ? SLOW_MOB : 1);
     const W = WAR_TROOPS, dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody) + (tr.role === "pike" ? TROOP_ROLE.pike.reach : 0);
     const R = W.rush, J = WAR_TROOPS.javelin, by = troopName(tr.clan, tr.officer, false, false, false, tr.role);
-    const vs = tm && tr.role !== "foot" && tm.kind === "trooper" ? roleVs(tr.role, parseTroop(tm.weapon)?.role ?? "foot") : 1; // (counters between troops: TROOP_ROLE.vs)
+    const vs = tm && tr.role !== "foot" && tm.kind === "trooper" ? roleVs(tr.role, parseTroop(tm.weapon)?.role ?? "foot", tr.clan) : 1; // (counters between troops: TROOP_ROLE.vs)
     // the rush lands: a blow on arrival, no wind-up
     if (tr.rushHit && dist <= reach + W.rushSlack && !m.broken) {
       tr.rushHit = false; tr.rushUntil = 0; m.lastAttack = now;

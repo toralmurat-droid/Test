@@ -51,6 +51,8 @@ import { SUMMON } from "../../shared/summons";
 import { AFFIX_FX as CF, CHAMPION, type AffixKey } from "../../shared/champions";
 import { addHeat } from "../../shared/overload";
 import { CLAN_KEYS, type ClanKey } from "../../shared/war/clans";
+import { learnedRole, MUSTER, setMusterTick, unitOf } from "../../shared/war/muster";
+import { WAR } from "../../shared/war/rules";
 import { CLAN_ROLES, planRole, roleOf, squadMod, TROOP_OFFICER, TROOP_ROLE, troopStats, WAR_TROOPS, type RolePlace, type TroopRole } from "../../shared/war/troops";
 import { bowOf, chargeBreak, chargeEnd, chargeStep, kiteStep, newCharge, shotReady, type Bow } from "../../shared/war/troopRoles";
 import type { HoldTier } from "../../shared/war/holdTiers";
@@ -914,6 +916,8 @@ const ONLY = argOf("class") as ClassKind | undefined;
 const BUILD = argOf("build") !== undefined ? (Number(argOf("build")) as Build) : undefined;
 // --songweaver is still accepted, as a no-op: the Songweaver is in ACTIVE_CLASSES
 const CLASSES: ClassKind[] = ONLY ? [ONLY] : ACTIVE_CLASSES;
+/** --muster=<n>: the clans' mustered units of muster n and n-1 are live (shared/war/muster.ts); without it, none (as before). */
+if (argOf("muster") !== undefined) setMusterTick(Math.max(0, Number(argOf("muster")) || 0) * MUSTER.everyDays * WAR.ticksPerDay);
 const buildOf = (i: number) => BUILD ?? ((i % 3) as Build);
 
 if (process.argv[1]?.includes("pve")) {
@@ -1024,8 +1028,8 @@ if (process.argv[1]?.includes("pve")) {
     if (process.argv.includes("--garrison")) for (const L of [20, 45]) TROOP.garrison.forEach(([, top], tier) => row(`Lv${L} ${["outpost", "camp", "fort"][tier]} x${top}`, L, top, false, undefined, (c, k) => roleOf(c, "guard", tier as HoldTier, k)));
     // --roles: one soldier of each role, clans that field it in turn (Wardens, Host and the others: CLAN_ROLES)
     if (process.argv.includes("--roles")) for (const L of [8, 20, 45]) for (const role of ["foot", "archer", "pike", "rider"] as TroopRole[]) {
-      const clans = role === "foot" ? CLAN_KEYS : CLAN_KEYS.filter((k) => CLAN_ROLES[k][role as "archer" | "pike" | "rider"]);
-      for (const k of clans) row(`Lv${L} ${k} ${role}`, L, 1, false, k, () => role);
+      const clans = role === "foot" ? CLAN_KEYS : CLAN_KEYS.filter((k) => CLAN_ROLES[k][role as "archer" | "pike" | "rider"] || learnedRole(k, role));
+      for (const k of clans) row(`Lv${L} ${k} ${unitOf(k, role)?.name ?? role}`.slice(0, 17), L, 1, false, k, () => role);
     }
     // --garrison (W6): a contested town's gate guard (shared/war/towns.ts TOWN: a captain and his soldiers of one clan, in their roles: ROLE_PLAN.gate), at the patron lands' levels
     if (process.argv.includes("--garrison")) for (const L of [17, 25, 33]) row(`Lv${L} gate 1+${TOWN.guards}`, L, TOWN.captain + TOWN.guards, "lead", undefined, (c, k) => phase4Role(c, "gate", k), "gate", true);
