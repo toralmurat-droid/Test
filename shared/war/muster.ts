@@ -4,7 +4,8 @@
  * so a Hide-Kin host learns the bow and Redfang the pike) re-made with its own name, HP / damage / speed multipliers in a
  * narrow range, a power budget, and maybe a bane (a troop it is drilled to beat). The clan keeps its MUSTER.live newest
  * units; each takes the place of that role's soldiers wherever the clan fields it (patrols, Holds, columns, sieges,
- * battles...), and a role it lacked is fielded from then on (troops.ts fieldRole).
+ * battles...). A role it lacked is fielded from its first muster on, for good (learnedRole, troops.ts fieldRole): once
+ * that unit retires, the role keeps its plain numbers and the name of the unit that taught it.
  *
  * Pure and deterministic: a unit is a function of (clan, muster number), and the muster number of the war day, so the
  * server and every client agree without a save field or a message. The war tick is plugged in with setMusterTick (the
@@ -14,7 +15,7 @@
 import type { ClanKey } from "./clans";
 import { CLAN_KEYS, CLANS } from "./clans";
 import { WAR } from "./rules";
-import { CLAN_ROLES, type TroopRole } from "./troops";
+import { CLAN_ROLES, TROOP_SHORT, type TroopRole } from "./troops";
 
 export type MusterRole = Exclude<TroopRole, "foot">;
 export const MUSTER_ROLES: readonly MusterRole[] = ["archer", "pike", "rider"];
@@ -50,7 +51,7 @@ const PREFIX: Record<ClanKey, string[]> = {
 };
 const NOUN: Record<MusterRole, string[]> = {
   archer: ["crossbowman", "skirmisher", "bowman", "javelineer", "sharpshooter"],
-  pike: ["halberdier", "spearwall", "shieldbearer", "guardsman", "lancer-foot"],
+  pike: ["halberdier", "spearwall", "shieldbearer", "guardsman", "spearman"],
   rider: ["outrider", "cavalier", "horseman", "charger", "warhound rider"],
 };
 
@@ -124,14 +125,22 @@ export function liveUnits(k: ClanKey, tick = liveTick): Unit[] {
   for (let i = n; i >= 0 && out.length < MUSTER.keep; i--) out.push(cached(k, i));
   return out;
 }
+/**
+ * The unit that first taught clan `k` a role it never had (CLAN_ROLES), once that muster has come (tick: default the
+ * plugged-in one): the clan fields the role from then on, with this unit's name and shot when no live unit re-makes it.
+ */
+export function learnedRole(k: ClanKey, role: TroopRole, tick = liveTick): Unit | undefined {
+  if (role === "foot" || !MUSTER.live || tick < 0 || CLAN_ROLES[k]?.[role]) return undefined;
+  const i = roleCycle(k).indexOf(role);
+  return i >= 0 && musterOfDay(Math.floor(tick / WAR.ticksPerDay)) >= i ? cached(k, i) : undefined;
+}
+
 /** The live unit that re-makes clan `k`'s `role` soldiers, if any (the newest wins). */
 export function unitOf(k: ClanKey, role: TroopRole, tick = liveTick): Unit | undefined {
   if (role === "foot" || tick < 0) return undefined;
   return liveUnits(k, tick).find((u) => u.role === role);
 }
 
-/** "Warden Thornwall crossbowman": a unit's full name (TROOP_SHORT is in troops.ts; the clan's soldiers' word). */
-const SHORT: Record<ClanKey, string> = { wardens: "Warden", redfang: "Redfang", host: "Ossuary", hidekin: "Hide-Kin", veiled: "Veiled" };
 const ROLE_WORD: Record<MusterRole, string> = { archer: "archers", pike: "pikes", rider: "riders" };
 
 /** "bowman" -> "bowmen", "pike phalanx" -> "pike phalanxes", "outrider" -> "outriders". */
@@ -139,10 +148,10 @@ export const plural = (w: string): string => (w.endsWith("man") ? `${w.slice(0, 
 
 /** The Herald's line for a new unit: what it is, what it replaces (or that the clan never fielded that role), its edge. */
 export function musterLine(u: Unit): string {
-  const was = CLAN_ROLES[u.clan]?.[u.role]?.name, pct = (v: number) => `${v >= 1 ? "+" : ""}${Math.round((v - 1) * 100)}%`;
+  const first = learnedRole(u.clan, u.role, u.day * WAR.ticksPerDay)?.n === u.n, was = CLAN_ROLES[u.clan]?.[u.role]?.name ?? (first ? undefined : learnedRole(u.clan, u.role, u.day * WAR.ticksPerDay)?.name), pct = (v: number) => `${v >= 1 ? "+" : ""}${Math.round((v - 1) * 100)}%`;
   const what = was ? `in place of their ${plural(was)}` : `their first ${ROLE_WORD[u.role]}`;
   const edge = [u.hp !== 1 ? `${pct(u.hp)} life` : "", u.dmg !== 1 ? `${pct(u.dmg)} damage` : "", u.speed !== 1 ? `${pct(u.speed)} speed` : "", u.bane ? `drilled against ${u.bane === "foot" ? "foot soldiers" : ROLE_WORD[u.bane as MusterRole]}` : ""].filter(Boolean).join(", ");
-  return `${CLANS[u.clan].name} muster a new unit: ${SHORT[u.clan]} ${plural(u.name)}, ${what}${edge ? ` (${edge})` : ""}.`;
+  return `${CLANS[u.clan].name} muster a new unit: ${TROOP_SHORT[u.clan]} ${plural(u.name)}, ${what}${edge ? ` (${edge})` : ""}.`;
 }
 
 /** The Herald's lines on war tick `tick`: one per clan on the first tick of a muster day (every MUSTER.everyDays war days), else none. */

@@ -11,7 +11,7 @@ import type { HoldTier } from "./holdTiers";
 import { battleLine } from "./battles";
 import { RITUAL } from "./rituals";
 import { gatePosts, gatePx, keepOut, onTownGround, type Town } from "./towns";
-import { MUSTER, unitOf } from "./muster";
+import { learnedRole, MUSTER, unitOf } from "./muster";
 import { CLAN_ROLES, fieldRole, planRole, ROLE_FORM, ROLE_PLAN, roleOf, TROOP_ROLE, type TroopRole } from "./troops";
 
 type Ranged = Omit<typeof TROOP_ROLE.ranged, "wall">;
@@ -131,7 +131,7 @@ export const roleVs = (att: TroopRole, def: TroopRole, attClan?: ClanKey): numbe
 
 /** What clan `k`'s archers shoot: the client's projectile kind and its speed (px/s); a plain arrow for a clan without archers. */
 export function bowOf(k: ClanKey): { shot: string; speed: number } {
-  const a = CLAN_ROLES[k]?.archer, u = unitOf(k, "archer");
+  const a = CLAN_ROLES[k]?.archer, u = unitOf(k, "archer") ?? learnedRole(k, "archer");
   return { shot: u?.shot ?? a?.shot ?? "arrow", speed: u?.shotSpeed ?? a?.shotSpeed ?? 200 };
 }
 

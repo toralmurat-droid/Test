@@ -51,7 +51,7 @@ import { SUMMON } from "../../shared/summons";
 import { AFFIX_FX as CF, CHAMPION, type AffixKey } from "../../shared/champions";
 import { addHeat } from "../../shared/overload";
 import { CLAN_KEYS, type ClanKey } from "../../shared/war/clans";
-import { MUSTER, setMusterTick, unitOf } from "../../shared/war/muster";
+import { learnedRole, MUSTER, setMusterTick, unitOf } from "../../shared/war/muster";
 import { WAR } from "../../shared/war/rules";
 import { CLAN_ROLES, planRole, roleOf, squadMod, TROOP_OFFICER, TROOP_ROLE, troopStats, WAR_TROOPS, type RolePlace, type TroopRole } from "../../shared/war/troops";
 import { bowOf, chargeBreak, chargeEnd, chargeStep, kiteStep, newCharge, shotReady, type Bow } from "../../shared/war/troopRoles";
@@ -1028,7 +1028,7 @@ if (process.argv[1]?.includes("pve")) {
     if (process.argv.includes("--garrison")) for (const L of [20, 45]) TROOP.garrison.forEach(([, top], tier) => row(`Lv${L} ${["outpost", "camp", "fort"][tier]} x${top}`, L, top, false, undefined, (c, k) => roleOf(c, "guard", tier as HoldTier, k)));
     // --roles: one soldier of each role, clans that field it in turn (Wardens, Host and the others: CLAN_ROLES)
     if (process.argv.includes("--roles")) for (const L of [8, 20, 45]) for (const role of ["foot", "archer", "pike", "rider"] as TroopRole[]) {
-      const clans = role === "foot" ? CLAN_KEYS : CLAN_KEYS.filter((k) => CLAN_ROLES[k][role as "archer" | "pike" | "rider"] || unitOf(k, role));
+      const clans = role === "foot" ? CLAN_KEYS : CLAN_KEYS.filter((k) => CLAN_ROLES[k][role as "archer" | "pike" | "rider"] || learnedRole(k, role));
       for (const k of clans) row(`Lv${L} ${k} ${unitOf(k, role)?.name ?? role}`.slice(0, 17), L, 1, false, k, () => role);
     }
     // --garrison (W6): a contested town's gate guard (shared/war/towns.ts TOWN: a captain and his soldiers of one clan, in their roles: ROLE_PLAN.gate), at the patron lands' levels
