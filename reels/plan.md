@@ -55,6 +55,15 @@ Next up (Murat 2026-12-15): an idea-box MECHANICS reel soon.
 Order so far: A village rule (gameplay) -> B vampire eats (characters) -> C desert (exploration) -> next: mobs, community, updates.
 Log each reel's type in journal.md and compare types at 48 h.
 
+## Vote reels (Murat 2026-12-19: every 2 weeks)
+- Every 2nd Sunday a VOTE reel replaces the daily reel (first one 2027-01-03; then 01-17, 01-31 ...). Not counted as a type.
+- Normal live gameplay footage + 2 ideas on screen, one emoji each: "🔥 = <idea A>  🧊 = <idea B>". Caption asks to vote
+  by commenting the emoji. Ideas: real open ideas from the in-game idea box (/ideas.json) or the backlog, and only what
+  IDEAS_RULES.md allows (NPCs, monsters, quests, places, objects). Never fake ideas, votes or features.
+- Count at 72 h from reels/stats.json comments (1 vote per username, only 🔥/🧊 or a clear A/B), note in journal.md.
+- 5+ votes: winner handed to the "Player idea builder" as a won idea credited "from Instagram". Fewer: post it into the
+  in-game idea box for players to vote. When it ships, a later reel shows it live ("you voted, it got built").
+
 ## Formats to test (one variable at a time)
 1. "Runs in your browser" montage (hook = no download).            [reel 1]
 2. POV / class fantasy: "POV: you main a vampire" (one class, its best skills).
