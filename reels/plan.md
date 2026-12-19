@@ -57,12 +57,14 @@ Log each reel's type in journal.md and compare types at 48 h.
 
 ## Vote reels (Murat 2026-12-19: every 2 weeks)
 - Every 2nd Sunday a VOTE reel replaces the daily reel (first one 2027-01-03; then 01-17, 01-31 ...). Not counted as a type.
-- Normal live gameplay footage + 2 ideas on screen, one emoji each: "🔥 = <idea A>  🧊 = <idea B>". Caption asks to vote
-  by commenting the emoji. Ideas: real open ideas from the in-game idea box (/ideas.json) or the backlog, and only what
-  IDEAS_RULES.md allows (NPCs, monsters, quests, places, objects). Never fake ideas, votes or features.
-- Count at 72 h from reels/stats.json comments (1 vote per username, only 🔥/🧊 or a clear A/B), note in journal.md.
-- 5+ votes: winner handed to the "Player idea builder" as a won idea credited "from Instagram". Fewer: post it into the
-  in-game idea box for players to vote. When it ships, a later reel shows it live ("you voted, it got built").
+- TOPICS (Murat 2026-12-19): only big, impressive choices: new UNIT TYPES (e.g. a new clan war unit: war mammoth vs
+  siege golem) or MAJOR DECISIONS (next class, next land/act, a big world event). No small tweaks. Both options must be
+  ones Murat would really build; check with the coordinator/Murat a few days before each vote reel. Never fake options.
+- Footage: live gameplay that fits the topic (clan battles for units) + both options on screen, one emoji each:
+  "🔥 = <A>  🧊 = <B>". Caption asks to vote by commenting the emoji.
+- Count at 72 h from reels/stats.json comments (1 vote per username, only 🔥/🧊 or a clear A/B), note in journal.md and
+  tell the coordinator the result (unit votes feed the clan units work, decisions go to Murat). Also mirror the vote in
+  the in-game idea box so players can vote too. When it ships, a later reel shows it live ("you voted, it got built").
 
 ## Formats to test (one variable at a time)
 1. "Runs in your browser" montage (hook = no download).            [reel 1]
