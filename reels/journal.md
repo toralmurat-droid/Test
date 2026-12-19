@@ -143,6 +143,16 @@ POSTED 2026-12-17 17:26: reels/2026-12-17-blob-brood (type: mobs) https://www.in
 - Next type: gameplay or mobs with a fail/death hook in the first 0.5 s.
 POSTED 2026-12-18 17:17: reels/2026-12-18-idea-box (type: mechanics) https://www.instagram.com/reel/DhGKXndtK2b/
 
+## STATS 2026-12-19 (17:09 Zurich)
+- idea-box (mechanics, 24 h): 130 views / 117 reach, avg watch 4.3 s, 1 like, 0 shares/saves, 0 comments (the open question 'what should get built next?' pulled nothing).
+- blob-brood (mobs, 48 h): 111 views / 103 reach, 4.2 s, 1 like (flat after day 1). dead-rise 114, wolf-gallop 146, buried-guards 448. Followers 3, 0 comments on all 11 posts.
+- Lesson: mechanics/community core theme sits mid-pack (130, above the last two mobs/gameplay posts, below community clan-war 157). Views by type (best post): mobs 448 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > intro 98 > exploration 67.
+
+## 2026-12-19 war-report (Saturday CLAN WAR REPORT, not a type)
+- Real war state read from play.fmtpa.ch/war.json at 17:10 Zurich (log covers the last ~21 h only): Cinder Scar flipped 6 times (Host <- Redfang, Wardens, Host, Redfang, Wardens, Host); Sunken Courts 4 times (Host/Hide-Kin); holdings Wardens 22, Redfang 17, Host 15, Hide-Kin 10, Veiled 8 of 72; Veiled Circle won and kept the last Reckoning (crown).
+- Footage: vampire at Cinder Scar (row 74) then Thornwood glade (row 22, Warden troops); hook 'this week in the Riven Marches'; Pale Marshal's March 26.8 s; 6 cuts, 13.6 s. Caption question 'who takes Cinder Scar next?'.
+- Note for next Saturdays: /war.json only keeps 50 log entries (~1 day); to report a full week, read it on several days or ask for a weekly digest endpoint.
+
 ## PLANNED 2026-12-20 (Sunday) VOTE reel, first one (Murat picked the pair 2026-12-19)
 - Options: 🔥 = Bone Colossus (Ossuary Host giant stitched-bone siege brute) vs 🧊 = War Mammoth (Hide-Kin tusked war beast that tramples battle lines).
 - Footage: live clan war battle (Host or Hide-Kin troops if findable, else any clan battle); text e.g. 'the clans get a new giant' -> '🔥 bone colossus' -> '🧊 war mammoth' -> 'comment to vote'. Caption: vote by commenting 🔥 or 🧊, winner gets built into the clan war.

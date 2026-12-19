@@ -1,0 +1,19 @@
+{
+ "caption": "war report from the Riven Marches: Cinder Scar changed hands 6 times in one day (Ossuary Host, Wardens, Redfang, back to the Host). the Hearthbound Wardens hold the most land, the Veiled Circle still holds the crown. five AI clans fight day and night, players swear to a side and tip it ⚔️\n\nwho takes Cinder Scar next?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #clanwar #pixelgame #rpg",
+ "music": "pale-marshals-march.mp3",
+ "musicStart": 26.8,
+ "shots": [
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[266,74],"route":[[272,74]],"ms":2200,
+   "casts":[{"id":"v_bats","at":500,"aim":"mob"}],"text":"this week in the\nRiven Marches"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[268,74],"route":[[276,74]],"ms":2400,
+   "casts":[{"id":"v_lance","at":600,"aim":"mob"}],"text":"Cinder Scar changed hands\n6 times in one day"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[186,22],"route":[[194,22]],"ms":2200,
+   "casts":[{"id":"v_tide","at":700,"aim":"mob"}],"text":"the Wardens hold\nthe most land"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[200,22]],"ms":2200,
+   "casts":[{"id":"v_bats","at":500,"aim":"mob"}],"text":"the Veiled Circle\nstill wears the crown"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[204,22]],"ms":2200,
+   "casts":[{"id":"v_lance","at":400,"aim":"mob"},{"id":"attack","at":1300,"aim":"mob"}],"text":"who takes Cinder Scar\nnext week?"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","route":[[198,22]],"ms":2400,
+   "casts":[{"id":"v_bats","at":600,"aim":"mob"}],"text":"Riven Marches\nplay.fmtpa.ch","textAt":"center"}
+ ]
+}
