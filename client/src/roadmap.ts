@@ -109,6 +109,7 @@ export const MILESTONES: Milestone[] = [
       { name: "Art from recipe parameters (palette recolours in the client)", owner: "Art Director", status: "done", pr: 495 },
       { name: "Content packs hot-loaded by the running server", owner: "Server & Live Ops", status: "done", pr: 494 },
       { name: "Councils order forgings (one a war day, Herald news)", owner: "AI Engineer", status: "done", pr: 497 },
+      { name: "The Muster: every clan raises a new troop unit each war week", owner: "Lead Designer + Balance", status: "done", note: "A named re-make of one soldier role (or a role the clan never had), inside a power budget, announced by the Herald" },
     ],
   },
   {

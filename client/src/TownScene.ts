@@ -46,6 +46,7 @@ import { movesSheet, SkillMoves } from "./skillMoves";
 import { displayGrid } from "./tileset";
 import { CRAWL_CROP, heroTexture, itemTexture, potionTex, makeTileset, MOB_LOOK, mobLook, mobTexture, preloadPaintedMobs } from "./textures";
 import { parseTroop, troopName, troopStance, type TroopStance } from "../../shared/war/troops";
+import { setMusterTick } from "../../shared/war/muster";
 import type { RoadEntry } from "../../shared/war/roads";
 import type { ColumnsMsg } from "../../shared/war/marches";
 import { WarFeud } from "./warFeud";
@@ -1756,6 +1757,7 @@ export class TownScene extends Phaser.Scene {
     this.room.onMessage("city", (m) => city.setCity(m));
     this.room.send("city");
     this.room.onMessage("war", (v) => {
+      if (typeof v?.tick === "number") setMusterTick(v.tick); // (the clans' mustered units: names, roles and numbers follow the war day, shared/war/muster.ts)
       // the Hold walls follow the holders (shared/war/holdWalls.ts): prediction and click-to-walk routes see the new forts
       const fallen = new Set<number>(Array.isArray(v?.fallen) ? v.fallen : []); // (a fallen Hold has no walls: shared/war/holdFall.ts)
       const flipped = setHoldOwners(Array.isArray(v?.owner) ? v.owner.map((o: number, t: number) => (fallen.has(t) ? -1 : o)) : [], Array.isArray(v?.tier) ? v.tier : undefined); // (and their tiers, W3)

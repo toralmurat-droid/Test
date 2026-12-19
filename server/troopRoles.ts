@@ -117,7 +117,7 @@ export function archerFight(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: 
   const t = (tp ?? tm)!, R = bowRange(g.perch), W = WAR_TROOPS, st = troopStats(f.clan, m.level, f.officer, "archer", f.mod); // (a courtyard archer's longer bow)
   const dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody);
   const by = troopName(f.clan, f.officer, false, false, false, "archer"), target = m.target;
-  const vs = tm && tm.kind === "trooper" ? roleVs("archer", parseTroop(tm.weapon)?.role ?? "foot") : 1;
+  const vs = tm && tm.kind === "trooper" ? roleVs("archer", parseTroop(tm.weapon)?.role ?? "foot", f.clan) : 1;
   if (m.broken) { f.aimUntil = 0; m.windUntil = 0; m.winding = false; if (!kiteAway(m, t.x, t.y, f, g, dt, now)) m.moving = false; return true; }
   // a wound-up melee blow (pinned) lands first
   if (m.windUntil) {
@@ -238,7 +238,7 @@ function gallopStride(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: FightG
     chargeEnd(ch, now, false, C); m.moving = false;
     m.stunUntil = Math.max(m.stunUntil, now + B.stunMs); m.stunned = true;
     c.h.sfx?.({ ev: "troop_brace", id: pid, to: id, x: Math.round(p.x), y: Math.round(p.y) });
-    c.h.strikeMob(pid, id, Math.round(troopStats(pc.clan, p.level, false, "pike", pf?.mod).dmg * roleVs("pike", "rider") * B.dmgMult));
+    c.h.strikeMob(pid, id, Math.round(troopStats(pc.clan, p.level, false, "pike", pf?.mod).dmg * roleVs("pike", "rider", pc.clan) * B.dmgMult));
     return true;
   }
   const reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody);
@@ -247,7 +247,7 @@ function gallopStride(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: FightG
     const dmg = Math.round(base * C.dmgMult), by = troopName(f.clan, f.officer, false, false, false, "rider");
     if (tp) c.h.strikeHero(id, m.target, dmg, by, { push: [ch.dx, ch.dy], kb: C.kb, stunMs: C.stunMs });
     else {
-      const vs = tm!.kind === "trooper" ? roleVs("rider", parseTroop(tm!.weapon)?.role ?? "foot") : 1, tid = m.target;
+      const vs = tm!.kind === "trooper" ? roleVs("rider", parseTroop(tm!.weapon)?.role ?? "foot", f.clan) : 1, tid = m.target;
       c.h.strikeMob(id, tid, Math.round(dmg * vs));
       if (!tm!.dead && !BOSS[tm!.kind as MobKind] && !ELITE[tm!.kind as MobKind]) tm!.stunUntil = Math.max(tm!.stunUntil, now + C.stunMs); // (staggered)
     }

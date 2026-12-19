@@ -39,6 +39,7 @@ import { AgeQueue, requeue, sameDrained } from "./ageQueue";
 import { readable, WAR_API, warAccess } from "../shared/war/api";
 import { cleanCrown, crownClock, crownCredit, crownTick, crownValor, crownView, type CrownSave } from "./warCrown";
 import { takeForgeNews } from "./forge";
+import { musterNews, setMusterTick } from "../shared/war/muster";
 import { cleanCouncil, councilClock, councilOnNewMap, leaderOrders, noteOrders, proclaimLine, takeProclamations, type CouncilSave } from "./warCouncil";
 
 /**
@@ -46,7 +47,8 @@ import { cleanCouncil, councilClock, councilOnNewMap, leaderOrders, noteOrders, 
  * clan, and the Rally when the clan it is for changed (`rally` undefined: nobody is rallied any more).
  */
 export interface WarNews { raid?: { clan: ClanKey; ts: number[] }; rally?: { clan?: ClanKey; was?: ClanKey }; /** War Councils in lead mode: their proclamations (server/warCouncil.ts). */ proclaim?: { clan: ClanKey; text: string }[];
-  /** The Forge's Herald lines (server/forge.ts takeForgeNews): forges burning, a forging gone live, a gate failed. */ forge?: { clan: ClanKey; text: string }[] }
+  /** The Forge's Herald lines (server/forge.ts takeForgeNews): forges burning, a forging gone live, a gate failed. */ forge?: { clan: ClanKey; text: string }[];
+  /** The Muster (shared/war/muster.ts): the new unit each clan raised, on the tick a muster begins. */ muster?: { clan: ClanKey; text: string }[] }
 /**
  * `sack` (server/warHolds.ts): a hero sacked the Hold of t; `by` is the sacker's clan, or the holder itself when the hero was unsworn.
  * `grow` (W3): the holder (`by` = `from`) built its Hold of t up to `tier` (1 camp, 2 fortress; shared/war/holdTiers.ts).
@@ -391,6 +393,8 @@ function tickOnce(at: number, news: WarNews): WarEvent[] {
   settleMeetings(Infinity); // (marks the meetings not yet marked; they cost no men)
   const battle = battleOutcomes(at);
   warTick(s, orders, { phase, valor, march: marchMults(), ...(battle.length ? { battle } : {}), ...townExtra() });
+  const mustered = musterNews(s.tick);
+  if (mustered.length) news.muster = mustered;
   lastOrders = orders;
   valor = TERRITORIES.map(() => ({}));
   try { crownTick(at); } catch (e) { console.error("War: the Reckoning's tick failed:", e); } // (Crown PR4: the Crown's land scores on the new owners)
@@ -536,6 +540,7 @@ export function relate(last?: readonly unknown[]) {
   if (!saved) return;
   setWarRelations(saved.state.owner, saved.state.tick, last);
   saved.rel = warRelations();
+  setMusterTick(saved.state.tick); // (the clans' mustered units follow the war day: shared/war/muster.ts)
 }
 
 // ---- Marching columns (W4: shared/war/marches.ts has the rules, server/warMarches.ts the live troopers) ------------
@@ -1018,6 +1023,7 @@ export function attachWar(room: { broadcast(type: string, msg: unknown): void })
     if (news.rally) room.broadcast("chat", { id: "", name: "Herald", text: rallyLine(news.rally.clan, news.rally.was) });
     for (const p of news.proclaim ?? []) room.broadcast("chat", { id: "", name: "Herald", text: proclaimLine(p.clan, p.text) }); // (M3: lead councils only)
     for (const f of news.forge ?? []) room.broadcast("chat", { id: "", name: "Herald", text: f.text }); // (M4: the Forge, plain text)
+    for (const f of news.muster ?? []) room.broadcast("chat", { id: "", name: "Herald", text: f.text }); // (the Muster: a new unit per clan)
   });
 }
 

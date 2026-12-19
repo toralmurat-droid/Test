@@ -11,6 +11,7 @@ import type { HoldTier } from "./holdTiers";
 import { battleLine } from "./battles";
 import { RITUAL } from "./rituals";
 import { gatePosts, gatePx, keepOut, onTownGround, type Town } from "./towns";
+import { MUSTER, unitOf } from "./muster";
 import { CLAN_ROLES, fieldRole, planRole, ROLE_FORM, ROLE_PLAN, roleOf, TROOP_ROLE, type TroopRole } from "./troops";
 
 type Ranged = Omit<typeof TROOP_ROLE.ranged, "wall">;
@@ -122,13 +123,16 @@ export function shotReady(b: Bow, now: number, dist: number, R: Ranged = TROOP_R
   return false;
 }
 
-/** The counter multiplier on a blow (or shot) of a `att` soldier on a `def` soldier: troop against troop only (TROOP_ROLE.vs). */
-export const roleVs = (att: TroopRole, def: TroopRole): number => TROOP_ROLE.vs[att]?.[def] ?? 1;
+/** The counter multiplier on a blow (or shot) of a `att` soldier of clan `attClan` on a `def` soldier: troop against troop only (TROOP_ROLE.vs, x a mustered unit's bane). */
+export const roleVs = (att: TroopRole, def: TroopRole, attClan?: ClanKey): number => {
+  const u = attClan ? unitOf(attClan, att) : undefined; // (a mustered unit's bane: muster.ts)
+  return (TROOP_ROLE.vs[att]?.[def] ?? 1) * (u?.bane === def ? MUSTER.bane.mult : 1);
+};
 
 /** What clan `k`'s archers shoot: the client's projectile kind and its speed (px/s); a plain arrow for a clan without archers. */
 export function bowOf(k: ClanKey): { shot: string; speed: number } {
-  const a = CLAN_ROLES[k]?.archer;
-  return { shot: a?.shot ?? "arrow", speed: a?.shotSpeed ?? 200 };
+  const a = CLAN_ROLES[k]?.archer, u = unitOf(k, "archer");
+  return { shot: u?.shot ?? a?.shot ?? "arrow", speed: u?.shotSpeed ?? a?.shotSpeed ?? 200 };
 }
 
 /** Flight time (ms) of a shot over `dist` px at `speed` px/s: an archer's hit on a monster or a trooper lands after it. */
