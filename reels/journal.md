@@ -152,6 +152,8 @@ POSTED 2026-12-18 17:17: reels/2026-12-18-idea-box (type: mechanics) https://www
 - Real war state read from play.fmtpa.ch/war.json at 17:10 Zurich (log covers the last ~21 h only): Cinder Scar flipped 6 times (Host <- Redfang, Wardens, Host, Redfang, Wardens, Host); Sunken Courts 4 times (Host/Hide-Kin); holdings Wardens 22, Redfang 17, Host 15, Hide-Kin 10, Veiled 8 of 72; Veiled Circle won and kept the last Reckoning (crown).
 - Footage: vampire at Cinder Scar (row 74) then Thornwood glade (row 22, Warden troops); hook 'this week in the Riven Marches'; Pale Marshal's March 26.8 s; 6 cuts, 13.6 s. Caption question 'who takes Cinder Scar next?'.
 - Note for next Saturdays: /war.json only keeps 50 log entries (~1 day); to report a full week, read it on several days or ask for a weekly digest endpoint.
+POSTED 2026-12-19 17:18: reels/2026-12-19-war-report (Saturday war report) https://www.instagram.com/reel/DhIvUTAsatF/
+- Next: Sunday 12-20 VOTE reel (bone colossus vs war mammoth, planned below).
 
 ## PLANNED 2026-12-20 (Sunday) VOTE reel, first one (Murat picked the pair 2026-12-19)
 - Options: 🔥 = Bone Colossus (Ossuary Host giant stitched-bone siege brute) vs 🧊 = War Mammoth (Hide-Kin tusked war beast that tramples battle lines).
