@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { learnedRole, liveUnits, musterLine, musterNews, MUSTER, musterUnit, plural, roleCycle, setMusterTick, unitOf, unitPower } from "../shared/war/muster";
+import { learnedRole, liveUnits, roleUnits, musterLine, musterNews, MUSTER, musterUnit, plural, roleCycle, setMusterTick, unitOf, unitPower } from "../shared/war/muster";
 import { CLAN_KEYS } from "../shared/war/clans";
 import { WAR } from "../shared/war/rules";
-import { CLAN_ROLES, fieldRole, TROOP_SHORT, troopName, troopStats } from "../shared/war/troops";
+import { CLAN_ROLES, fieldRole, parseTroop, TROOP_SHORT, troopName, troopStats, troopWeapon, unitSlot } from "../shared/war/troops";
 import { bowOf, roleVs } from "../shared/war/troopRoles";
 
 const week = WAR.ticksPerDay * MUSTER.everyDays;
@@ -18,12 +18,34 @@ test("muster units stay inside their ranges and power budget, and are determinis
   }
 });
 
-test("a clan's roles it never fielded come first, and its two live units never share a role", () => {
+test("a clan's roles it never fielded come first; it keeps 5 units, at most 2 a role", () => {
   for (const k of CLAN_KEYS) {
     const cyc = roleCycle(k), lacks = cyc.filter((r) => !CLAN_ROLES[k][r]);
     assert.deepEqual(cyc.slice(0, lacks.length), lacks);
-    for (let n = 1; n < 30; n++) { const [a, b] = liveUnits(k, n * week); assert.notEqual(a.role, b.role); }
+    for (let n = 0; n < 30; n++) {
+      const live = liveUnits(k, n * week);
+      assert.equal(live.length, Math.min(MUSTER.keep, n + 1));
+      for (const r of cyc) assert.ok(roleUnits(k, r, n * week).length <= 2);
+    }
   }
+});
+
+test("two units of one role share the ranks: alternate slots, each soldier fights and is named as its own unit", () => {
+  const k = "wardens", tick = 6 * week, units = roleUnits(k, roleCycle(k)[0], tick); // (muster 6: musters 6 and 3 share the cycle's first role)
+  assert.equal(units.length, 2);
+  setMusterTick(tick);
+  try {
+    const ws = Array.from({ length: 4 }, () => troopWeapon(k, false, false, false, false, units[0].role));
+    assert.deepEqual(ws.map(unitSlot).sort(), [0, 0, 1, 1]);
+    for (const w of ws) {
+      const t = parseTroop(w)!, slot = t.slot ?? 0;
+      assert.equal(t.clan, k); assert.equal(t.role, units[0].role); assert.equal(slot, unitSlot(w));
+      assert.equal(troopName(k, false, false, false, false, t.role, slot), `Warden ${units[slot].name}`);
+      assert.equal(unitOf(k, t.role!, undefined, slot), units[slot]);
+    }
+    assert.equal(troopWeapon(k), "wardens"); // (foot and officers never carry a slot)
+    assert.equal(troopWeapon(k, true), "wardens*");
+  } finally { setMusterTick(-1); }
 });
 
 test("no unit is live without a war tick (tests and sims keep the old troops)", () => {

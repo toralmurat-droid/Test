@@ -124,14 +124,14 @@ export function shotReady(b: Bow, now: number, dist: number, R: Ranged = TROOP_R
 }
 
 /** The counter multiplier on a blow (or shot) of a `att` soldier of clan `attClan` on a `def` soldier: troop against troop only (TROOP_ROLE.vs, x a mustered unit's bane). */
-export const roleVs = (att: TroopRole, def: TroopRole, attClan?: ClanKey): number => {
-  const u = attClan ? unitOf(attClan, att) : undefined; // (a mustered unit's bane: muster.ts)
+export const roleVs = (att: TroopRole, def: TroopRole, attClan?: ClanKey, slot = 0): number => {
+  const u = attClan ? unitOf(attClan, att, undefined, slot) : undefined; // (a mustered unit's bane: muster.ts)
   return (TROOP_ROLE.vs[att]?.[def] ?? 1) * (u?.bane === def ? MUSTER.bane.mult : 1);
 };
 
 /** What clan `k`'s archers shoot: the client's projectile kind and its speed (px/s); a plain arrow for a clan without archers. */
-export function bowOf(k: ClanKey): { shot: string; speed: number } {
-  const a = CLAN_ROLES[k]?.archer, u = unitOf(k, "archer") ?? learnedRole(k, "archer");
+export function bowOf(k: ClanKey, slot = 0): { shot: string; speed: number } {
+  const a = CLAN_ROLES[k]?.archer, u = unitOf(k, "archer", undefined, slot) ?? learnedRole(k, "archer");
   return { shot: u?.shot ?? a?.shot ?? "arrow", speed: u?.shotSpeed ?? a?.shotSpeed ?? 200 };
 }
 

@@ -51,6 +51,8 @@ import { SUMMON } from "../../shared/summons";
 import { AFFIX_FX as CF, CHAMPION, type AffixKey } from "../../shared/champions";
 import { addHeat } from "../../shared/overload";
 import { CLAN_KEYS, type ClanKey } from "../../shared/war/clans";
+import { BATTLE } from "../../shared/war/battles";
+import { HERO } from "../../shared/war/clanHeroes";
 import { learnedRole, MUSTER, setMusterTick, unitOf } from "../../shared/war/muster";
 import { WAR } from "../../shared/war/rules";
 import { CLAN_ROLES, planRole, roleOf, squadMod, TROOP_OFFICER, TROOP_ROLE, troopStats, WAR_TROOPS, type RolePlace, type TroopRole } from "../../shared/war/troops";
@@ -771,6 +773,18 @@ function troopRun(cls: ClassKind, level: number, n: number, build: Build, seed: 
   return { won: w === h, kills, hpLostPerKill: Math.max(0, hp0 - h.hp) / h.maxHp / Math.max(1, kills), secPerKill: d.now / 1000 / Math.max(1, kills), heals: pack.healUsed, manas: pack.manaUsed };
 }
 
+/** A big battle's captain alone (BATTLE.captainHp x the officer's HP), or with `hero` a clan hero (shared/war/clanHeroes.ts HERO on top), against the hero with 5 heal + 5 mana potions. */
+function captainRun(cls: ClassKind, level: number, build: Build, seed: number, hero: boolean, potions = 5): RunResult {
+  const h = make("h", cls, level, build), clan = CLAN_KEYS[seed % CLAN_KEYS.length];
+  const pack: Pack = { heal: potions, mana: potions, healUsed: 0, manaUsed: 0, size: potionSize(level), lastDrink: -1e9 };
+  const m = trooperF(clan, level, true, "foot", "cap", hero ? { hp: HERO.hp, dmg: HERO.dmg } : undefined);
+  m.hp = m.maxHp = Math.round(m.maxHp * BATTLE.captainHp);
+  const d = new RoleDuel(h, [m], pack, 0), hp0 = h.hp;
+  let w: F | null | undefined;
+  while (d.now < 120000 && (w = d.step()) === undefined) { /* fight */ }
+  return { won: w === h, kills: m.dead ? 1 : 0, hpLostPerKill: Math.max(0, hp0 - h.hp) / h.maxHp, secPerKill: d.now / 1000, heals: pack.healUsed, manas: pack.manaUsed };
+}
+
 /** Manhunters (shared/war/feuds.ts FEUD.hunt): a captain and FEUD.hunt.soldiers[tier] soldiers, FEUD.hunt.levelUp[tier] above the hero (clans in turn), 5 heal + 5 mana potions. */
 function hunterRun(cls: ClassKind, level: number, tier: number, build: Build, seed: number, potions = 5): RunResult {
   const h = make("h", cls, level, build), clan = CLAN_KEYS[seed % CLAN_KEYS.length], H = FEUD.hunt, L = Math.min(MAX_LEVEL, level + H.levelUp[tier]);
@@ -1023,6 +1037,16 @@ if (process.argv[1]?.includes("pve")) {
     };
     for (const L of [8, 20, 45]) { row(`Lv${L} soldier`, L, 1, false); row(`Lv${L} captain`, L, 1, true); row(`Lv${L} x3`, L, 3, false); }
     if (process.argv.includes("--clans")) for (const k of CLAN_KEYS) row(`Lv20 ${k}`, 20, 1, false, k);
+    // --heroes: a big battle's captain vs a clan hero (shared/war/clanHeroes.ts), one on one with the hero
+    if (process.argv.includes("--heroes")) for (const L of [20, 35, 45]) for (const hero of [false, true]) {
+      let line = `Lv${L} ${hero ? "clan hero" : "captain"}`.padEnd(18);
+      for (const c of CLASSES) {
+        let won = 0, hp = 0, sec = 0;
+        for (let i = 0; i < n; i++) { const r = captainRun(c, L, buildOf(i), i, hero); won += r.won ? 1 : 0; hp += r.hpLostPerKill; sec += r.secPerKill; }
+        line += `${pct(won / n)}/${pct(hp / n)}/${(sec / n).toFixed(1)}s`.padEnd(20);
+      }
+      console.log(line);
+    }
     // --garrison (W3): a whole Hold garrison at full Control, outpost / camp / fortress (patrols.ts TROOP.garrison), all at once
     // (each guard in its role by its place, shared/war/troops.ts roleOf; the first one is not an officer here, as before the roles)
     if (process.argv.includes("--garrison")) for (const L of [20, 45]) TROOP.garrison.forEach(([, top], tier) => row(`Lv${L} ${["outpost", "camp", "fort"][tier]} x${top}`, L, top, false, undefined, (c, k) => roleOf(c, "guard", tier as HoldTier, k)));

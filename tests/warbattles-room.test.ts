@@ -1,3 +1,4 @@
+import { HERO } from "../shared/war/clanHeroes";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { startRoom, until, wait } from "./helpers/room";
@@ -168,7 +169,7 @@ test("battles (room): the lines wake near a hero in slots of their own; only swo
     let troopers = 0; room.state.mobs.forEach((m: any) => { if (m.kind === "trooper") troopers++; });
     assert.ok(troopers <= WAR_TROOPS.maxTroops + BATTLE.extraTroops, `${troopers} troopers in the room`);
     const cap0 = lv.places[0].find((x: any) => x.captain).id, capMob = room.state.mobs.get(cap0);
-    assert.match(capMob.title, /, captain$/);
+    assert.match(capMob.title, /, captain$|, hero of /); // (the first captain's place may hold a clan hero: shared/war/clanHeroes.ts)
     // stance gates: ally, under the oath level: no damage (an unsworn hero's blow lands and provokes: tests/warfeuds-room.test.ts)
     const sol = lv.places[0].find((x: any) => x.id && !x.captain).id, m0 = room.state.mobs.get(sol), hp0 = m0.hp;
     for (const [clan, lvl] of [[SITE.a, 30], [SITE.b, STANDARD.minLevel - 1]] as [ClanKey | undefined, number][]) {
@@ -184,7 +185,7 @@ test("battles (room): the lines wake near a hero in slots of their own; only swo
     room.hitTarget(id, cap0, 50, [0, 0], {});
     assert.ok(capMob.dead, "the captain falls");
     assert.equal(b.captains[0], 1, "the attackers lost a captain");
-    assert.equal(_valorOf(SITE.t, SITE.b), WAR_TROOPS.killPts.officer + BATTLE.captainValor);
+    assert.equal(_valorOf(SITE.t, SITE.b), Math.min(BATTLE.killValorCap, WAR_TROOPS.killPts.officer + BATTLE.captainValor + (/, hero of /.test(capMob.title) ? HERO.valor : 0))); // (a clan hero pays more, under the battle's cap)
     let kills = 1;
     for (const x of lv.places[0]) {
       if (!x.id || x.captain) continue;

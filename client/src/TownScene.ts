@@ -2330,7 +2330,7 @@ export class TownScene extends Phaser.Scene {
     if (!t || p.dead || p.hidden) { e.label?.setVisible(false); return; }
     // inside a big battle only officers and captains (Mob.title), the hovered trooper and the hero's target carry a name
     if (this.warBattle.inField && !p.title && !t.officer && id !== this.pointer?.hoverId && id !== this.pointer?.inspectId && id !== this.pointer?.targetId) { e.label?.setVisible(false); return; }
-    if (!e.label) e.label = isoAnchor(this.add.text(x, y, p.title || troopName(t.clan, t.officer, t.cart, t.part === "ram", t.part === "mouth", t.role ?? "foot"), { // (manhunters carry a title)
+    if (!e.label) e.label = isoAnchor(this.add.text(x, y, p.title || troopName(t.clan, t.officer, t.cart, t.part === "ram", t.part === "mouth", t.role ?? "foot", t.slot ?? 0), { // (manhunters carry a title)
       fontFamily: TEXT_FONT, fontSize: `${TEXT_PX}px`, color: "#c8c8c8", stroke: "#000", strokeThickness: 2,
     }).setOrigin(0.5, 1).setScale(WT * 0.85).setResolution(1), e.sprite) as Phaser.GameObjects.Text;
     const col = this.feud?.colour(t.clan) ?? TROOP_COLOURS[this.troopStanceOf(p.weapon)]; // orange: fighting only because the hero provoked them

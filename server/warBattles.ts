@@ -26,7 +26,8 @@ import { rallyRenown, WAR } from "../shared/war/rules";
 import { SIEGE_BATTLE } from "../shared/war/siege";
 import { STANDARD } from "../shared/war/standards";
 import { TERRITORIES } from "../shared/war/territories";
-import { troopLevel, troopStance, troopStats, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { troopLevel, troopStance, troopStats, troopWeapon, unitSlot, WAR_TROOPS } from "../shared/war/troops";
+import { battleHero, HERO, heroTitle } from "../shared/war/clanHeroes";
 import { atWar } from "../shared/war/feuds";
 import {
   addValor, battleCaptain, battleClanValor, battleClock, battleDeath, battleFielded, battleGrant, battleScore, battleNewsSince, battlesVersion, warBattles, warNow, warState,
@@ -70,6 +71,10 @@ export class WarBattles {
   private lastPos = new Map<string, { x: number; y: number; moved: number }>();
   /** Battles this room fielded men for (only its heroes are paid at the end). */
   private fieldedFor = new Set<string>();
+  /** Battle sides whose clan hero this room has already announced (shared/war/clanHeroes.ts). */
+  private heroCried = new Set<string>();
+  /** The clan heroes this room fields now (mob ids): only these pay HERO.valor when felled. */
+  private heroIds = new Set<string>();
   private paid = new Set<string>();
   private sentVer = -1;
   private sentAt = 0;
@@ -249,9 +254,16 @@ export class WarBattles {
         const at = first ? this.postOf(l, side, i) : this.rearOf(l, side, i), clan = side ? l.b.b : l.b.a;
         const role = p.f.role, id = `wb${++this.seq}`, level = troopLevel(l.b.t, p.captain), mob = this.h.spawn(id, level, at.x, at.y, troopWeapon(clan, p.captain, false, false, false, role));
         if (!mob) continue;
-        mob.hp = mob.maxHp = troopStats(clan, level, p.captain, role).hp * (p.captain ? BATTLE.captainHp : 1);
-        if (p.captain) mob.title = `${captainName(clan, l.b.id, side * BATTLE.captains + i)}, captain`;
-        p.id = id; p.f = newFighter(clan, p.captain, role);
+        const hero = p.captain && i === 0 && !l.b.captains[side] ? battleHero(l.b.id, side, clan) : undefined, mod = hero ? { hp: HERO.hp, dmg: HERO.dmg } : undefined; // (a clan hero leads the side now and then, until a captain of the side falls: shared/war/clanHeroes.ts)
+        mob.hp = mob.maxHp = troopStats(clan, level, p.captain, role, mod, unitSlot(mob.weapon)).hp * (p.captain ? BATTLE.captainHp : 1);
+        if (p.captain) mob.title = hero ? heroTitle(clan, hero) : `${captainName(clan, l.b.id, side * BATTLE.captains + i)}, captain`;
+        p.id = id; p.f = newFighter(clan, p.captain, role, mod);
+        if (hero) this.heroIds.add(id);
+        if (hero && !this.heroCried.has(`${l.b.id}:${side}`)) { // (once a battle and side in this room)
+          this.heroCried.add(`${l.b.id}:${side}`);
+          this.herald(`${heroTitle(clan, hero)}, joins the battle for ${TERRITORIES[l.b.t].name}!`);
+          this.h.broadcast("chat", { id: "", name: `${hero.name} ${hero.epithet}`, text: hero.cry });
+        }
         this.mobs.set(id, { side, i });
         room--;
       }
@@ -371,16 +383,20 @@ export class WarBattles {
     const clan = s.side ? l.b.b : l.b.a, p = killerId ? this.h.hero(killerId) : undefined;
     const capOk = pl.captain && battleCaptain(l.b.id, s.side, now);
     if (pl.captain) pl.fallen = true; // (this place stays empty: a fallen captain never comes back)
+    const hero = this.heroIds.delete(id) ? battleHero(l.b.id, s.side, clan) : undefined;
     if (capOk) {
       this.h.broadcast("sfx", { ev: "battle_officer", id: l.b.id, x: Math.round(m.x), y: Math.round(m.y), clan });
-      this.herald(`${p ? p.name : "A blade"} cut down a captain of the ${CLANS[clan].name} at ${TERRITORIES[l.b.t].name}!`);
+      this.herald(hero ? `${p ? p.name : "A blade"} struck down ${heroTitle(clan, hero)}, at ${TERRITORIES[l.b.t].name}!` : `${p ? p.name : "A blade"} cut down a captain of the ${CLANS[clan].name} at ${TERRITORIES[l.b.t].name}!`);
       this.say(clan, "battle_captain", l.b, clan === l.b.a ? l.b.b : l.b.a, l.b.captains[s.side]);
     }
     if (p && killerId && p.clan && !p.dead && p.level >= STANDARD.minLevel && p.clan !== clan && atWar(p.clan, clan) && troopStance(clan, p) === "enemy") {
       const pts = WAR_TROOPS.killPts[pl.captain ? "officer" : "soldier"] + (capOk ? BATTLE.captainValor : 0); // (the captain's valor only for a kill the war counted)
-      const add = battleGrant(l.b.id, p.name, "kill", pts);
-      // (valor in the battle's land: the war counts it for the holder or a clan that may attack there, a third clan's too)
-      if (add > 0 && addValor(l.b.t, p.clan, add, keyOf(p))) this.renown(killerId, p, l.b, add * rallyRenown(warState(), p.clan) * boonRenown(p.clan));
+      // (a clan hero's valor on top, as a grant of its own: WAR.valorPerAdd caps each one)
+      for (const want of capOk && hero ? [pts, HERO.valor] : [pts]) {
+        const add = battleGrant(l.b.id, p.name, "kill", want);
+        // (valor in the battle's land: the war counts it for the holder or a clan that may attack there, a third clan's too)
+        if (add > 0 && addValor(l.b.t, p.clan, add, keyOf(p))) this.renown(killerId, p, l.b, add * rallyRenown(warState(), p.clan) * boonRenown(p.clan));
+      }
     }
     return true;
   }

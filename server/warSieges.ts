@@ -21,7 +21,7 @@ import { targetsOf } from "../shared/war/rules";
 import { attackAxis, frontPay, frontStep, SIEGE_BATTLE, siegeApproach, siegeForce, siegeFronts, type Front, type FrontHold, type Side, type SiegeView } from "../shared/war/siege";
 import { STANDARD } from "../shared/war/standards";
 import { TERRITORIES } from "../shared/war/territories";
-import { parseTroop, planRole, troopLevel, type TroopRole, troopStance, troopStats, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { parseTroop, planRole, troopLevel, type TroopRole, troopStance, troopStats, unitSlot, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
 import { rolePlace } from "../shared/war/troopRoles";
 import { addValor, stormingAt, warNow, warState } from "./war";
 import { newFighter, type FightGround, type Fighter, type TroopHero, type TroopMob, type WarTroops } from "./warTroops";
@@ -151,7 +151,7 @@ export class WarSieges {
     const role = roleAt(s, sl); // (archers behind the line, riders on the flank: postOf)
     const id = `ws${++this.seq}`, m = this.h.spawn(id, level, at.x, at.y, troopWeapon(clan, officer, false, false, false, role));
     if (!m) return;
-    m.hp = m.maxHp = troopStats(clan, level, officer, role).hp;
+    m.hp = m.maxHp = troopStats(clan, level, officer, role, undefined, unitSlot(m.weapon)).hp;
     sl.id = id;
     const tr: Troop = { ...newFighter(clan, officer, role), s, slot: sl, d: arrived ? fr.arc : d, arrived, px: at.x, py: at.y, g: { leash: () => false, hunt: () => false } };
     tr.g = { leash: (x, y) => Math.hypot(x - tr.px, y - tr.py) <= SIEGE_BATTLE.leashPx, hunt: () => false }; // wild monsters only when they strike first

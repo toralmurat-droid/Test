@@ -16,7 +16,7 @@ import { SLOW_MOB } from "../shared/powers";
 import { noMobsAt } from "../shared/spawns";
 import { inVillage } from "../shared/wrath";
 import { bowOf, bowRange, chargeEnd, chargeStep, charging, flightMs, kiteStep, roleVs, shotClear, shotReady } from "../shared/war/troopRoles";
-import { parseTroop, TROOP_ROLE, troopName, troopStats, WAR_TROOPS } from "../shared/war/troops";
+import { parseTroop, TROOP_ROLE, troopName, troopStats, unitSlot, WAR_TROOPS } from "../shared/war/troops";
 import type { Fighter, FightGround, TroopHero, TroopMob, WarTroopsHost } from "./warTroops";
 
 /** A point (px) where a trooper may never stand or chase into: the safe squares, the stockade, monster-free ground. */
@@ -57,7 +57,7 @@ const face = (m: TroopMob, x: number, y: number) => { m.dir = Math.abs(x - m.x) 
  */
 export function kiteAway(m: TroopMob, fx: number, fy: number, f: Fighter, g: FightGround, dt: number, now: number): boolean {
   if (g.perch) return false; // a courtyard archer holds its place on the wall
-  const pace = troopStats(f.clan, m.level, f.officer, f.role).speed * (m.slowed ? SLOW_MOB : 1);
+  const pace = troopStats(f.clan, m.level, f.officer, f.role, f.mod, unitSlot(m.weapon)).speed * (m.slowed ? SLOW_MOB : 1);
   const r = moveStep(m.x, m.y, dirInput(m.x - fx, m.y - fy), dt, pace);
   if ((r.x === m.x && r.y === m.y) || offLimits(r.x, r.y) || !g.leash(r.x, r.y)) return false;
   if (g.guard && g.post) {
@@ -114,10 +114,10 @@ export function pikeTether(m: TroopMob, ox: number, oy: number, g: FightGround, 
  * (a pinned archer strikes in melee at its weaker blow, or shoots), shoot from range, close in when out of it. Always true.
  */
 export function archerFight(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: FightGround, tp: TroopHero | undefined, tm: TroopMob | undefined, dt: number, now: number): boolean {
-  const t = (tp ?? tm)!, R = bowRange(g.perch), W = WAR_TROOPS, st = troopStats(f.clan, m.level, f.officer, "archer", f.mod); // (a courtyard archer's longer bow)
+  const t = (tp ?? tm)!, R = bowRange(g.perch), W = WAR_TROOPS, st = troopStats(f.clan, m.level, f.officer, "archer", f.mod, unitSlot(m.weapon)); // (a courtyard archer's longer bow)
   const dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody);
-  const by = troopName(f.clan, f.officer, false, false, false, "archer"), target = m.target;
-  const vs = tm && tm.kind === "trooper" ? roleVs("archer", parseTroop(tm.weapon)?.role ?? "foot", f.clan) : 1;
+  const by = troopName(f.clan, f.officer, false, false, false, "archer", unitSlot(m.weapon)), target = m.target;
+  const vs = tm && tm.kind === "trooper" ? roleVs("archer", parseTroop(tm.weapon)?.role ?? "foot", f.clan, unitSlot(m.weapon)) : 1;
   if (m.broken) { f.aimUntil = 0; m.windUntil = 0; m.winding = false; if (!kiteAway(m, t.x, t.y, f, g, dt, now)) m.moving = false; return true; }
   // a wound-up melee blow (pinned) lands first
   if (m.windUntil) {
@@ -133,7 +133,7 @@ export function archerFight(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: 
     m.moving = false; face(m, t.x, t.y);
     if (!shotReady(f, now, dist, R)) return true;
     m.winding = false; m.lastAttack = now;
-    const bow = bowOf(f.clan), dmg = st.shot ?? st.dmg;
+    const bow = bowOf(f.clan, unitSlot(m.weapon)), dmg = st.shot ?? st.dmg;
     if (tp) c.h.shoot(id, f.clan, t.x, t.y, dmg, by, { kind: bow.shot, speed: bow.speed, range: R.range, radius: R.radius });
     else if (dist <= R.range * 1.4 && shotClear(m.x, m.y, t.x, t.y)) { // (never through a wall or a rock: no free kills behind one)
       const ms = flightMs(dist, bow.speed);
@@ -202,7 +202,7 @@ export function pikeBrace(c: RoleCtx, m: TroopMob, f: Fighter, tm: TroopMob | un
 export function riderFight(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: FightGround, tp: TroopHero | undefined, tm: TroopMob | undefined, dt: number, now: number): boolean {
   const t = (tp ?? tm)!, C = TROOP_ROLE.rider.charge, ch = f.charge;
   if (m.broken || (m.windUntil && ch.phase === 0)) return false; // (a blow on foot is under way: it lands first)
-  const dist = Math.hypot(t.x - m.x, t.y - m.y), st = troopStats(f.clan, m.level, f.officer, "rider", f.mod), pace = st.speed * (m.slowed ? SLOW_MOB : 1);
+  const dist = Math.hypot(t.x - m.x, t.y - m.y), st = troopStats(f.clan, m.level, f.officer, "rider", f.mod, unitSlot(m.weapon)), pace = st.speed * (m.slowed ? SLOW_MOB : 1);
   const step = chargeStep(ch, now, dist, C);
   if (step.act === "fight") return false;
   if (step.act === "wheel") {
@@ -238,16 +238,16 @@ function gallopStride(c: RoleCtx, m: TroopMob, id: string, f: Fighter, g: FightG
     chargeEnd(ch, now, false, C); m.moving = false;
     m.stunUntil = Math.max(m.stunUntil, now + B.stunMs); m.stunned = true;
     c.h.sfx?.({ ev: "troop_brace", id: pid, to: id, x: Math.round(p.x), y: Math.round(p.y) });
-    c.h.strikeMob(pid, id, Math.round(troopStats(pc.clan, p.level, false, "pike", pf?.mod).dmg * roleVs("pike", "rider", pc.clan) * B.dmgMult));
+    c.h.strikeMob(pid, id, Math.round(troopStats(pc.clan, p.level, false, "pike", pf?.mod, unitSlot(p.weapon)).dmg * roleVs("pike", "rider", pc.clan, unitSlot(p.weapon)) * B.dmgMult));
     return true;
   }
   const reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody);
   if (dist <= reach + W.rushSlack) {
     chargeEnd(ch, now, true, C); m.lastAttack = now; m.moving = false;
-    const dmg = Math.round(base * C.dmgMult), by = troopName(f.clan, f.officer, false, false, false, "rider");
+    const dmg = Math.round(base * C.dmgMult), by = troopName(f.clan, f.officer, false, false, false, "rider", unitSlot(m.weapon));
     if (tp) c.h.strikeHero(id, m.target, dmg, by, { push: [ch.dx, ch.dy], kb: C.kb, stunMs: C.stunMs });
     else {
-      const vs = tm!.kind === "trooper" ? roleVs("rider", parseTroop(tm!.weapon)?.role ?? "foot", f.clan) : 1, tid = m.target;
+      const vs = tm!.kind === "trooper" ? roleVs("rider", parseTroop(tm!.weapon)?.role ?? "foot", f.clan, unitSlot(m.weapon)) : 1, tid = m.target;
       c.h.strikeMob(id, tid, Math.round(dmg * vs));
       if (!tm!.dead && !BOSS[tm!.kind as MobKind] && !ELITE[tm!.kind as MobKind]) tm!.stunUntil = Math.max(tm!.stunUntil, now + C.stunMs); // (staggered)
     }

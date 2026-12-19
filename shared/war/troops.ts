@@ -15,7 +15,7 @@ import { atWar, grudgeActive, type FeudState } from "./feuds";
 import { isClan, STANDARD } from "./standards";
 import { TERRITORIES } from "./territories";
 import { parseWork, type WorkKind } from "./holdFall";
-import { learnedRole, unitOf } from "./muster";
+import { learnedRole, roleUnits, unitOf } from "./muster";
 
 export const WAR_TROOPS = {
   /** Master switch: off, no land ever wakes (the cosmetic client squads stay). */
@@ -258,10 +258,10 @@ export function planRole(k: ClanKey, kind: RolePlace, i: number): TroopRole {
  * A trooper's fighting numbers at `level` (server/warTroops.ts and the PvE sim read the same); `shot` only for an archer
  * (its bow's damage). A soldier (not an officer) whose role the clan has a live mustered unit for fights with its numbers (muster.ts). `mod`: a role soldier's squad multipliers (TROOP_ROLE.squad, squadMod); never on foot.
  */
-export function troopStats(k: ClanKey, level: number, officer = false, role: TroopRole = "foot", mod?: { hp: number; dmg: number }): { hp: number; dmg: number; speed: number; cd: number; shot?: number } {
+export function troopStats(k: ClanKey, level: number, officer = false, role: TroopRole = "foot", mod?: { hp: number; dmg: number }, slot = 0): { hp: number; dmg: number; speed: number; cd: number; shot?: number } {
   const d = MOBS.trooper, c = TROOP_COMBAT[k], o = officer ? TROOP_OFFICER : { hp: 1, dmg: 1 }, V = TROOP_VETERAN, up = Math.max(0, level - V.from);
-  const q = role !== "foot" && mod ? mod : { hp: 1, dmg: 1 };
-  const u = officer ? undefined : unitOf(k, role), um = u ?? { hp: 1, dmg: 1, speed: 1 }; // (a mustered unit's numbers on its role's: muster.ts)
+  const q = mod && (role !== "foot" || officer) ? mod : { hp: 1, dmg: 1 }; // (an officer's mod: a clan hero, shared/war/clanHeroes.ts)
+  const u = officer ? undefined : unitOf(k, role, undefined, slot), um = u ?? { hp: 1, dmg: 1, speed: 1 }; // (a mustered unit's numbers on its role's: muster.ts)
   const r0 = TROOP_ROLE.mult[role] ?? TROOP_ROLE.mult.foot, r = { hp: r0.hp * q.hp * um.hp, dmg: r0.dmg * q.dmg * um.dmg, speed: r0.speed * um.speed }, base = d.damage * mobScale(level, "damage") * c.dmg * o.dmg;
   const st: { hp: number; dmg: number; speed: number; cd: number; shot?: number } = {
     hp: Math.max(1, Math.round(d.maxHp * mobScale(level, "hp") * c.hp * o.hp * r.hp * (1 + V.hp * up))),
@@ -287,8 +287,23 @@ const MARK_ROLE: Record<string, Exclude<TroopRole, "foot">> = { ")": "archer", "
  */
 export const troopWeapon = (k: ClanKey, officer = false, cart = false, ram = false, mouth = false, role: TroopRole = "foot") => {
   const part: TroopPart = mouth ? "mouth" : ram ? "ram" : cart ? "cart" : officer ? "officer" : "soldier";
-  return k + (part === "soldier" ? ROLE_MARK[role] ?? "" : PART_MARK[part]);
+  return k + (part === "soldier" ? (ROLE_MARK[role] ?? "") + slotMark(k, role) : PART_MARK[part]);
 };
+const slotTurn = new Map<string, number>();
+/**
+ * The unit slot a new `role` soldier of clan `k` takes when two mustered units share that role (muster.ts roleUnits):
+ * they alternate, so the ranks are mixed half and half. Slot 0 (the newest unit, or no second unit) adds no mark, so
+ * every weapon string is as it was; slot 1 adds "1" after the role mark.
+ */
+function slotMark(k: ClanKey, role: TroopRole): string {
+  const n = role === "foot" ? 0 : roleUnits(k, role).length;
+  if (n < 2) return "";
+  const key = `${k}${role}`, s = (slotTurn.get(key) ?? 0) % n;
+  slotTurn.set(key, s + 1);
+  return s ? String(s) : "";
+}
+/** A soldier's unit slot from its Mob.weapon (0 without a mark): which of its role's live mustered units it fights as. */
+export const unitSlot = (w: unknown): number => { if (typeof w !== "string") return 0; const c = w.charCodeAt(w.length - 1); return c >= 49 && c <= 57 ? c - 48 : 0; };
 
 /**
  * A parsed trooper weapon. `object` (a cart, a ram or a tunnel mouth) never fights and is never fought by troopers;
@@ -296,18 +311,21 @@ export const troopWeapon = (k: ClanKey, officer = false, cart = false, ram = fal
  * older weapon string parses exactly as it did): read it as `role ?? "foot"`.
  */
 /** `work`: a Hold's work (shared/war/holdFall.ts: "<clan>%<code>", part "work"): which one. */
-export interface TroopInfo { clan: ClanKey; part: TroopPart; officer: boolean; cart: boolean; object: boolean; role?: Exclude<TroopRole, "foot">; work?: WorkKind }
+export interface TroopInfo { clan: ClanKey; part: TroopPart; officer: boolean; cart: boolean; object: boolean; role?: Exclude<TroopRole, "foot">; work?: WorkKind; /** A role soldier's mustered unit slot (unitSlot), when not 0. */ slot?: number }
 
 /** A trooper's clan, part and role from its Mob.weapon (carts and rams are troopers too, so every trooper gate applies), or undefined for anything else. */
 export function parseTroop(w: unknown): TroopInfo | undefined {
   if (typeof w !== "string") return undefined;
   if (w.includes("%")) { const h = parseWork(w); return h && { clan: h.clan, part: "work", officer: false, cart: false, object: true, work: h.kind }; } // a Hold's work (holdFall.ts)
-  const last = w.slice(-1), role = MARK_ROLE[last];
+  const slot = unitSlot(w);
+  if (slot) w = w.slice(0, -1); // (a mustered unit's slot: unitSlot)
+  const last = (w as string).slice(-1), role = MARK_ROLE[last];
   const part: TroopPart = MARK_PART[last] ?? "soldier";
-  const k = part === "soldier" && !role ? w : w.slice(0, -1);
+  const k = part === "soldier" && !role ? (w as string) : (w as string).slice(0, -1);
   if (!isClan(k)) return undefined;
   const t: TroopInfo = { clan: k, part, officer: part === "officer", cart: part === "cart", object: part === "cart" || part === "ram" || part === "mouth" };
   if (role) t.role = role;
+  if (slot && role) t.slot = slot;
   return t;
 }
 
@@ -333,10 +351,10 @@ export function troopStance(troop: ClanKey, hero: { clan?: ClanKey; level: numbe
 }
 
 /** A short name for a trooper (name label, death messages): "Redfang soldier", "Redfang captain", "Redfang supply cart", "Ossuary Host bone ram", "Hide-Kin tunnel", "Warden longbowman" (a role: CLAN_ROLES). */
-export function troopName(k: ClanKey, officer = false, cart = false, ram = false, mouth = false, role: TroopRole = "foot"): string {
+export function troopName(k: ClanKey, officer = false, cart = false, ram = false, mouth = false, role: TroopRole = "foot", slot = 0): string {
   if (mouth) return `${TROOP_SHORT[k]} tunnel`;
   if (ram) return `${k === "host" ? "Ossuary Host" : TROOP_SHORT[k]} bone ram`;
-  const named = !cart && !officer && role !== "foot" ? unitOf(k, role)?.name ?? CLAN_ROLES[k]?.[role]?.name ?? learnedRole(k, role)?.name : undefined;
+  const named = !cart && !officer && role !== "foot" ? unitOf(k, role, undefined, slot)?.name ?? CLAN_ROLES[k]?.[role]?.name ?? learnedRole(k, role)?.name : undefined;
   return `${TROOP_SHORT[k]} ${named ?? (cart ? "supply cart" : officer ? "captain" : "soldier")}`;
 }
 /** The word a clan's soldiers go by (name tags): "The Hearthbound Wardens" -> "Warden". */

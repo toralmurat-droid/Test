@@ -26,7 +26,7 @@ import { rallyRenown } from "../shared/war/rules";
 import { STANDARD } from "../shared/war/standards";
 import { gatePx, inGateReach, onTownGround, TOWN, TOWNS, townById, townPatron, type Town } from "../shared/war/towns";
 import { gateGuardPosts } from "../shared/war/troopRoles";
-import { planRole, squadMod, troopLevel, troopStats, troopStance, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { planRole, squadMod, troopLevel, troopStats, unitSlot, troopStance, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
 import { ACT_FATE_MS, claimAct, townClaim, townHeld, townsNow, townsVersion, warActFate, warNow, warRole, warState, warTowns } from "./war";
 import { boonRenown } from "./warCrown";
 import type { SiegeHero, Soldiers } from "./warSieges";
@@ -263,7 +263,7 @@ export class WarTowns {
       const role = officer ? "foot" : planRole(gt.k, "gate", i), mod = squadMod("gate", role); // (pikes at the gate, archers behind: ROLE_PLAN.gate; TROOP_ROLE.squad)
       const gid = `wg${++this.seq}`, m = this.h.spawn(gid, level, at.x, at.y, troopWeapon(gt.k, officer, false, false, false, role));
       if (!m) continue;
-      m.hp = m.maxHp = troopStats(gt.k, level, officer, role, mod).hp;
+      m.hp = m.maxHp = troopStats(gt.k, level, officer, role, mod, unitSlot(m.weapon)).hp;
       gt.slots[i] = gid; room--;
       const t = gt.town, g = gatePx(t);
       const ground: FightGround = { leash: (x, y) => Math.hypot(x - g.x, y - g.y) <= TOWN.leashPx && !offLimits(x, y), hunt: () => false, foe: (h) => h.level >= TOWN.minFoeLevel }; // wild monsters only when they strike first

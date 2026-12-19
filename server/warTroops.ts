@@ -24,7 +24,7 @@ import { holdGuards, viewTier } from "../shared/war/intel";
 import type { HoldTier } from "../shared/war/holdTiers";
 import { RENOWN_RANKS, rankOf } from "../shared/war/renown";
 import { TERRITORIES } from "../shared/war/territories";
-import { columnLead, parseTroop, roleOf, TROOP_ROLE, troopLevel, troopStats, troopName, troopStance, troopWeapon, WAR_TROOPS, type TroopRole, type TroopStance } from "../shared/war/troops";
+import { columnLead, parseTroop, roleOf, TROOP_ROLE, troopLevel, troopStats, unitSlot, troopName, troopStance, troopWeapon, WAR_TROOPS, type TroopRole, type TroopStance } from "../shared/war/troops";
 import { HOLD_FALL } from "../shared/war/holdFall";
 import { bowRange, called, chargeBreak, giveUpStep, newCharge, roleVs, shotClear, shunned, wallPost, type Call, type Charge, type GiveUp } from "../shared/war/troopRoles";
 import type { WarView } from "../shared/war/view";
@@ -106,7 +106,7 @@ export interface FightGround {
   sightPx?: number;
 }
 export const newFighter = (clan: ClanKey, officer: boolean, role: TroopRole = "foot", mod?: { hp: number; dmg: number }): Fighter =>
-  ({ clan, officer, role: officer ? "foot" : role, ...(mod && !officer && role !== "foot" ? { mod } : {}), nextPick: 0, near: false, nextRush: 0, rushUntil: 0, rushHit: false, nextThrow: 0, throwing: false, nextShot: 0, aimUntil: 0, charge: newCharge(), braceUntil: 0,
+  ({ clan, officer, role: officer ? "foot" : role, ...(mod && (officer || role !== "foot") ? { mod } : {}), nextPick: 0, near: false, nextRush: 0, rushUntil: 0, rushHit: false, nextThrow: 0, throwing: false, nextShot: 0, aimUntil: 0, charge: newCharge(), braceUntil: 0,
     outOf: "", outSince: 0, shun: "", shunUntil: 0, call: "", callUntil: 0, nextCall: 0 });
 interface Troop extends Fighter { t: number; slot: Slot; g: FightGround }
 
@@ -407,7 +407,7 @@ export class WarTroops {
     const id = `wt${++this.seq}`, level = troopLevel(land.t, s.officer), role = s.officer ? "foot" : roleOf(clan, s.role, land.tier, s.i);
     const m = this.h.spawn(id, level, at.x, at.y, troopWeapon(clan, s.officer, false, false, false, role));
     if (!m) return;
-    m.hp = m.maxHp = troopStats(clan, level, s.officer, role).hp;
+    m.hp = m.maxHp = troopStats(clan, level, s.officer, role, undefined, unitSlot(m.weapon)).hp;
     s.id = id; s.fellAt = SLEEPING;
     const t = land.t, W = WAR_TROOPS;
     const g: FightGround = { leash: (x, y) => this.inLand(t, x, y, W.leashTiles), hunt: (x, y) => !g.perch && this.inLand(t, x, y, W.mobMarginTiles), far: (x, y) => this.inLand(t, x, y, W.leashTiles + FEUD.leashTiles) };
@@ -535,7 +535,7 @@ export class WarTroops {
   }
 
   /** A soldier's walking speed now (slowed or not). */
-  speedOf(m: TroopMob, f: Fighter): number { return troopStats(f.clan, m.level, f.officer, f.role).speed * (m.slowed ? SLOW_MOB : 1); }
+  speedOf(m: TroopMob, f: Fighter): number { return troopStats(f.clan, m.level, f.officer, f.role, f.mod, unitSlot(m.weapon)).speed * (m.slowed ? SLOW_MOB : 1); }
 
   /**
    * The start of a soldier's turn (patrols and caravan escorts alike): stun and break end its wind-ups, and every
@@ -590,10 +590,10 @@ export class WarTroops {
     if (tr.role === "archer") return archerFight(this.roleCtx, m, id, tr, g, tp, tm, dt, now);
     if (tr.role === "rider" && riderFight(this.roleCtx, m, id, tr, g, tp, tm, dt, now)) return true;
     if (tr.role === "pike" && pikeBrace(this.roleCtx, m, tr, tm, now)) return true;
-    const st = troopStats(tr.clan, m.level, tr.officer, tr.role, tr.mod), speed = st.speed * (m.slowed ? SLOW_MOB : 1);
+    const st = troopStats(tr.clan, m.level, tr.officer, tr.role, tr.mod, unitSlot(m.weapon)), speed = st.speed * (m.slowed ? SLOW_MOB : 1);
     const W = WAR_TROOPS, dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody) + (tr.role === "pike" ? TROOP_ROLE.pike.reach : 0);
-    const R = W.rush, J = WAR_TROOPS.javelin, by = troopName(tr.clan, tr.officer, false, false, false, tr.role);
-    const vs = tm && tr.role !== "foot" && tm.kind === "trooper" ? roleVs(tr.role, parseTroop(tm.weapon)?.role ?? "foot", tr.clan) : 1; // (counters between troops: TROOP_ROLE.vs)
+    const R = W.rush, J = WAR_TROOPS.javelin, by = troopName(tr.clan, tr.officer, false, false, false, tr.role, unitSlot(m.weapon));
+    const vs = tm && tr.role !== "foot" && tm.kind === "trooper" ? roleVs(tr.role, parseTroop(tm.weapon)?.role ?? "foot", tr.clan, unitSlot(m.weapon)) : 1; // (counters between troops: TROOP_ROLE.vs)
     // the rush lands: a blow on arrival, no wind-up
     if (tr.rushHit && dist <= reach + W.rushSlack && !m.broken) {
       tr.rushHit = false; tr.rushUntil = 0; m.lastAttack = now;
