@@ -55,8 +55,8 @@ Next up (Murat 2026-12-15): an idea-box MECHANICS reel soon.
 Order so far: A village rule (gameplay) -> B vampire eats (characters) -> C desert (exploration) -> next: mobs, community, updates.
 Log each reel's type in journal.md and compare types at 48 h.
 
-## Vote reels (Murat 2026-12-19: every 2 weeks)
-- Every 2nd Sunday a VOTE reel replaces the daily reel (first one Sunday 2026-12-20 per Murat; then 2027-01-03, 01-17, 01-31 ...). Not counted as a type.
+## Vote reels (Murat 2026-12-19: EVERY Sunday)
+- EVERY Sunday a VOTE reel replaces the daily reel (first one 2026-12-20). Not counted as a type.
 - TOPICS (Murat 2026-12-19): only big, impressive choices: new UNIT TYPES (e.g. a new clan war unit: war mammoth vs
   siege golem) or MAJOR DECISIONS (next class, next land/act, a big world event). No small tweaks. Both options must be
   ones Murat would really build; check with the coordinator/Murat a few days before each vote reel. Never fake options.
