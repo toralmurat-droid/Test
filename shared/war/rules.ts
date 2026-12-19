@@ -39,7 +39,7 @@ export const WAR = {
   lossRate: 0.01, // share of the smaller side lost by both sides of a fight each tick
   hostRaise: 0.3, // the Host raises this share of its losses again
   raidSteal: 0.02, // Redfang: share of its attack on a territory taken from the defender's army...
-  fortGrow: 0.01, fortMax: 1, palisadeFort: 2, // forts grow on quiet land (the Wardens build twice as fast)
+  fortGrow: 0.01, fortMax: 1, palisadeFort: 1.25, // forts grow on quiet land (the Wardens build 1.25x as fast and as high; 2x until 2026-12-19: Wardens held over 30% for 3+ days in 10% of sim wars)
   tunnelReach: 2, // the Hide-Kin attack land up to this many borders from their own
   tunnelSupply: 0.8, // share of the start's supply a tunnel strike keeps
   rally: 0.8, // income bonus of a clan with no land at all, shrinking to 0 at a fair share (1/5 of the land)

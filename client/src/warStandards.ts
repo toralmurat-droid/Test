@@ -26,7 +26,7 @@ import { STD3D } from "./standard3d";
 
 const POLE_H = 48; // art px (drawn at 2x, like all world art)
 const DOCTRINE_LINE: Record<ClanKey, string> = {
-  wardens: "Palisade: their forts grow twice as fast.",
+  wardens: "Palisade: their forts grow faster and stronger.",
   redfang: "Raid: they strike two places and steal troops.",
   host: "Siege: strongest at night, the dead rise again.",
   hidekin: "Tunnel: they strike land two borders away.",
