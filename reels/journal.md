@@ -142,3 +142,8 @@ POSTED 2026-12-17 17:26: reels/2026-12-17-blob-brood (type: mobs) https://www.in
 - Test: core theme (players shape the game) on the breakout location/music; caption question with an open answer 'what should get built next?' (also a real idea source).
 - Next type: gameplay or mobs with a fail/death hook in the first 0.5 s.
 POSTED 2026-12-18 17:17: reels/2026-12-18-idea-box (type: mechanics) https://www.instagram.com/reel/DhGKXndtK2b/
+
+## PLANNED 2026-12-20 (Sunday) VOTE reel, first one (Murat picked the pair 2026-12-19)
+- Options: 🔥 = Bone Colossus (Ossuary Host giant stitched-bone siege brute) vs 🧊 = War Mammoth (Hide-Kin tusked war beast that tramples battle lines).
+- Footage: live clan war battle (Host or Hide-Kin troops if findable, else any clan battle); text e.g. 'the clans get a new giant' -> '🔥 bone colossus' -> '🧊 war mammoth' -> 'comment to vote'. Caption: vote by commenting 🔥 or 🧊, winner gets built into the clan war.
+- Count at 72 h (Wed 12-23 run), 1 vote per username; tell the coordinator the result (feeds thread "Let clans create new units"). Mirror the vote in the in-game idea box.
