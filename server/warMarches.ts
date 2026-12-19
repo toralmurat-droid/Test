@@ -19,7 +19,7 @@ import { leaderLine, type WarMoment } from "../shared/war/heralds";
 import { RENOWN_RANKS, rankOf } from "../shared/war/renown";
 import { pathKnown, roadEntry, roadOffLimits, roadPairs, routePos, warPath, type RoadEntry, type WarPath } from "../shared/war/roads";
 import { TERRITORIES } from "../shared/war/territories";
-import { planRole, squadMod, troopLevel, troopStance, troopStats, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { planRole, squadMod, troopLevel, troopStance, troopStats, unitSlot, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
 import { addValor, inMeetBattle, columnHalt, columnHalting, columnJoined, columnLost, columnSeen, columnsVersion, marchCol, marchPath, meetingFor, warMarches, warMeetings, warNow } from "./war";
 import type { Soldiers } from "./warCaravans";
 import { newFighter, type FightGround, type Fighter, type TroopHero, type TroopMob } from "./warTroops";
@@ -213,7 +213,7 @@ export class WarMarches {
       if (this.h.budget() < 1) continue; // no slot: this one marches on virtually (it cannot fall, and still counts as alive)
       const id = `wm${++this.seq}`, level = troopLevel(m.to, officer), at = this.postOf(l, i), mob = this.h.spawn(id, level, at.x, at.y, troopWeapon(m.clan, officer, false, false, false, role));
       if (!mob) continue;
-      mob.hp = mob.maxHp = troopStats(m.clan, level, officer, role, mod).hp;
+      mob.hp = mob.maxHp = troopStats(m.clan, level, officer, role, mod, unitSlot(mob.weapon)).hp;
       l.men[i] = id;
       this.mobs.set(id, { live: l, i });
     }

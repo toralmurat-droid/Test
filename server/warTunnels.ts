@@ -19,7 +19,7 @@ import { RENOWN_RANKS, rankOf } from "../shared/war/renown";
 import { targetsOf } from "../shared/war/rules";
 import { STANDARD } from "../shared/war/standards";
 import { TERRITORIES } from "../shared/war/territories";
-import { planRole, squadMod, troopLevel, troopStance, troopStats, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { planRole, squadMod, troopLevel, troopStance, troopStats, unitSlot, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
 import { mouthHp, TUNNEL, tunnelMouth, type TunnelsView } from "../shared/war/tunnels";
 import { addValor, warNow, warState, warStrikes } from "./war";
 import type { SiegeHero } from "./warSieges";
@@ -164,7 +164,7 @@ export class WarTunnels {
         const role = planRole(tn.clan, "tunnel", n), mod = squadMod("tunnel", role); // (each wave in its roles by place: ROLE_PLAN.tunnel; TROOP_ROLE.squad)
         const id = `${tn.mouth}s${++this.seq}`, m = this.h.spawn(id, tn.level, tn.x, tn.y, troopWeapon(tn.clan, false, false, false, false, role));
         if (!m) break;
-        m.hp = m.maxHp = troopStats(tn.clan, tn.level, false, role, mod).hp;
+        m.hp = m.maxHp = troopStats(tn.clan, tn.level, false, role, mod, unitSlot(m.weapon)).hp;
         tn.soldiers.add(id);
         const o: Soldier = { tn, f: newFighter(tn.clan, false, role, mod), i: this.seq };
         if (role !== "foot") o.g = { leash: tn.g.leash, hunt: tn.g.hunt, post: () => this.postOf(tn, o.i) }; // (a pike's tether: its place by the mouth)

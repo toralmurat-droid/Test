@@ -25,8 +25,11 @@ export const MUSTER = {
   live: true,
   /** A new unit per clan every this many war days (a war day is 24 hours: shared/war/council.ts warDay). */
   everyDays: 7,
-  /** Units a clan keeps: a new one retires its oldest (one role each: the roles cycle, so two live units never share one). */
-  keep: 2,
+  /**
+   * Units a clan keeps: a new one retires its oldest (Murat 2026-12-19: 5, mixed in the ranks). The roles cycle, so a role
+   * has one or two live units at once; its soldiers are split between them (a soldier's unit slot: troops.ts troopWeapon).
+   */
+  keep: 5,
   /** Multiplier ranges (inclusive, steps of 0.05) on the role's numbers (troops.ts troopStats). */
   range: { hp: [0.8, 1.3], dmg: [0.8, 1.3], speed: [0.9, 1.15] } as Record<"hp" | "dmg" | "speed", [number, number]>,
   /**
@@ -135,10 +138,18 @@ export function learnedRole(k: ClanKey, role: TroopRole, tick = liveTick): Unit 
   return i >= 0 && musterOfDay(Math.floor(tick / WAR.ticksPerDay)) >= i ? cached(k, i) : undefined;
 }
 
-/** The live unit that re-makes clan `k`'s `role` soldiers, if any (the newest wins). */
-export function unitOf(k: ClanKey, role: TroopRole, tick = liveTick): Unit | undefined {
-  if (role === "foot" || tick < 0) return undefined;
-  return liveUnits(k, tick).find((u) => u.role === role);
+/** Clan `k`'s live units of `role`, newest first (0 to 2 with MUSTER.keep 5: the roles cycle). */
+export function roleUnits(k: ClanKey, role: TroopRole, tick = liveTick): Unit[] {
+  if (role === "foot" || tick < 0) return [];
+  return liveUnits(k, tick).filter((u) => u.role === role);
+}
+/**
+ * The live unit a `role` soldier of clan `k` with unit `slot` (troops.ts unitSlot: 0 the newest unit, 1 the one before)
+ * fights as, if any; a slot past the role's live units wraps round (a muster since the soldier was raised).
+ */
+export function unitOf(k: ClanKey, role: TroopRole, tick = liveTick, slot = 0): Unit | undefined {
+  const list = roleUnits(k, role, tick);
+  return list.length ? list[Math.max(0, Math.floor(slot)) % list.length] : undefined;
 }
 
 const ROLE_WORD: Record<MusterRole, string> = { archer: "archers", pike: "pikes", rider: "riders" };
@@ -149,7 +160,8 @@ export const plural = (w: string): string => (w.endsWith("man") ? `${w.slice(0, 
 /** The Herald's line for a new unit: what it is, what it replaces (or that the clan never fielded that role), its edge. */
 export function musterLine(u: Unit): string {
   const first = learnedRole(u.clan, u.role, u.day * WAR.ticksPerDay)?.n === u.n, was = CLAN_ROLES[u.clan]?.[u.role]?.name ?? (first ? undefined : learnedRole(u.clan, u.role, u.day * WAR.ticksPerDay)?.name), pct = (v: number) => `${v >= 1 ? "+" : ""}${Math.round((v - 1) * 100)}%`;
-  const what = was ? `in place of their ${plural(was)}` : `their first ${ROLE_WORD[u.role]}`;
+  const mate = roleUnits(u.clan, u.role, u.day * WAR.ticksPerDay).find((x) => x.n !== u.n); // (the role's other live unit, if any: they share the ranks)
+  const what = mate ? `beside their ${plural(mate.name)}` : was ? `in place of their ${plural(was)}` : `their first ${ROLE_WORD[u.role]}`;
   const edge = [u.hp !== 1 ? `${pct(u.hp)} life` : "", u.dmg !== 1 ? `${pct(u.dmg)} damage` : "", u.speed !== 1 ? `${pct(u.speed)} speed` : "", u.bane ? `drilled against ${u.bane === "foot" ? "foot soldiers" : ROLE_WORD[u.bane as MusterRole]}` : ""].filter(Boolean).join(", ");
   return `${CLANS[u.clan].name} muster a new unit: ${TROOP_SHORT[u.clan]} ${plural(u.name)}, ${what}${edge ? ` (${edge})` : ""}.`;
 }

@@ -21,7 +21,7 @@ import { targetsOf, type WarState } from "../shared/war/rules";
 import { STANDARD } from "../shared/war/standards";
 import { TERRITORIES } from "../shared/war/territories";
 import { ritualPlace } from "../shared/war/troopRoles";
-import { parseTroop, squadMod, type TroopRole, troopLevel, troopStance, troopStats, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
+import { parseTroop, squadMod, type TroopRole, troopLevel, troopStance, troopStats, unitSlot, troopWeapon, WAR_TROOPS } from "../shared/war/troops";
 import { addValor, warNow, warState } from "./war";
 import type { SiegeHero } from "./warSieges";
 import { newFighter, type FightGround, type Fighter, type TroopMob, type WarTroops } from "./warTroops";
@@ -148,7 +148,7 @@ export class WarRituals {
       const post = this.postOf(r, sl.i), role = post.role, mod = squadMod("ritual", role); // (archers inside the circle: ROLE_PLAN.ritual; TROOP_ROLE.squad)
       const id = `wr${++this.seq}`, m = this.h.spawn(id, r.level, post.x, post.y, troopWeapon(RITUAL.clan, false, false, false, false, role));
       if (!m) break;
-      m.maxHp = troopStats(RITUAL.clan, r.level, false, role, mod).hp; m.hp = sl.hp > 0 ? Math.min(m.maxHp, sl.hp) : m.maxHp;
+      m.maxHp = troopStats(RITUAL.clan, r.level, false, role, mod, unitSlot(m.weapon)).hp; m.hp = sl.hp > 0 ? Math.min(m.maxHp, sl.hp) : m.maxHp;
       sl.id = id;
       const a: Acolyte = { ...newFighter(RITUAL.clan, false, role, mod), r, slot: sl };
       if (role !== "foot") a.g = { leash: r.g.leash, hunt: r.g.hunt, post: () => post }; // (a pike's tether: its place on the circle)

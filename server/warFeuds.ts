@@ -24,7 +24,7 @@ import { RENOWN_RANKS, rankOf } from "../shared/war/renown";
 import { rallyRenown } from "../shared/war/rules";
 import { holdOf, MUSTERS, STANDARD } from "../shared/war/standards";
 import { TERRITORIES } from "../shared/war/territories";
-import { parseTroop, planRole, squadMod, TROOP_SHORT, troopStance, troopStats, troopWeapon, type TroopPart } from "../shared/war/troops";
+import { parseTroop, planRole, squadMod, TROOP_SHORT, troopStance, troopStats, unitSlot, troopWeapon, type TroopPart } from "../shared/war/troops";
 import { territoryAt } from "../shared/war/view";
 import { addValor, warNow, warState } from "./war";
 import { boonRenown, keyOf } from "./warCrown";
@@ -293,7 +293,7 @@ export class WarFeuds {
       const m = this.h.spawn(hid, level, x, y, troopWeapon(clan, officer, false, false, false, role));
       if (!m) continue;
       const mod = squadMod("hunt", role); // (TROOP_ROLE.squad)
-      m.hp = m.maxHp = troopStats(clan, level, officer, role, mod).hp;
+      m.hp = m.maxHp = troopStats(clan, level, officer, role, mod, unitSlot(m.weapon)).hp;
       m.title = `${TROOP_SHORT[clan]} manhunter${officer ? " captain" : ""}`;
       const g: FightGround = { leash: (x2, y2) => { const q = this.h.hero(s.quarry); return !!q && Math.hypot(q.x - x2, q.y - y2) <= H.leashTiles * TILE; }, hunt: () => false };
       this.hunters.set(hid, { ...newFighter(clan, officer, role, mod), squad: s, i, g });
