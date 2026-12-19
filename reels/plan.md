@@ -55,6 +55,14 @@ Next up (Murat 2026-12-15): an idea-box MECHANICS reel soon.
 Order so far: A village rule (gameplay) -> B vampire eats (characters) -> C desert (exploration) -> next: mobs, community, updates.
 Log each reel's type in journal.md and compare types at 48 h.
 
+## Saturday CLAN WAR REPORT (Murat 2026-12-19: EVERY Saturday, from 2026-12-19)
+- Every Saturday the daily reel is a war report: live clan battle action + what changed on the maps this week
+  (Holds taken/lost, which clan leads, sieges, new fronts). Read the real war state from the server/war table before
+  writing text; only report what really happened. Not counted as a type.
+- Shape: battle in the first frame -> 'this week in the Riven Marches' -> 2-3 changes, each over footage of that place
+  -> leader/standings -> end question ('who takes it next week?'). War table/map shots if render can show them,
+  otherwise text over live battles. Sunday's vote reel can follow on from it.
+
 ## Vote reels (Murat 2026-12-19: EVERY Sunday)
 - EVERY Sunday a VOTE reel replaces the daily reel (first one 2026-12-20). Not counted as a type.
 - TOPICS (Murat 2026-12-19): only big, impressive choices: new UNIT TYPES (e.g. a new clan war unit: war mammoth vs
