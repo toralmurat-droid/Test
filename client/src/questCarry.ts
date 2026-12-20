@@ -9,9 +9,10 @@ import { chainState, questStep } from "../../shared/quests";
 import type { MapMarker } from "./minimap";
 
 import { carryHiddenId } from "./carryHide";
+import { FIXED_KEYS } from "./keymode";
 export { LANTERN_OBJECT } from "./carryHide";
 /** The drop key follows no layout: Z is free in both (client/src/keymode.ts). */
-export const DROP_KEY = "Z";
+export const DROP_KEY = FIXED_KEYS.drop;
 /** Hotbar tooltip lead-in while the lantern is carried (cosmetic: the server blocks the skills). */
 export const LOCK_TIP = "Locked while you carry the lantern. Put it down to use skills (basic attacks still work). ";
 

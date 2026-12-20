@@ -6,6 +6,7 @@ import { quake } from "./camfx";
 import { chargeIcon } from "./chargeIcon";
 import { crossArrival, crossNow, leaving, noteBuild, reconnectSoon, returnToStart, takeCarried, takeCrossNote, takenElsewhere, upgradeAnnounced } from "./reconnect";
 import { AgeCrossPanel } from "./ageCross";
+import { ControlsPanel } from "./controls";
 import { AGE_TAKEN_CLOSE, CROSS_CLOSE, type AgesMsg, type CrossMsg } from "../../shared/ageCross";
 import { Client, getStateCallbacks, Room } from "colyseus.js";
 /** Beast-folk that lurk in the Mawdeep's ambush rooms (their eyes show through the dark). */
@@ -440,6 +441,7 @@ export class TownScene extends Phaser.Scene {
   private minimap?: Minimap;
   private gameMenu?: GameMenu;
   private ageCross?: AgeCrossPanel;
+  private controls?: ControlsPanel;
   private quitting = false; // "Save and return to start screen" in progress
   private dial?: DayDial;
   private signPanel = new SignPanel();
@@ -718,6 +720,8 @@ export class TownScene extends Phaser.Scene {
     const toggleNews = () => { if (!this.patchNotes!.open) this.closeMenus(); this.patchNotes!.toggle(); };
     this.ageCross = new AgeCrossPanel((type, msg) => this.room?.send(type, msg));
     const toggleAges = () => { const open = this.ageCross!.open; this.closeMenus(); if (!open) this.ageCross!.show(); };
+    this.controls = new ControlsPanel();
+    const toggleControls = () => { const open = this.controls!.open; this.closeMenus(); if (!open) this.controls!.show(); };
     const toggleMusic = () => { const open = musicPanelOpen(); this.closeMenus(); if (!open) showMusicPanel(true); };
     this.gameMenu = new GameMenu([ // before the patch notes: it holds their badge
       { id: "music", label: `${icon("note")}Music &amp; sound`, onClick: toggleMusic },
@@ -725,6 +729,7 @@ export class TownScene extends Phaser.Scene {
       { id: "news", label: `${icon("scroll")}News`, key: "N", onClick: toggleNews },
       { id: "ages", label: `${icon("star")}Cross to another Age`, onClick: toggleAges },
       { id: "barnums", label: `${icon("potion")}Bar numbers on / off`, onClick: () => this.resBars?.toggleNumbers() },
+      { id: "controls", label: `${icon("scroll")}Controls`, onClick: toggleControls },
       { id: "keys", label: "", onClick: () => { setKeyMode(keyMode() === "classic" ? "spells" : "classic"); this.gameMenu?.show(); } },
       { id: "worldsize", label: "", onClick: () => {},
         // Screen size dropdown (client/src/worldscale.ts): world, menus and bars together
@@ -2772,6 +2777,7 @@ export class TownScene extends Phaser.Scene {
     this.warStd?.close();
     this.patchNotes?.close();
     this.ageCross?.close();
+    this.controls?.close();
     this.portals?.close();
     this.ferry?.close();
     this.gameMenu?.close();
@@ -2795,7 +2801,7 @@ export class TownScene extends Phaser.Scene {
     return shown("hero") || shown("tree") || shown("slotpick") || musicPanelOpen() ||
       !!(this.npcs?.isOpen || this.npcs?.log.open || this.gearMenu?.open || this.ideaBoard?.open || this.party?.open ||
         this.trade?.open || this.stash?.open || this.bounty?.open || this.warStd?.open || this.patchNotes?.open || this.portals?.isOpen || this.ferry?.isOpen || this.minimap?.isOpen ||
-        this.gameMenu?.open || this.talentMenu?.open || this.ageCross?.open);
+        this.gameMenu?.open || this.talentMenu?.open || this.ageCross?.open || this.controls?.open);
   }
 
   /** Owned titles as small buttons (plus None); a pick is an intent, the server answers "title" and the label follows `Player.cosm`. */
