@@ -78,12 +78,13 @@ export function actionOfKey(ev: KeyboardEvent): KeyAction | undefined {
 export interface ControlRow { keys: string; does: string }
 export interface ControlGroup { title: string; rows: ControlRow[] }
 
-/** Keys that do the same thing in both layouts (TownScene, minimap.ts, questCarry.ts, monsterBar.ts, fullscreen.ts). */
+/** Keys that do the same thing in both layouts. Only Z is read from here (questCarry.ts); L J I P N are hard-coded in
+ * TownScene.ts and M in minimap.ts: move one there and change it here too. */
 export const FIXED_KEYS = { torch: "L", quests: "J", ideas: "I", group: "P", news: "N", map: "M", drop: "Z" } as const;
 
 /**
- * The Controls list in the Esc menu (client/src/controls.ts), built from the layout tables above so it never goes
- * stale when a key moves. `tests/keymode.test.ts` checks that every key of the layout is listed.
+ * The Controls list in the Esc menu (client/src/controls.ts), built from the layout tables above so layout keys never go
+ * stale. `tests/keymode.test.ts` checks that every key of the layout is listed.
  */
 export function controlsList(m: KeyMode = mode): ControlGroup[] {
   const L = LAYOUTS[m], a = L.actions, s = L.slots;
@@ -91,7 +92,7 @@ export function controlsList(m: KeyMode = mode): ControlGroup[] {
   return [
     { title: "Move", rows: [
       { keys: classic ? "W A S D / arrows" : "Arrows", does: "Walk" },
-      { keys: "Left click", does: classic ? "Walk there, or attack the enemy under the mouse" : "Walk there (the mouse walks), or attack the enemy under it" },
+      { keys: "Left click", does: "Walk there, attack the enemy or use what is under the mouse" },
       { keys: a.dodge, does: "Dodge" },
       ...(classic ? [] : [{ keys: "Hold Tab", does: "Stand still: clicks attack in place" }]),
       { keys: "Shift + left click", does: "Attack in place without walking" },
@@ -108,7 +109,7 @@ export function controlsList(m: KeyMode = mode): ControlGroup[] {
     { title: "Panels", rows: [
       { keys: a.hero, does: "Character" },
       { keys: a.bag, does: "Bag and gear" },
-      { keys: a.tree, does: "Skill tree (a slot key over a skill puts it there)" },
+      { keys: a.tree, does: "Skill tree" },
       { keys: FIXED_KEYS.quests, does: "Quests" },
       { keys: FIXED_KEYS.group, does: "Group" },
       { keys: FIXED_KEYS.map, does: "World map (I J K L pan, C centre, + / - zoom)" },

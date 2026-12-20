@@ -206,10 +206,10 @@ body #npcdialog .cp-err { color: #ff9d7a; }
 #agemenu .pt-row { height: auto; }
 #agemenu .pt-row span { flex: 1; min-width: 0; white-space: normal; text-align: right; }
 /* Controls panel (controls.ts): two columns of key groups, wider than the travel lists */
-#ctrlmenu { width: min(760px, calc(100% - 32px)); }
-#ctrlmenu .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
-#ctrlmenu h3 { margin: 4px 0 4px; font: 20px var(--title-font); color: #ffa22e; }
-#ctrlmenu .ct-row { display: flex; align-items: baseline; gap: 8px; margin: 0 0 3px; line-height: 1.15; }
-#ctrlmenu kbd { flex: 0 0 auto; min-width: 22px; padding: 0 5px; text-align: center; border: 1px solid #ffa22e; border-radius: 3px; background: #6e1a0a; color: #fff; font: 16px var(--pixel-font); white-space: nowrap; }
-#ctrlmenu .ct-row span { color: #fff0a8; font-size: 16px; }
-#ctrlmenu .pt-note { margin: 8px 0 0; color: #c8b88a; font-size: 16px; }
+#ctrlmenu { width: min(740px, calc(100% - 32px)); }
+#ctrlmenu .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+#ctrlmenu h3 { margin: 2px 0 2px; font: 22px var(--title-font); color: #ffa22e; }
+#ctrlmenu .ct-row { display: flex; align-items: baseline; gap: 8px; margin: 0 0 1px; line-height: 1.1; }
+#ctrlmenu kbd { flex: 0 0 auto; min-width: 22px; padding: 0 5px; text-align: center; border: 1px solid #ffa22e; border-radius: 3px; background: #6e1a0a; color: #fff; white-space: nowrap; }
+#ctrlmenu .ct-row span { color: #fff0a8; font-size: 18px; }
+#ctrlmenu .pt-note { margin: 8px 0 0; color: #c8b88a; font-size: 18px; }
