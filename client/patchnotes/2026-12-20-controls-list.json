@@ -1,5 +1,6 @@
 {
   "date": "2026-12-20",
+  "patch": 374,
   "title": "Controls list",
   "changes": [
     "The game menu (Esc) has a new Controls page that lists every key and mouse button: walking, skills, potions, dodge, panels, torch, chat and more.",
