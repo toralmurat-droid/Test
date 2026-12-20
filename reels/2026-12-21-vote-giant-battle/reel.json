@@ -7,7 +7,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3,
+   "zoom": 3.5,
    "textStyle": "voice",
    "goto": [
     111,
@@ -16,19 +16,20 @@
    "chat": [
     "/stage battle 0 5"
    ],
-   "waitMs": 9000,
+   "waitMs": 12000,
    "look": [
     111,
     35
    ],
    "ms": 2600,
-   "text": "two giants.\nonly one gets built"
+   "text": "two giants.\nonly one gets built",
+   "follow": "host>"
   },
   {
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3,
+   "zoom": 3.5,
    "textStyle": "voice",
    "look": [
     108,
@@ -42,7 +43,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3,
+   "zoom": 3.5,
    "textStyle": "voice",
    "look": [
     114,
@@ -56,41 +57,44 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3,
+   "zoom": 3.5,
    "textStyle": "voice",
    "look": [
     111,
     35
    ],
    "ms": 2800,
-   "text": "comment 🔥 or 🧊"
+   "text": "comment 🔥 or 🧊",
+   "follow": "host>"
   },
   {
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 2.5,
+   "zoom": 3.5,
    "textStyle": "voice",
    "look": [
     111,
-    33
+    35
    ],
    "ms": 2400,
-   "text": "the winner joins\nthe clan war"
+   "text": "the winner joins\nthe clan war",
+   "follow": "hidekin>"
   },
   {
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 2.5,
+   "zoom": 3.5,
    "textStyle": "voice",
    "look": [
     111,
-    37
+    35
    ],
    "ms": 2400,
    "text": "North Meadow\nplay.fmtpa.ch",
-   "textAt": "center"
+   "textAt": "center",
+   "follow": "host>"
   }
  ]
 }

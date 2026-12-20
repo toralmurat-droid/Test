@@ -183,3 +183,4 @@ POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.co
 
 ## PREVIEW 2026-12-20 vote-giant-battle (NOT POSTED, waiting for Murat's OK)
 - Murat 21:23: v1-v3 looked ugly / pasted on; he deleted them. Rebuilt: both units as real clan war sheets (3D mob kit, game sprite resolution, walk/attack/fall) replacing the Host and Hide-Kin rider sheets in a LOCAL build only, a staged Host vs Hide-Kin battle on the North Meadow field (/stage battle 0 5, smaller armies, names hidden), camera following a colossus then a mammoth. Local patch: vote-capture.patch in this folder (never on the default branch).
+- Murat 22:23: too many units; remade as a 1-vs-1 duel (one colossus, one mammoth, x4 HP, no clan heroes, camera follows them). Preview v2 sent, NOT POSTED.

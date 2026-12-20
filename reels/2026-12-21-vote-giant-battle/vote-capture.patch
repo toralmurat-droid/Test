@@ -1,3 +1,16 @@
+diff --git a/client/src/TownScene.ts b/client/src/TownScene.ts
+index 97bdfbd..c6a0e43 100644
+--- a/client/src/TownScene.ts
++++ b/client/src/TownScene.ts
+@@ -1654,7 +1654,7 @@ export class TownScene extends Phaser.Scene {
+       if (el && ELEMENT_COLORS[el as Element] && el !== "physical") this.gearFx.impact(e.sprite.x, e.sprite.y, e.top, el as Element, !!dot);
+       // Hit feel without freezes or camera effects (Murat wants fluid combat): a short white flash,
+       // a tiny squash and a 2-3 px nudge away from the blow. Damage over time only flickers.
+-      e.sprite.setTintFill(0xffffff);
++      e.sprite.setTint(0xffe2d0); // LOCAL ONLY (vote capture): soft flash
+       this.time.delayedCall(dot ? 40 : 70, () => e.sprite.clearTint());
+       if (!dot && !blocked) this.flinch(e, kx ?? 0, ky ?? 0, crit);
+       if (crit && !dot && !blocked && e.mob && !e.state.dead) this.shadows.hop(id, 220, 6); // a hard blow knocks it off its feet a moment
 diff --git a/server/TownRoom.ts b/server/TownRoom.ts
 index a058888..f6a2a80 100644
 --- a/server/TownRoom.ts
@@ -43,8 +56,23 @@ index 7b52af4..49122fa 100644
  /** A battle's start: the pools from the forces of the orders for the tick it feeds (false: called off, the land changed hands or the siege lifted). */
  function begin(b: Battle, now: number): boolean {
    const s = saved!.state, bs = book(now);
+diff --git a/server/warBattles.ts b/server/warBattles.ts
+index 3f8babf..f8be5c8 100644
+--- a/server/warBattles.ts
++++ b/server/warBattles.ts
+@@ -254,8 +254,8 @@ export class WarBattles {
+         const at = first ? this.postOf(l, side, i) : this.rearOf(l, side, i), clan = side ? l.b.b : l.b.a;
+         const role = p.f.role, id = `wb${++this.seq}`, level = troopLevel(l.b.t, p.captain), mob = this.h.spawn(id, level, at.x, at.y, troopWeapon(clan, p.captain, false, false, false, role));
+         if (!mob) continue;
+-        const hero = p.captain && i === 0 && !l.b.captains[side] ? battleHero(l.b.id, side, clan) : undefined, mod = hero ? { hp: HERO.hp, dmg: HERO.dmg } : undefined; // (a clan hero leads the side now and then, until a captain of the side falls: shared/war/clanHeroes.ts)
+-        mob.hp = mob.maxHp = troopStats(clan, level, p.captain, role, mod, unitSlot(mob.weapon)).hp * (p.captain ? BATTLE.captainHp : 1);
++        const hero = undefined as ReturnType<typeof battleHero> | undefined /* LOCAL ONLY (vote capture duel): no clan heroes */, mod = hero ? { hp: HERO.hp, dmg: HERO.dmg } : undefined; // (a clan hero leads the side now and then, until a captain of the side falls: shared/war/clanHeroes.ts)
++        mob.hp = mob.maxHp = troopStats(clan, level, p.captain, role, mod, unitSlot(mob.weapon)).hp * (p.captain ? BATTLE.captainHp : 1) * 4; // LOCAL ONLY (vote capture duel: x4 HP)
+         if (p.captain) mob.title = hero ? heroTitle(clan, hero) : `${captainName(clan, l.b.id, side * BATTLE.captains + i)}, captain`;
+         p.id = id; p.f = newFighter(clan, p.captain, role, mod);
+         if (hero) this.heroIds.add(id);
 diff --git a/shared/war/battles.ts b/shared/war/battles.ts
-index cde3dd0..0c82b49 100644
+index cde3dd0..d6f97e4 100644
 --- a/shared/war/battles.ts
 +++ b/shared/war/battles.ts
 @@ -61,7 +61,8 @@ export const BATTLE = {
@@ -52,11 +80,21 @@ index cde3dd0..0c82b49 100644
    wakeTiles: 30,
    /** Real troopers at most (both sides), and per side; reserves walk in from behind the lines this often (ms). */
 -  liveMax: 140, perSide: 70, reserveMs: 20_000,
-+  liveMax: 140, perSide: 26, // LOCAL ONLY (vote capture; was 70)
++  liveMax: 140, perSide: 1, // LOCAL ONLY (vote capture duel; was 70)
 +  reserveMs: 20_000,
    /** A battle trooper strays at most this far from its place unseen before it is put back (px); it fights anywhere on the field. */
    leashPx: 6 * TILE,
    /** The lines stand this far either side of the field's centre (tiles); the banners are counted this often (ms). */
+@@ -78,7 +79,8 @@ export const BATTLE = {
+   /** While a battle is live in a room, its trooper cap is WAR_TROOPS.maxTroops + extraTroops. */
+   extraTroops: 140,
+   /** Captains per side (officers with captainHp x the officer's HP); each one killed pays its killer captainValor. */
+-  captains: 2, captainHp: 3, captainValor: 5,
++  captains: 0, captainHp: 3, // LOCAL ONLY (vote capture duel; was 2)
++  captainValor: 5,
+   /** Kill valor per hero per battle at most (instead of WAR_TROOPS.killValorPerTick). */
+   killValorCap: 30,
+   /** At the end: active sworn heroes (in the field activeMs or more) of the winner, of the loser. */
 diff --git a/shared/war/muster.ts b/shared/war/muster.ts
 index 4f1ba45..67fb2d8 100644
 --- a/shared/war/muster.ts
@@ -71,15 +109,18 @@ index 4f1ba45..67fb2d8 100644
    everyDays: 7,
    /**
 diff --git a/shared/war/troopRoles.ts b/shared/war/troopRoles.ts
-index afcaa46..d4b4ccd 100644
+index afcaa46..b1f0d04 100644
 --- a/shared/war/troopRoles.ts
 +++ b/shared/war/troopRoles.ts
-@@ -51,7 +51,7 @@ export function battleRole(k: ClanKey, i: number): TroopRole {
+@@ -49,9 +49,9 @@ export const shunned = (f: Pick<GiveUp, "shun" | "shunUntil">, id: string, now:
+  */
+ export function battleRole(k: ClanKey, i: number): TroopRole {
    const { line, k: at, per, captain } = battleLine(i), P = ROLE_PLAN.battle;
-   if (captain) return "foot";
+-  if (captain) return "foot";
++  if (captain) return k === "host" || k === "hidekin" ? fieldRole(k, "rider") : "foot"; // LOCAL ONLY (vote capture duel)
    const n = Math.round(at + (per - 1) / 2); // 0 .. per-1 from the left end
 -  if (line === 0 && (n < P.wings || n >= per - P.wings)) return fieldRole(k, "rider");
-+  if (line === 0 && (n < P.wings || n >= per - P.wings || ((k === "host" || k === "hidekin") && n % 2 === 1))) return fieldRole(k, "rider"); // LOCAL ONLY (vote capture): more giants
++  if (line === 0 && (n < P.wings || n >= per - P.wings || k === "host" || k === "hidekin")) return fieldRole(k, "rider"); // LOCAL ONLY (vote capture): more giants
    const plan = line === 0 ? P.front : P.rear;
    return fieldRole(k, plan[n % plan.length]);
  }
@@ -279,7 +320,7 @@ index 0000000..5037dd0
 +export const voteMammoth = (pose: Pose, S = 0.8): Model => scaleModel(mammoth(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.25 : pose === "strike" ? 0.75 : 0) as Model, S);
 +export const voteColossus = (pose: Pose, S = 0.85): Model => scaleModel(colossus(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.45 : pose === "strike" ? 0.7 : 0) as Model, S);
 diff --git a/tools/reels/render.ts b/tools/reels/render.ts
-index a484236..53b7fe4 100644
+index a484236..a76aeb6 100644
 --- a/tools/reels/render.ts
 +++ b/tools/reels/render.ts
 @@ -46,6 +46,10 @@ interface Shot {
@@ -301,7 +342,7 @@ index a484236..53b7fe4 100644
        // camera: zoom, grade, parked or on the hero; snap there and let the ground paint
        await page.evaluate(({ s, TILE }: { s: Shot; TILE: number }) => {
          const sc = (window as any).__game.scene.scenes.find((x: any) => x.entities);
-@@ -147,11 +152,22 @@ async function session(browser: any, SLOW: number, shots: [number, Shot][], dir:
+@@ -147,11 +152,28 @@ async function session(browser: any, SLOW: number, shots: [number, Shot][], dir:
          const hero = sc.entities.get(sc.me)?.sprite;
          // a skill stage is framed between the hero and the blobs (CAPTURE_SPOT in server/TownRoom.ts)
          const look = s.look ?? (s.stage ? [100.4, 72] : undefined);
@@ -323,6 +364,12 @@ index a484236..53b7fe4 100644
        }, { s, TILE });
 -      await wait(real(s.goto || s.stage ? 3500 : 600));
 +      await wait(real((s.goto || s.stage ? 3500 : 600) + (s.waitMs ?? 0)));
++      if (s.follow) await page.evaluate(({ f }: { f: string }) => { // LOCAL: the followed trooper may only exist after the wait
++        const sc = (window as any).__game.scene.scenes.find((x: any) => x.entities);
++        const [clan, mark] = [f.slice(0, -1), f.slice(-1)];
++        for (const e of sc.entities.values()) { const st = e.state; if (e.mob && st?.kind === "trooper" && !st.dead && String(st.weapon).startsWith(clan) && String(st.weapon).includes(mark)) { sc.cameras.main.startFollow(e.sprite, true, 1, 1); break; } }
++      }, { f: s.follow });
++      if (s.follow) await wait(real(900)); // let the ground under the new view paint
        if (s.panTo) {
          await page.evaluate(({ to, ms, TILE }: { to: [number, number]; ms: number; TILE: number }) => {
            const sc = (window as any).__game.scene.scenes.find((x: any) => x.entities);
