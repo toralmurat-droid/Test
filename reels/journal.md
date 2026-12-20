@@ -176,3 +176,6 @@ POSTED 2026-12-20 17:40: reels/2026-12-20-vote-giant (Sunday vote) https://www.i
 - Murat 20:51: the options were unclear from the reel, both must be clear in the reel. Remade: pixel concept art of both units (game's 3D mob kit, marked 'concept art'), one card each with a one-line explanation (colossus: stitched from the dead, breaks walls and gates; mammoth: tusked beast with a war tower, tramples battle lines), then both side by side with 🔥/🧊; 16 s. Rule added to plan.md 'Vote reels'.
 - The first post (DhLWpoSKxn-) can't be deleted through the API; count 🔥/🧊 on both posts at the 72 h count (one vote per username across both).
 POSTED 2026-12-20 21:04: reels/2026-12-20-vote-giant-v2 https://www.instagram.com/reel/DhLt7ndNTpS/
+
+## 2026-12-20 vote-giant-v3 (vote reel #1, animated options)
+- Murat 21:06: wants the options animated, as they'd look in game. Remade: both units as 3D-built models with a 12-frame walk cycle + attack (colossus club slam, mammoth lunge/tusk toss), walking through the Thornwood battle at in-game mob size, captions + 'concept, not in the game yet'. Rule in plan.md updated (animated, no still cards).
