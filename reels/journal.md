@@ -171,3 +171,7 @@ POSTED 2026-12-19 17:18: reels/2026-12-19-war-report (Saturday war report) https
 - COUNT at 72 h (Wed 12-23 run): 1 vote per username, 🔥/🧊 or clear A/B; tell the coordinator the result (thread "Let clans create new units"). In-game idea box mirror not done from this run (needs a game-side entry).
 - Render notes: 2 failed takes. Cinder Scar row 74: Warden troops killed the hero in shot 1 (respawn in Oakvale, black frames). Thornwood: a Crimson Tide among Warden troops provoked them and killed the hero (PR #554: hero AoE hits neutral clan soldiers). Near clan troops use only bats or walk; no Tide/Lance.
 POSTED 2026-12-20 17:40: reels/2026-12-20-vote-giant (Sunday vote) https://www.instagram.com/reel/DhLWpoSKxn-/ . Next: Mon 12-21 normal type (gameplay or community; avoid characters); Wed 12-23 count votes; 12-21 is the last day of the daily month: decide cadence.
+
+## 2026-12-20 vote-giant-v2 (vote reel #1 remade)
+- Murat 20:51: the options were unclear from the reel, both must be clear in the reel. Remade: pixel concept art of both units (game's 3D mob kit, marked 'concept art'), one card each with a one-line explanation (colossus: stitched from the dead, breaks walls and gates; mammoth: tusked beast with a war tower, tramples battle lines), then both side by side with 🔥/🧊; 16 s. Rule added to plan.md 'Vote reels'.
+- The first post (DhLWpoSKxn-) can't be deleted through the API; count 🔥/🧊 on both posts at the 72 h count (one vote per username across both).

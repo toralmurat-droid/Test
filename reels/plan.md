@@ -68,6 +68,10 @@ Log each reel's type in journal.md and compare types at 48 h.
 - TOPICS (Murat 2026-12-19): only big, impressive choices: new UNIT TYPES (e.g. a new clan war unit: war mammoth vs
   siege golem) or MAJOR DECISIONS (next class, next land/act, a big world event). No small tweaks. Both options must be
   ones Murat would really build; check with the coordinator/Murat a few days before each vote reel. Never fake options.
+- SHOW BOTH OPTIONS CLEARLY (Murat 2026-12-20, after vote #1 was unclear): each option gets its own card with a
+  picture of it (pixel concept art from the game's 3D mob kit if it isn't in the game yet, marked 'concept art') and a
+  one-line explanation of what it is/does, then a side-by-side card of both with their emoji. Names alone are not enough.
+  Method used: reels/2026-12-20-vote-giant-v2/concept (concept.ts sprites, cards.ts cards, ffmpeg overlay after render).
 - Footage: live gameplay that fits the topic (clan battles for units) + both options on screen, one emoji each:
   "🔥 = <A>  🧊 = <B>". Caption asks to vote by commenting the emoji.
 - Count at 72 h from reels/stats.json comments (1 vote per username, only 🔥/🧊 or a clear A/B), note in journal.md and
