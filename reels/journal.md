@@ -170,3 +170,4 @@ POSTED 2026-12-19 17:18: reels/2026-12-19-war-report (Saturday war report) https
 - Test: does a direct ask with a one-emoji answer pull the first comments (0 on 12 posts so far)?
 - COUNT at 72 h (Wed 12-23 run): 1 vote per username, 🔥/🧊 or clear A/B; tell the coordinator the result (thread "Let clans create new units"). In-game idea box mirror not done from this run (needs a game-side entry).
 - Render notes: 2 failed takes. Cinder Scar row 74: Warden troops killed the hero in shot 1 (respawn in Oakvale, black frames). Thornwood: a Crimson Tide among Warden troops provoked them and killed the hero (PR #554: hero AoE hits neutral clan soldiers). Near clan troops use only bats or walk; no Tide/Lance.
+POSTED 2026-12-20 17:40: reels/2026-12-20-vote-giant (Sunday vote) https://www.instagram.com/reel/DhLWpoSKxn-/ . Next: Mon 12-21 normal type (gameplay or community; avoid characters); Wed 12-23 count votes; 12-21 is the last day of the daily month: decide cadence.
