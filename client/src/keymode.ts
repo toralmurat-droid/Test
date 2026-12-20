@@ -73,3 +73,55 @@ export function actionOfKey(ev: KeyboardEvent): KeyAction | undefined {
   const acts = LAYOUTS[mode].actions;
   return (Object.keys(acts) as KeyAction[]).find((a) => acts[a] === k);
 }
+
+/** One line of the Controls list: the key(s) and what they do. */
+export interface ControlRow { keys: string; does: string }
+export interface ControlGroup { title: string; rows: ControlRow[] }
+
+/** Keys that do the same thing in both layouts (TownScene, minimap.ts, questCarry.ts, monsterBar.ts, fullscreen.ts). */
+export const FIXED_KEYS = { torch: "L", quests: "J", ideas: "I", group: "P", news: "N", map: "M", drop: "Z" } as const;
+
+/**
+ * The Controls list in the Esc menu (client/src/controls.ts), built from the layout tables above so it never goes
+ * stale when a key moves. `tests/keymode.test.ts` checks that every key of the layout is listed.
+ */
+export function controlsList(m: KeyMode = mode): ControlGroup[] {
+  const L = LAYOUTS[m], a = L.actions, s = L.slots;
+  const classic = m === "classic";
+  return [
+    { title: "Move", rows: [
+      { keys: classic ? "W A S D / arrows" : "Arrows", does: "Walk" },
+      { keys: "Left click", does: classic ? "Walk there, or attack the enemy under the mouse" : "Walk there (the mouse walks), or attack the enemy under it" },
+      { keys: a.dodge, does: "Dodge" },
+      ...(classic ? [] : [{ keys: "Hold Tab", does: "Stand still: clicks attack in place" }]),
+      { keys: "Shift + left click", does: "Attack in place without walking" },
+    ] },
+    { title: "Fight", rows: [
+      { keys: classic ? `${s[0]} - ${s[9]}` : `${s.slice(0, 5).join(" ")}, ${s[5]} - ${s[9]}`, does: "Use the skill in that slot, aimed at the mouse" },
+      { keys: "Right click", does: "Use the chosen skill at the mouse" },
+      { keys: "Space", does: classic ? "Same as right click" : "Right click skill, or a left click when it has none" },
+      { keys: a.ranged, does: "Shoot your ranged weapon" },
+      { keys: a.potion, does: "Drink a life potion" },
+      { keys: a.mana, does: "Drink a mana potion" },
+      { keys: "Hold Alt", does: "Read the monster under the mouse" },
+    ] },
+    { title: "Panels", rows: [
+      { keys: a.hero, does: "Character" },
+      { keys: a.bag, does: "Bag and gear" },
+      { keys: a.tree, does: "Skill tree (a slot key over a skill puts it there)" },
+      { keys: FIXED_KEYS.quests, does: "Quests" },
+      { keys: FIXED_KEYS.group, does: "Group" },
+      { keys: FIXED_KEYS.map, does: "World map (I J K L pan, C centre, + / - zoom)" },
+      { keys: FIXED_KEYS.news, does: "News" },
+      { keys: FIXED_KEYS.ideas, does: "Ideas board" },
+      { keys: "Esc", does: "Close panels, or open this menu" },
+    ] },
+    { title: "World", rows: [
+      { keys: a.interact, does: classic ? "Talk, open, use" : "Talk, open, use (E too when a prompt shows)" },
+      { keys: FIXED_KEYS.torch, does: "Light or put out your torch" },
+      { keys: FIXED_KEYS.drop, does: "Put down a carried lantern" },
+      { keys: "Enter", does: "Chat" },
+      { keys: "Alt + Enter", does: "Full screen" },
+    ] },
+  ];
+}

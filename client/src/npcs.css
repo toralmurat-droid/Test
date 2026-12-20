@@ -99,13 +99,13 @@
 #portalprompt.open, #gateprompt.open, #ferryprompt.open { display: block; }
 #portalprompt kbd, #gateprompt kbd, #ferryprompt kbd { display: inline-block; padding: 0 5px; margin-right: 4px; border: 1px solid #ffa22e; border-radius: 3px; background: #6e1a0a; color: #fff; font: 18px var(--pixel-font); }
 #portalprompt .why, #gateprompt .why, #ferryprompt .why { display: block; margin-top: 2px; color: #ffa22e; font-weight: normal; }
-#portalmenu, #ferrymenu , #agemenu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px)); max-height: calc(100vh - 140px); overflow-y: auto;
+#portalmenu, #ferrymenu , #agemenu, #ctrlmenu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px)); max-height: calc(100vh - 140px); overflow-y: auto;
   padding: 10px 12px 12px; pointer-events: auto; background: rgba(22,12,8,.95); border: 2px solid #a82c0c; border-radius: 4px; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(242,118,28,.35);
   color: #fff0a8; font: 18px var(--pixel-font); -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; }
-#portalmenu[hidden], #ferrymenu[hidden] , #agemenu[hidden] { display: none; }
-#portalmenu .pt-head, #ferrymenu .pt-head , #agemenu .pt-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #6e1a0a; margin-bottom: 8px; padding-bottom: 4px; }
-#portalmenu h2, #ferrymenu h2 , #agemenu h2 { margin: 0; font: 22px var(--title-font); color: #ffa22e; }
-#portalmenu .pt-close, #ferrymenu .pt-close , #agemenu .pt-close { border: 0; background: none; font: 22px var(--title-font); color: #ffa22e; cursor: pointer; }
+#portalmenu[hidden], #ferrymenu[hidden] , #agemenu[hidden], #ctrlmenu[hidden] { display: none; }
+#portalmenu .pt-head, #ferrymenu .pt-head , #agemenu .pt-head, #ctrlmenu .pt-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #6e1a0a; margin-bottom: 8px; padding-bottom: 4px; }
+#portalmenu h2, #ferrymenu h2 , #agemenu h2, #ctrlmenu h2 { margin: 0; font: 22px var(--title-font); color: #ffa22e; }
+#portalmenu .pt-close, #ferrymenu .pt-close , #agemenu .pt-close, #ctrlmenu .pt-close { border: 0; background: none; font: 22px var(--title-font); color: #ffa22e; cursor: pointer; }
 #portalmenu .pt-row, #ferrymenu .pt-row , #agemenu .pt-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; box-sizing: border-box; margin: 0 0 4px; padding: 6px 8px;
   border: 1px solid #6e1a0a; border-radius: 3px; background: rgba(110,26,10,.25); color: #fff0a8; font: 18px var(--pixel-font); text-align: left; }
 #portalmenu button.pt-row, #ferrymenu button.pt-row , #agemenu button.pt-row { cursor: pointer; }
@@ -205,3 +205,11 @@ body #npcdialog .cp-err { color: #ff9d7a; }
 #agemenu { width: min(480px, calc(100% - 32px)); }
 #agemenu .pt-row { height: auto; }
 #agemenu .pt-row span { flex: 1; min-width: 0; white-space: normal; text-align: right; }
+/* Controls panel (controls.ts): two columns of key groups, wider than the travel lists */
+#ctrlmenu { width: min(760px, calc(100% - 32px)); }
+#ctrlmenu .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+#ctrlmenu h3 { margin: 4px 0 4px; font: 20px var(--title-font); color: #ffa22e; }
+#ctrlmenu .ct-row { display: flex; align-items: baseline; gap: 8px; margin: 0 0 3px; line-height: 1.15; }
+#ctrlmenu kbd { flex: 0 0 auto; min-width: 22px; padding: 0 5px; text-align: center; border: 1px solid #ffa22e; border-radius: 3px; background: #6e1a0a; color: #fff; font: 16px var(--pixel-font); white-space: nowrap; }
+#ctrlmenu .ct-row span { color: #fff0a8; font-size: 16px; }
+#ctrlmenu .pt-note { margin: 8px 0 0; color: #c8b88a; font-size: 16px; }
