@@ -1,0 +1,96 @@
+{
+ "caption": "vote: the clans of the Riven Marches get a new giant, and players pick which one 🗳️\n\n🔥 = bone colossus: the Ossuary Host's siege giant stitched from the dead\n🧊 = war mammoth: the Hide-Kin's tusked war beast with a rider on its back\n\n(concept units, not in the game yet: the winner gets built into the clan war)\n\ncomment 🔥 or 🧊. one vote per account, counted in 3 days.\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #clanwar #gamedev #rpg",
+ "music": "pale-marshals-march.mp3",
+ "musicStart": 26.8,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    111,
+    48
+   ],
+   "chat": [
+    "/stage battle 0 5"
+   ],
+   "waitMs": 9000,
+   "look": [
+    111,
+    35
+   ],
+   "ms": 2600,
+   "text": "two giants.\nonly one gets built"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "look": [
+    108,
+    34
+   ],
+   "ms": 3400,
+   "text": "🔥 bone colossus\nthe Host's siege giant",
+   "follow": "host>"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "look": [
+    114,
+    36
+   ],
+   "ms": 3400,
+   "text": "🧊 war mammoth\nHide-Kin war beast",
+   "follow": "hidekin>"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "look": [
+    111,
+    35
+   ],
+   "ms": 2800,
+   "text": "comment 🔥 or 🧊"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 2.5,
+   "textStyle": "voice",
+   "look": [
+    111,
+    33
+   ],
+   "ms": 2400,
+   "text": "the winner joins\nthe clan war"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 2.5,
+   "textStyle": "voice",
+   "look": [
+    111,
+    37
+   ],
+   "ms": 2400,
+   "text": "North Meadow\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}

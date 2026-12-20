@@ -180,3 +180,6 @@ POSTED 2026-12-20 21:04: reels/2026-12-20-vote-giant-v2 https://www.instagram.co
 ## 2026-12-20 vote-giant-v3 (vote reel #1, animated options)
 - Murat 21:06: wants the options animated, as they'd look in game. Remade: both units as 3D-built models with a 12-frame walk cycle + attack (colossus club slam, mammoth lunge/tusk toss), walking through the Thornwood battle at in-game mob size, captions + 'concept, not in the game yet'. Rule in plan.md updated (animated, no still cards).
 POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.com/reel/DhLu1MpOo53/ (v1 DhLWpoSKxn- and v2 DhLt7ndNTpS: Murat to delete in app; count votes on all live versions)
+
+## PREVIEW 2026-12-20 vote-giant-battle (NOT POSTED, waiting for Murat's OK)
+- Murat 21:23: v1-v3 looked ugly / pasted on; he deleted them. Rebuilt: both units as real clan war sheets (3D mob kit, game sprite resolution, walk/attack/fall) replacing the Host and Hide-Kin rider sheets in a LOCAL build only, a staged Host vs Hide-Kin battle on the North Meadow field (/stage battle 0 5, smaller armies, names hidden), camera following a colossus then a mammoth. Local patch: vote-capture.patch in this folder (never on the default branch).

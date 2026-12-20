@@ -1,0 +1,328 @@
+diff --git a/server/TownRoom.ts b/server/TownRoom.ts
+index a058888..f6a2a80 100644
+--- a/server/TownRoom.ts
++++ b/server/TownRoom.ts
+@@ -141,6 +141,7 @@ import { homeAfterOath, respawnAt, WarCapitals } from "./warCapitals";
+ import { CityGateWard } from "./cityGates";
+ import { cityNpcRole, cityOfPortal, cityPrice, cityRoleNear, cleanCapPaid, cleanHome, relocateCitySpot } from "../shared/capitals";
+ import { cleanFeud } from "../shared/war/feuds";
++import { stageCaptureBattle } from "./war";
+ import { WarWrits } from "./warWrits";
+ import { cleanWrit } from "../shared/war/writs";
+ import { parseTroop, WAR_TROOPS } from "../shared/war/troops";
+@@ -1150,6 +1151,9 @@ export class TownRoom extends Room<TownState> {
+       // Skill clip capture only (tools/skill-clips, SKILL_CAPTURE=1, never set on the live server): a fresh stage per clip
+       const stage = process.env.SKILL_CAPTURE === "1" && text.trim().match(/^\/stage(\s+weak)?$/i);
+       if (stage) return this.stageCapture(client.sessionId, !!stage[1]);
++      // LOCAL ONLY (vote reel capture): a Host vs Hide-Kin battle on the field between two lands, now
++      const sb = process.env.SKILL_CAPTURE === "1" && text.trim().match(/^\/stage battle\s+(\d+)\s+(\d+)$/i);
++      if (sb) { const b = stageCaptureBattle(Number(sb[1]), Number(sb[2])); console.log("[stage battle]", b ? `${b.id} at ${(b.x / TILE).toFixed(1)},${(b.y / TILE).toFixed(1)}` : "no field"); return; }
+       // Reel capture only (tools/reels, same SKILL_CAPTURE=1 gate): put the hero on a tile for the next shot
+       const go = process.env.SKILL_CAPTURE === "1" && text.trim().match(/^\/goto\s+(\d+)\s+(\d+)$/i);
+       if (go) { p.x = (Number(go[1]) + 0.5) * TILE; p.y = (Number(go[2]) + 0.5) * TILE; p.dead = false; p.hp = p.maxHp; return; }
+diff --git a/server/war.ts b/server/war.ts
+index 7b52af4..49122fa 100644
+--- a/server/war.ts
++++ b/server/war.ts
+@@ -761,6 +761,18 @@ function add(b: Battle, now: number) {
+   if (b.kind === "meet") bs.meets++;
+   battleNews.push({ kind: "announce", b }); changed(now);
+ }
++/** LOCAL ONLY (vote reel capture, SKILL_CAPTURE): a Host vs Hide-Kin battle fought now on the field between lands `from` and `t`. */
++export function stageCaptureBattle(from: number, t: number, now = Date.now()): Battle | undefined {
++  if (!saved) return undefined;
++  const f = battleField(from, t);
++  if (!f) return undefined;
++  const bs = book(now);
++  bs.list.splice(0, bs.list.length);
++  const b = newBattle({ t, from, a: "host", b: "hidekin" }, "pitched", f.x, f.y, now - 1000, 0, 0);
++  setMen(b, 300, 300); b.begun = true;
++  add(b, now); battleNews.push({ kind: "start", b }); changed(now);
++  return b;
++}
+ /** A battle's start: the pools from the forces of the orders for the tick it feeds (false: called off, the land changed hands or the siege lifted). */
+ function begin(b: Battle, now: number): boolean {
+   const s = saved!.state, bs = book(now);
+diff --git a/shared/war/battles.ts b/shared/war/battles.ts
+index cde3dd0..0c82b49 100644
+--- a/shared/war/battles.ts
++++ b/shared/war/battles.ts
+@@ -61,7 +61,8 @@ export const BATTLE = {
+   /** A battle goes live when a living hero above ground is this close to the field (tiles). */
+   wakeTiles: 30,
+   /** Real troopers at most (both sides), and per side; reserves walk in from behind the lines this often (ms). */
+-  liveMax: 140, perSide: 70, reserveMs: 20_000,
++  liveMax: 140, perSide: 26, // LOCAL ONLY (vote capture; was 70)
++  reserveMs: 20_000,
+   /** A battle trooper strays at most this far from its place unseen before it is put back (px); it fights anywhere on the field. */
+   leashPx: 6 * TILE,
+   /** The lines stand this far either side of the field's centre (tiles); the banners are counted this often (ms). */
+diff --git a/shared/war/muster.ts b/shared/war/muster.ts
+index 4f1ba45..67fb2d8 100644
+--- a/shared/war/muster.ts
++++ b/shared/war/muster.ts
+@@ -22,7 +22,7 @@ export const MUSTER_ROLES: readonly MusterRole[] = ["archer", "pike", "rider"];
+ 
+ export const MUSTER = {
+   /** Master switch: off, no unit is ever live. */
+-  live: true,
++  live: false, // LOCAL ONLY (vote capture)
+   /** A new unit per clan every this many war days (a war day is 24 hours: shared/war/council.ts warDay). */
+   everyDays: 7,
+   /**
+diff --git a/shared/war/troopRoles.ts b/shared/war/troopRoles.ts
+index afcaa46..d4b4ccd 100644
+--- a/shared/war/troopRoles.ts
++++ b/shared/war/troopRoles.ts
+@@ -51,7 +51,7 @@ export function battleRole(k: ClanKey, i: number): TroopRole {
+   const { line, k: at, per, captain } = battleLine(i), P = ROLE_PLAN.battle;
+   if (captain) return "foot";
+   const n = Math.round(at + (per - 1) / 2); // 0 .. per-1 from the left end
+-  if (line === 0 && (n < P.wings || n >= per - P.wings)) return fieldRole(k, "rider");
++  if (line === 0 && (n < P.wings || n >= per - P.wings || ((k === "host" || k === "hidekin") && n % 2 === 1))) return fieldRole(k, "rider"); // LOCAL ONLY (vote capture): more giants
+   const plan = line === 0 ? P.front : P.rear;
+   return fieldRole(k, plan[n % plan.length]);
+ }
+diff --git a/shared/war/troops.ts b/shared/war/troops.ts
+index cdb567f..3378dc1 100644
+--- a/shared/war/troops.ts
++++ b/shared/war/troops.ts
+@@ -173,8 +173,8 @@ export interface ClanRole { name: string; shot?: string; shotSpeed?: number }
+ export const CLAN_ROLES: Record<ClanKey, Partial<Record<Exclude<TroopRole, "foot">, ClanRole>>> = {
+   wardens: { archer: { name: "longbowman", shot: "arrow", shotSpeed: 230 }, pike: { name: "pikeman" }, rider: { name: "lancer" } },
+   redfang: { archer: { name: "slinger", shot: "stone", shotSpeed: 170 }, rider: { name: "raider" } },
+-  host: { archer: { name: "bone archer", shot: "arrow", shotSpeed: 210 }, pike: { name: "pike phalanx" }, rider: { name: "bone rider" } },
+-  hidekin: { pike: { name: "burrow-spear" }, rider: { name: "boar rider" } },
++  host: { archer: { name: "bone archer", shot: "arrow", shotSpeed: 210 }, pike: { name: "pike phalanx" }, rider: { name: "bone colossus" } },
++  hidekin: { pike: { name: "burrow-spear" }, rider: { name: "war mammoth" } },
+   veiled: { archer: { name: "sun-caster", shot: "sunbolt", shotSpeed: 160 }, rider: { name: "dune rider" } },
+ };
+ 
+diff --git a/tools/art/paint/mobs.ts b/tools/art/paint/mobs.ts
+index 6832be6..bc1d134 100644
+--- a/tools/art/paint/mobs.ts
++++ b/tools/art/paint/mobs.ts
+@@ -19,6 +19,7 @@ import { RAIDERS } from "../../../shared/raiders";
+ import { AFFIX_KEYS, AFFIXES, type AffixKey } from "../../../shared/champions";
+ import { CHAMP_WEAPONS } from "./look";
+ import { WAR_RIDERS, WAR_SOLDIERS, type WarRider } from "./warLooks";
++import { voteColossus, voteMammoth } from "./voteUnits";
+ import { mountModel, RIDER_GROUND, RIDER_H, RIDER_SEAT, RIDER_W } from "./warRiders";
+ import { CART_FRAMES, CART_H, CART_W, G, WAR_CARTS } from "./warCarts";
+ import { WAR_RAMS } from "./warRam";
+@@ -181,13 +182,16 @@ function humanoidFrame(kind: string, f: number, fall = false, runAt = -1, swingA
+ 
+ // ---------------------------------------------------------------- the clan war's riders (warLooks.ts WAR_RIDERS, warRiders.ts mounts)
+ /** A rider sheet frame: the 3D mount pixelized, the humanoid rider (body.ts, same grid) laid over it. 12 / 13 topple the pair like the soldiers' fall. */
++export const VOTE_DIM: Partial<Record<WarRider, { w: number; h: number; oy: number }>> = { war_hidekin_rider: { w: 96, h: 92, oy: 84 }, war_host_rider: { w: 72, h: 80, oy: 74 } };
+ function riderFrame(key: WarRider, f: number): MobFrame {
+-  const w = RIDER_W, h = RIDER_H, oy = RIDER_GROUND, tw = Math.round(w * TX), th = Math.round(h * TX), SC = 0.9;
++  const VD = VOTE_DIM[key], w = VD?.w ?? RIDER_W, h = VD?.h ?? RIDER_H, oy = VD?.oy ?? RIDER_GROUND, tw = Math.round(w * TX), th = Math.round(h * TX), SC = 0.9;
+   const fall = f >= FRAMES, { dir, pose } = frameOf(fall ? 4 : f);
+   const p = pose === "step" ? 1 : pose === "stand" ? 2 : pose === "strike" ? 1 : 0; // the gallop: the two strides on the walk frames
+-  const m = renderMob(mountModel(key, p, pose === "wind" ? 1.6 : 0), YAW[dir as "down" | "up" | "right"], w, h, oy, TX);
++  const model = key === "war_hidekin_rider" ? voteMammoth(pose) : key === "war_host_rider" ? voteColossus(pose) : mountModel(key, p, pose === "wind" ? 1.6 : 0);
++  const m = renderMob(model, YAW[dir as "down" | "up" | "right"], w, h, oy, TX);
+   pixelize(m.body, tw, th, true, { y0: Math.round(th * 0.7), y1: th, mud: 0.12, sat: 0.95 }); pixelAlpha(m.under);
+-  const seat = RIDER_SEAT[key], yaw = YAW[dir as "down" | "up" | "right"];
++  if (key === "war_host_rider") return giantFall(m, f, w, h, oy);
++  const seat = key === "war_hidekin_rider" ? { x: -4, z: 40.5 } : RIDER_SEAT[key], yaw = YAW[dir as "down" | "up" | "right"];
+   const fx = w / 2 + seat.x * Math.cos(yaw), fy = oy - (seat.x * Math.sin(yaw) * SIN + seat.z * Math.sqrt(3) / 2) - (p === 1 ? 0.7 : 0);
+   setMob3D({ tw, th, k: SC * TX, x0: 16 - fx / SC, y0: 29 - fy / SC, lift: 0, noShadow: true });
+   const hero = MOB_POSES[key], d = dir as Dir;
+@@ -200,7 +204,11 @@ function riderFrame(key: WarRider, f: number): MobFrame {
+   const mount = body.slice();
+   for (let i = 0; i < body.length; i += 4) if (rider[i + 3]) for (let q = 0; q < 4; q++) body[i + q] = rider[i + q];
+   for (let y = front; y < th; y++) for (let x = 0; x < tw; x++) { const i = (y * tw + x) * 4; if (mount[i + 3]) for (let q = 0; q < 4; q++) body[i + q] = mount[i + q]; }
+-  if (!fall) return { body, under: m.under, done: true };
++  return giantFall({ body, under: m.under }, f, w, h, oy);
++}
++function giantFall(m: MobFrame, f: number, w: number, h: number, oy: number): MobFrame {
++  const tw = Math.round(w * TX), th = Math.round(h * TX), body = m.body;
++  if (f < FRAMES) return { body, under: m.under, done: true };
+   const k = f - FRAMES, a = (k ? -86 : -24) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+   const cx = w / 2 * TX, cy = oy * TX, px = cx + (k ? 7 : 1.5) * TX, py = cy + (k ? -1.4 : 0) * TX, out = new Uint8ClampedArray(body.length), under = new Uint8ClampedArray(body.length);
+   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+@@ -364,7 +372,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
+     // the clan war's soldiers (warLooks.ts): 36 px wide so the fallen body fits; officers are taller
+     ...WAR_SOLDIERS.map((k) => k.endsWith("_cap") || k.endsWith("_chief") || k.endsWith("_adept") ? humanoid(`mob_${k}`, k, 36, 34, 32 / 34, 0.95, false, 0, true) : humanoid(`mob_${k}`, k, 36, 32, 30 / 32, 0.9, false, 0, true)),
+     // the clan war's riders (warRiders.ts): 48 x 48, the soldiers' 14-frame layout
+-    ...WAR_RIDERS.map((k) => ({ key: `mob_${k}`, w: RIDER_W, h: RIDER_H, frames: FRAMES + FALL_FRAMES, draw: () => {}, pix: (f: number) => riderFrame(k, f) })),
++    ...WAR_RIDERS.map((k) => ({ key: `mob_${k}`, w: VOTE_DIM[k]?.w ?? RIDER_W, h: VOTE_DIM[k]?.h ?? RIDER_H, frames: FRAMES + FALL_FRAMES, draw: () => {}, pix: (f: number) => riderFrame(k, f) })),
+     // the clan war's supply carts (warCarts.ts): 14 frames, 12 = staggering, 13 = wrecked
+     ...WAR_CARTS.map((k) => ({ key: `mob_${k}`, w: CART_W, h: CART_H, frames: CART_FRAMES, draw: () => {}, pix: (f: number) => siegeFrame(cartModel(k, f), CART_W, CART_H, G, TX) })),
+     // the Ossuary Host's bone siege ram (warRam.ts): same frame size and 14-frame layout
+diff --git a/tools/art/paint/voteUnits.ts b/tools/art/paint/voteUnits.ts
+new file mode 100644
+index 0000000..5037dd0
+--- /dev/null
++++ b/tools/art/paint/voteUnits.ts
+@@ -0,0 +1,120 @@
++/** LOCAL ONLY (vote reel capture, never pushed): the two vote options as 3D-built clan units. */
++import { cap, chain, cone, ell, mat, rbox, rng, sphere, torus, type Model, type V3 } from "./mob3d";
++import { scaleModel } from "./beasts3d";
++const v = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
++// ---------------- war mammoth (Hide-Kin): shaggy, iron-capped tusks, war howdah with hide banners
++export function mammoth(ph: number, atk = 0) {
++  const P: any[] = [];
++  const TAU = Math.PI * 2, lunge = Math.sin(Math.min(1, atk) * Math.PI), toss = atk > 0.5 ? Math.sin((atk - 0.5) * 2 * Math.PI) : 0, dip = atk > 0 && atk <= 0.5 ? Math.sin(atk * 2 * Math.PI) : 0;
++  const bob = Math.abs(Math.sin(ph * TAU)) * 1.2;
++  const fur = mat(0x6a4024, { lo: 0.34, hi: 1.3, grain: 0.45 }), furD = mat(0x3a2414, { lo: 0.34, hi: 1.25, grain: 0.5 });
++  const furL = mat(0x7a5634, { lo: 0.4, hi: 1.25, grain: 0.4 }), ivory = mat(0xe6dcc0, { lo: 0.4, hi: 1.2, grain: 0.12, spec: 0.25 });
++  const iron = mat(0x6a6a70, { spec: 0.9, lo: 0.3, hi: 1.35, grain: 0.15 }), wood = mat(0x6a4426, { lo: 0.35, hi: 1.25, grain: 0.35 });
++  const hide = mat(0x8a5a2c, { lo: 0.4, hi: 1.25, grain: 0.3 }), red = mat(0x8a2a1c, { lo: 0.4, hi: 1.25, grain: 0.2 });
++  const skin = mat(0x3a2c26, { lo: 0.4, hi: 1.2, grain: 0.2 });
++  const bz = 30 + bob;
++  P.push(ell([-10, 0, bz], [16, 13, 14], fur, { k: 3 }));       // hind barrel
++  P.push(ell([6, 0, bz + 3], [16, 14, 16], fur, { k: 3 }));      // shoulder hump
++  P.push(ell([10, 0, bz + 14], [9, 8, 7], furD, { k: 3 }));      // hump top
++  P.push(ell([0, 0, bz - 11], [20, 11, 5], furD, { k: 2 }));     // hanging belly fur
++  const r = rng(5);
++  for (let i = 0; i < 26; i++) { const x = -22 + r() * 40, s = r() < 0.5 ? 1 : -1; P.push(cone([x, s * (10 + r() * 3), bz - 4 + r() * 6], [x - 1, s * (12 + r() * 2), bz - 14 - r() * 4], 2.2, r() < 0.5 ? furD : fur)); }
++  // legs: pillars with shaggy cuffs
++  const legs = [[12, 1, 0], [12, -1, 1], [-14, 1, 1], [-14, -1, 0]];
++  for (const [x, s, ph2] of legs) {
++    const q = Math.sin((ph + (ph2 ? 0.5 : 0)) * TAU), sw = q * 5 + (x > 0 ? lunge * 4 : -lunge * 2), lift = Math.max(0, Math.cos((ph + (ph2 ? 0.5 : 0)) * TAU)) * 3;
++    const hip: V3 = [x, s * 8.5, bz - 6], foot: V3 = [x + sw, s * 9, 2 + lift];
++    P.push(cap(hip, foot, 6.2, 5.2, fur, { k: 1.5 }), ell(v(foot, [0, 0, 4]), [6.4, 6.2, 4.6], furD, { k: 1.2 }), ell(v(foot, [0.5, 0, -0.6]), [5.6, 5.4, 2.6], skin, { k: 0.8 }));
++  }
++  // head, plate, ears
++  const hd: V3 = [25 + lunge * 4, 0, bz + 11 - dip * 7 + toss * 5];
++  P.push(ell(hd, [10, 9.5, 12], fur, { k: 3 }), ell(v(hd, [-1, 0, 9]), [7.5, 7.5, 6], furL, { k: 2.5 }));
++  P.push(torus(v(hd, [4, 0, 4]), 8.6, 0.9, iron, { tilt: 1.2 }));
++  for (const s of [-1, 1]) { P.push(sphere(v(hd, [9.2, s * 3.6, 5.2]), 1.1, mat(0xc0b8a0, { spec: 1, lo: 0.5, hi: 1.3 }), { k: 0.2 })); P.push(ell(v(hd, [-4, s * 8.5, 1]), [2.4, 3, 4.4], furD, { k: 1 })); }
++  // trunk curling down and forward
++  P.push(...chain(toss > 0.2 ? [v(hd, [7, 0, -1]), v(hd, [12, 0, -4]), v(hd, [16, 0, 1]), v(hd, [17, 0, 7]), v(hd, [15, 0, 11])] : [v(hd, [7, 0, -1]), v(hd, [11, 0, -8]), v(hd, [12, 0, -17]), v(hd, [15, 0, -23 + dip * 6]), v(hd, [18 + dip * 3, 0, -22 + dip * 8])], 3.6, 1.8, skin, { k: 1 }));
++  
++  // tusks: long curves, iron caps with spikes
++  for (const s of [-1, 1]) {
++    const t: V3[] = [v(hd, [6, s * 5, -6]), v(hd, [12, s * 9, -16]), v(hd, [22, s * 11, -17]), v(hd, [29, s * 9, -8])];
++    P.push(...chain(t, 3.2, 1.4, ivory, { k: 0.6 }));
++    P.push(cap(t[3], v(t[3], [2.5, -s * 0.6, 3.5]), 1.5, 0.2, iron, { k: 0.3 }));
++    P.push(torus(v(hd, [17, s * 10, -17]), 3.0, 0.7, iron, { tilt: 1.57 }));
++  }
++  // war howdah: hide straps, wooden platform, posts, red hide banner
++  P.push(ell([-4, 0, bz + 13], [12, 14.5, 3.5], red, { k: 1.2 }));
++  for (const s of [-1, 1]) P.push(rbox([-2, s * 14, bz + 4], [12, 0.8, 8], 0.5, hide, { k: 0.5 }));
++  P.push(rbox([-5, 0, bz + 19], [8, 9, 1.4], 0.6, wood, { k: 0.4 }));
++  for (let i = 0; i < 5; i++) P.push(sphere([-2 + (i - 2) * 4, (i % 2 ? 6 : -6), bz + 20.8], 1.1, ivory, { k: 0.3 })); // bone charms
++  // tail
++  const tw = Math.sin(ph * TAU) * 2.5;
++  P.push(...chain([[-25, 0, bz + 4], [-28, tw * 0.5, bz - 4], [-29, tw, bz - 11]], 1.6, 1.0, furD));
++  const eyes = [-1, 1].map((s) => ({ p: v(hd, [7.6, s * 5.2, 2.4]) as V3, col: 0xff9a3a }));
++  return { prims: P, eyes, shadow: { x: 0, y: 0, rx: 34, ry: 15, a: 0.45 } };
++}
++
++// ---------------- bone colossus (Ossuary Host): a giant stitched from bones, a ribcage full of skulls, a ghost-green heart
++export function colossus(ph: number, atk = 0) {
++  const P: any[] = [];
++  const TAU = Math.PI * 2, raise = atk > 0 && atk < 0.55 ? Math.sin(atk / 0.55 * Math.PI / 2) : atk >= 0.55 ? Math.max(0, 1 - (atk - 0.55) / 0.12) : 0, slam = atk >= 0.55 ? Math.min(1, (atk - 0.55) / 0.12) : 0;
++  const bob = Math.abs(Math.sin(ph * TAU)) * 1.4, lean = slam * 3 - raise * 1.5;
++  const B = mat(0xd8cfb4, { lo: 0.34, hi: 1.22, grain: 0.22, spec: 0.12 }), BD = mat(0xa89c80, { lo: 0.32, hi: 1.2, grain: 0.28 });
++  const dark = mat(0x10120e, { lo: 0.6, hi: 1 }), iron = mat(0x5c5a60, { spec: 0.9, lo: 0.3, hi: 1.3, grain: 0.15 });
++  const ghost = mat(0x8affa8, { emit: 1, lo: 0.85, hi: 1.45 }), rope = mat(0x6a4a30, { lo: 0.4, hi: 1.2, grain: 0.3 });
++  const r = rng(11), hipZ = 28 + bob - slam * 2;
++  // legs: thigh bones bundled with iron bands, big skull knees, hoof-feet of stacked vertebrae
++  for (const s of [-1, 1]) {
++    const q = Math.sin(ph * TAU) * s, fw = q * 4.5, lift = Math.max(0, Math.cos(ph * TAU) * s) * 3;
++    const hip: V3 = [0, s * 8, hipZ], knee: V3 = [3 + fw * 0.6, s * 9, hipZ - 13 + lift * 0.5], foot: V3 = [fw + 1, s * 10, 3 + lift];
++    for (const o of [-1.4, 1.4]) P.push(cap(v(hip, [0, o, 0]), v(knee, [0, o, 0]), 2.4, 2.0, o > 0 ? B : BD, { k: 0.5 }), cap(v(knee, [0, o, 0]), v(foot, [0, o, 0]), 2.0, 1.8, o > 0 ? BD : B, { k: 0.5 }));
++    P.push(torus(v(hip, [1, 0, -6]), 3.6, 0.6, iron, { tilt: 0 }), torus(v(knee, [-1, 0, -6]), 3.4, 0.6, iron, { tilt: 0 }));
++    P.push(ell(v(knee, [2, 0, 0]), [3.8, 3.6, 3.4], B, { k: 0.6 }));
++    for (const e of [-1, 1]) P.push({ ...sphere(v(knee, [5, e * 1.3, 0.6]), 0.9, dark, { k: 0.2 }), cut: true });
++    P.push(ell(v(foot, [2, 0, -0.6]), [6, 4.4, 2.6], BD, { k: 0.8 }));
++  }
++  P.push(ell([0, 0, hipZ + 2], [6, 10, 4], B, { k: 1.5 })); // pelvis
++  // spine + ribcage (hoops) with skulls packed inside and a ghost heart
++  const ch: V3 = [1 + lean, 0, hipZ + 20];
++  for (let i = 0; i < 8; i++) P.push(sphere([-6, 0, hipZ + 4 + i * 3.4], 1.8, BD, { k: 0.4 }));
++  P.push(ell(ch, [8, 13, 12], dark, { k: 0.4 }));
++  P.push(ell(ch, [6, 9, 8], ghost, { k: 1.5 }));
++  for (let i = 0; i < 9; i++) { const a = r() * 6.28, b = (r() - 0.5) * 1.6; const q = v(ch, [Math.cos(a) * 5 + 2, Math.sin(a) * 8, Math.sin(b) * 8]); P.push(ell(q, [2.4, 2.4, 2.6], B, { k: 0.4 })); for (const e of [-1, 1]) P.push({ ...sphere(v(q, [2, e * 0.9, 0.4]), 0.7, dark, { k: 0.1 }), cut: true }); }
++  for (let i = 0; i < 6; i++) {
++    const z = ch[2] - 9 + i * 3.4, ry = 13.5 - Math.abs(i - 2.5) * 1.1;
++    for (const s of [-1, 1]) P.push(...chain([[-6, s * 2, z], [-2, s * ry, z + 1], [6, s * (ry - 2), z - 1.5], [9.5, s * 2.5, z - 2.5]], 1.25, 1.0, B, { k: 0.4 }));
++  }
++  P.push(cap([9.5, 0, ch[2] - 10], [9.5, 0, ch[2] + 9], 1.6, 1.4, BD, { k: 0.5 })); // sternum
++  for (let i = 0; i < 5; i++) P.push(cap([10, -6, ch[2] - 8 + i * 4], [10, 6, ch[2] - 7 + i * 4], 0.35, 0.35, rope, { k: 0.1 })); // stitches
++  // shoulders: huge skull pauldrons, arms of bundled bones; right arm ends in a ram-head club of fused skulls
++  const hd: V3 = v(ch, [6, 0, 12]);
++  for (const s of [-1, 1]) {
++    const sh: V3 = v(ch, [0, s * 14, 8]), sw2 = Math.sin(ph * TAU) * s * 3;
++    P.push(ell(sh, [7, 7, 6.5], B, { k: 1 }));
++    for (const e of [-1, 1]) P.push({ ...sphere(v(sh, [5, e * 2, 1]), 1.4, dark, { k: 0.2 }), cut: true });
++    for (let k = 0; k < 3; k++) P.push(cone(v(sh, [-2 + k * 2, s * 3, 4]), v(sh, [-3 + k * 2, s * 6, 10 + k]), 1.1, BD));
++    const elb: V3 = s > 0 ? v(sh, [2 - raise * 6 + slam * 8 - sw2, s * 4, -12 + raise * 22 - slam * 4]) : v(sh, [4 + sw2, s * 4, -12]);
++    const hand: V3 = s > 0 ? v(sh, [8 - raise * 14 + slam * 20 - sw2 * 1.5, s * 5, -26 + raise * 40 - slam * 2]) : v(sh, [14 + sw2 * 1.5, s * 3, -18]);
++    for (const o of [-1.3, 1.3]) P.push(cap(v(sh, [0, 0, o]), v(elb, [0, 0, o]), 2.6, 2.2, o > 0 ? B : BD, { k: 0.5 }), cap(v(elb, [o, 0, 0]), v(hand, [o, 0, 0]), 2.2, 2.0, o > 0 ? BD : B, { k: 0.5 }));
++    P.push(torus(elb, 3.2, 0.6, iron, { tilt: 0.6 }));
++    if (s > 0) { // club: a ball of fused skulls on chains
++      P.push(ell(v(hand, [1, 0, -4]), [6, 6, 6], BD, { k: 1 }));
++      for (let k = 0; k < 7; k++) { const a = k * 0.9, q = v(hand, [1 + Math.cos(a) * 5, Math.sin(a) * 5, -4 + (k % 3 - 1) * 4]); P.push(ell(q, [2.4, 2.2, 2.4], B, { k: 0.4 })); P.push({ ...sphere(v(q, [1.8, 0.8, 0.4]), 0.6, dark, { k: 0.1 }), cut: true }); }
++      P.push(cone(v(hand, [1, 0, -10]), v(hand, [1, 0, -14]), 1.4, iron));
++    } else { // claw hand of finger bones
++      P.push(ell(hand, [3, 3, 2.4], B, { k: 0.6 }));
++      for (let k = -1; k <= 1; k++) P.push(cap(hand, v(hand, [5, k * 2, -2]), 0.8, 0.5, B, { k: 0.3 }), cone(v(hand, [5, k * 2, -2]), v(hand, [7, k * 2.2, -4]), 0.6, BD));
++    }
++  }
++  // head: a horned ox skull, ghost-green eyes, iron crown nails
++  P.push(ell(hd, [5, 4.6, 4.6], B, { k: 0.8 }), cap(v(hd, [2, 0, -1]), v(hd, [6.5, 0, -3]), 3.4, 2.4, B, { k: 0.6 }));
++  for (const s of [-1, 1]) { P.push({ ...sphere(v(hd, [3.6, s * 2, 0.8]), 1.4, dark, { k: 0.2 }), cut: true }); P.push(...chain([v(hd, [0, s * 4, 2]), v(hd, [-1, s * 9, 4]), v(hd, [2, s * 11, 9])], 1.6, 0.4, BD, { k: 0.4 })); }
++  for (let k = 0; k < 5; k++) P.push(cone(v(hd, [-2 + k * 1.2, (k - 2) * 1.6, 4]), v(hd, [-2.4 + k * 1.2, (k - 2) * 2, 7.5]), 0.5, iron));
++  const eyes = [-1, 1].map((s) => ({ p: v(hd, [4.2, s * 2, 0.8]) as V3, col: 0x9affb0 }));
++  const halos = [{ p: ch, r: 18, col: 0x7cff9a, a: 0.35 }];
++  return { prims: P, eyes, halos, shadow: { x: 0, y: 0, rx: 20, ry: 9, a: 0.45 } };
++}
++
++
++type Pose = "stand" | "step" | "wind" | "strike";
++export const voteMammoth = (pose: Pose, S = 0.8): Model => scaleModel(mammoth(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.25 : pose === "strike" ? 0.75 : 0) as Model, S);
++export const voteColossus = (pose: Pose, S = 0.85): Model => scaleModel(colossus(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.45 : pose === "strike" ? 0.7 : 0) as Model, S);
+diff --git a/tools/reels/render.ts b/tools/reels/render.ts
+index a484236..53b7fe4 100644
+--- a/tools/reels/render.ts
++++ b/tools/reels/render.ts
+@@ -46,6 +46,10 @@ interface Shot {
+   textAt?: "top" | "center";
+   /** "voice": every line the same middle size, like a creator's caption (default "title": big first line) */
+   textStyle?: "title" | "voice";
++  /** LOCAL: chat commands sent before the shot, and extra game ms to wait before filming */
++  chat?: string[]; waitMs?: number;
++  /** LOCAL: follow a living clan trooper whose weapon has this clan and role mark (e.g. "host>"), nearest the look tile */
++  follow?: string;
+   /** darken the frame (end card) */
+   dim?: boolean;
+ }
+@@ -138,6 +142,7 @@ async function session(browser: any, SLOW: number, shots: [number, Shot][], dir:
+     for (const [idx, s] of shots) {
+       if (s.goto) await send("chat", `/goto ${s.goto[0]} ${s.goto[1]}`);
+       if (s.stage) await send("chat", s.stage === "weak" ? "/stage weak" : "/stage");
++      for (const c of s.chat ?? []) await send("chat", c);
+       // camera: zoom, grade, parked or on the hero; snap there and let the ground paint
+       await page.evaluate(({ s, TILE }: { s: Shot; TILE: number }) => {
+         const sc = (window as any).__game.scene.scenes.find((x: any) => x.entities);
+@@ -147,11 +152,22 @@ async function session(browser: any, SLOW: number, shots: [number, Shot][], dir:
+         const hero = sc.entities.get(sc.me)?.sprite;
+         // a skill stage is framed between the hero and the blobs (CAPTURE_SPOT in server/TownRoom.ts)
+         const look = s.look ?? (s.stage ? [100.4, 72] : undefined);
+-        const z = look ? sc.add.zone((look[0] + 0.5) * TILE, (look[1] + 0.5) * TILE, 1, 1) : hero;
++        let z: any = look ? sc.add.zone((look[0] + 0.5) * TILE, (look[1] + 0.5) * TILE, 1, 1) : hero;
++        if (s.follow) {
++          const [clan, mark] = [s.follow.slice(0, -1), s.follow.slice(-1)];
++          let best: any, bd = Infinity;
++          for (const e of sc.entities.values()) {
++            const st = e.state; if (!e.mob || st?.kind !== "trooper" || st.dead || !String(st.weapon).startsWith(clan) || !String(st.weapon).includes(mark)) continue;
++            const d = look ? Math.hypot(e.sprite.x - (look[0] + 0.5) * TILE, e.sprite.y - (look[1] + 0.5) * TILE) : 0;
++            if (d < bd) { bd = d; best = e.sprite; }
++          }
++          if (best) z = best;
++        }
++        if (!(window as any).__noNames) { (window as any).__noNames = true; sc.events.on("postupdate", () => { for (const e of sc.entities.values()) if (e.mob) for (const l of [e.label, e.titleLabel]) if (l) { l.setVisible(false); l.setAlpha(0); } }); }
+         cam.startFollow(z, true, 1, 1);
+         (window as any).__panZone = look ? z : undefined;
+       }, { s, TILE });
+-      await wait(real(s.goto || s.stage ? 3500 : 600));
++      await wait(real((s.goto || s.stage ? 3500 : 600) + (s.waitMs ?? 0)));
+       if (s.panTo) {
+         await page.evaluate(({ to, ms, TILE }: { to: [number, number]; ms: number; TILE: number }) => {
+           const sc = (window as any).__game.scene.scenes.find((x: any) => x.entities);
