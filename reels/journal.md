@@ -179,3 +179,4 @@ POSTED 2026-12-20 21:04: reels/2026-12-20-vote-giant-v2 https://www.instagram.co
 
 ## 2026-12-20 vote-giant-v3 (vote reel #1, animated options)
 - Murat 21:06: wants the options animated, as they'd look in game. Remade: both units as 3D-built models with a 12-frame walk cycle + attack (colossus club slam, mammoth lunge/tusk toss), walking through the Thornwood battle at in-game mob size, captions + 'concept, not in the game yet'. Rule in plan.md updated (animated, no still cards).
+POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.com/reel/DhLu1MpOo53/ (v1 DhLWpoSKxn- and v2 DhLt7ndNTpS: Murat to delete in app; count votes on all live versions)
