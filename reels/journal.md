@@ -159,3 +159,14 @@ POSTED 2026-12-19 17:18: reels/2026-12-19-war-report (Saturday war report) https
 - Options: 🔥 = Bone Colossus (Ossuary Host giant stitched-bone siege brute) vs 🧊 = War Mammoth (Hide-Kin tusked war beast that tramples battle lines).
 - Footage: live clan war battle (Host or Hide-Kin troops if findable, else any clan battle); text e.g. 'the clans get a new giant' -> '🔥 bone colossus' -> '🧊 war mammoth' -> 'comment to vote'. Caption: vote by commenting 🔥 or 🧊, winner gets built into the clan war.
 - Count at 72 h (Wed 12-23 run), 1 vote per username; tell the coordinator the result (feeds thread "Let clans create new units"). Mirror the vote in the in-game idea box.
+
+## STATS 2026-12-20 (17:09 Zurich)
+- war-report (Saturday report, 24 h): 113 views / 104 reach, avg watch 2.6 s, 1 like, 0 shares/saves.
+- idea-box (mechanics, 48 h): 130 views / 117 reach, 4.3 s, 1 like (flat after day 1). Followers 3, 0 comments on all 12 posts.
+- Lesson: the text-heavy war report held viewers least of any post since summoner-void (2.6 s): 4 lines of facts over similar footage lose people. Views by type (best post): mobs 448 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > war report 113 > intro 98 > exploration 67. Next Saturday report: one fact per shot, max 4 words.
+
+## 2026-12-20 vote-giant (Sunday VOTE reel #1, not a type)
+- Options (Murat 2026-12-19): 🔥 = Bone Colossus vs 🧊 = War Mammoth. Thornwood glade (row 22, x184-204, day) with Warden troops fighting blobs, vampire bats in shots 1-2 + 6, walking through the battle in 3-5; hook 'players pick the next war giant'; Pale Marshal's March 26.8 s; 6 cuts, ~13.8 s.
+- Test: does a direct ask with a one-emoji answer pull the first comments (0 on 12 posts so far)?
+- COUNT at 72 h (Wed 12-23 run): 1 vote per username, 🔥/🧊 or clear A/B; tell the coordinator the result (thread "Let clans create new units"). In-game idea box mirror not done from this run (needs a game-side entry).
+- Render notes: 2 failed takes. Cinder Scar row 74: Warden troops killed the hero in shot 1 (respawn in Oakvale, black frames). Thornwood: a Crimson Tide among Warden troops provoked them and killed the hero (PR #554: hero AoE hits neutral clan soldiers). Near clan troops use only bats or walk; no Tide/Lance.
