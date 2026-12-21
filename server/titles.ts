@@ -1,10 +1,11 @@
-import { earnTitle, ownedTitles, pickTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
+import { BOSS_TITLES, earnTitle, ownedTitles, pickTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
+import type { MobKind } from "../shared/constants";
 import { META, metaOf } from "../shared/questSteps";
 import { setMeta, type StepHero } from "./questSteps";
 
 /**
  * Titles on a hero (shared/cosmetics.ts has the rules): the shown one in Player.cosm (public), the earned ones in the
- * plain Player.titles mask (saved, sent as "title"). Every title award (rumours, the Apprentice) goes through `award`,
+ * plain Player.titles mask (saved, sent as "title"). Every title award (rumours, the Apprentice, bosses) goes through `award`,
  * so a new title never covers the one a hero picked.
  */
 export type TitleHero = StepHero & { titles?: number };
@@ -15,6 +16,12 @@ export function award(p: TitleHero, i: number): boolean {
   p.titles = r.owned;
   setMeta(p, META.cosm, r.cosm);
   return r.fresh;
+}
+
+/** A great boss fell: its title (BOSS_TITLES) for this hero. The title's name when it is new to them, else undefined. */
+export function bossTitle(p: TitleHero, kind: MobKind): string | undefined {
+  const i = BOSS_TITLES[kind];
+  return i !== undefined && i > 0 && award(p, i) ? TITLES[i] : undefined;
 }
 
 /** "title" {i, owned}: the title showing and the ones the hero may pick (TITLES indices). */

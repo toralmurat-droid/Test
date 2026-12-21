@@ -13,9 +13,10 @@ import { warAccess } from "./war/api";
 /**
  * 2: settlement network step 4, PR 1 (the moors' and the badlands' village stones in `portals`); 3: step 4, PR 2 (the
  * sinkholes' and the Sunscar's: PR 1's build, already released, would drop them with cleanPortals); 4: step 4, PR 3 (the
- * Crown's and Oakvale's village stones: PR 2's build, already released, would drop them the same way).
+ * Crown's and Oakvale's village stones: PR 2's build, already released, would drop them the same way); 5: the boss
+ * titles (new bits in HeroSave.titles: an older build's cleanOwned would drop them).
  */
-export const ACCOUNT_API = 4;
+export const ACCOUNT_API = 5;
 /** Written as `minReader` with every account this build saves: the oldest ACCOUNT_API that may show (not write) it. */
 export const ACCOUNT_MIN_READER = 1;
 

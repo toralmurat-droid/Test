@@ -9,10 +9,12 @@ First major release: Sunday 2026-12-27. Plan written by the Friday 2026-12-25 ru
 
 ## Backlog
 
+- Boss titles could also come from elite/champion streaks or dungeon clears (Mawdeep, Lantern Crypt, Undercity).
 - First-login intro could point new players to the Controls page (Esc).
 - Quest concepts leftovers (docs/quest-concepts-progress.md "Open for a later session"): titles only from Rumours/Apprentice; rumour ambusher farm rate in parties.
 
 ## Runs
 
+- 2026-12-21 (Monday): characters/progression. Boss slayer titles: each of the 8 great bosses (constants.ts BOSS) gives its own title to the killer and nearby group (shared/cosmetics.ts BOSS_TITLES, server/titles.ts bossTitle); ACCOUNT_API 5.
 - 2026-12-20 (Sunday, not a major day: daily mode): UI/QoL. Controls page in the Esc menu, built from the keyboard layout tables (client/src/controls.ts, keymode.ts controlsList).
 - 2026-12-19: routine set up (no run yet).

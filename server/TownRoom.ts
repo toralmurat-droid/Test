@@ -102,7 +102,7 @@ import { QuestSteps, setMeta } from "./questSteps";
 import { Tide } from "./tide";
 import { Rumours } from "./rumours";
 import { Apprentice } from "./apprentice";
-import { award, titleMsg } from "./titles";
+import { award, bossTitle, titleMsg, titleState } from "./titles";
 import { cleanOwned } from "../shared/cosmetics";
 import { cleanRumour, rumourDay, RUMOURS, type RumourState } from "../shared/rumours";
 import { TIDE } from "../shared/tide";
@@ -5919,11 +5919,21 @@ export class TownRoom extends Room<TownState> {
     if (a) this.rumours.kill(attackerId, targetId); // a rumour's ambusher (server/rumours.ts)
     // Kill XP: every group member in the same zone gets it (the killer alone when solo)
     const xp = Math.round(def.xp * mobScale(m.level, "xp") * (m.tide ? TIDE.xpMult : 1));
-    for (const pid of a?.party ? this.groupNear(attackerId, m.x, m.y) : [attackerId]) this.grantXp(pid, xp, m);
+    const near = a?.party ? this.groupNear(attackerId, m.x, m.y) : [attackerId];
+    for (const pid of near) this.grantXp(pid, xp, m);
+    if (a && BOSS[m.kind] && !m.tide) for (const pid of near) this.bossSlain(pid, m.kind); // the boss's title (shared/cosmetics.ts BOSS_TITLES)
     this.dropLoot(m.kind, m.x, m.y, mobScale(m.level, "gold") * (m.kind === "bandit" ? BANDIT_ROLES[roleOf(m.weapon)].loot : 1) * (isChampion(m) ? CHAMPION.goldMult : 1) * forgedGoldMult(m) * boonGoldMult(a?.clan), m.level); // (the crowned clan's boon: server/warCrown.ts)
     if (isChampion(m)) this.champLoot(m); // a champion: more gold, gear rolls, a potion and a rune
     if (m.forge) { const g = forgedKillDrop(m); if (g) this.dropItem("gear", m.x, m.y, 1, g); } // a forged monster: maybe its clan's forged weapon
     this.mobDied(m, targetId, attackerId, a?.name ?? "");
+  }
+
+  /** A great boss fell with this hero there: its title, new to them, is announced, saved and offered in the picker. */
+  private bossSlain(pid: string, kind: MobKind) {
+    const p = this.state.players.get(pid), name = p && bossTitle(p, kind);
+    if (!p || !name) return;
+    this.clients.getById(pid)?.send("title", { ...titleState(p), earned: name });
+    saveHero(p.name, p.cls, this.snapshot(p));
   }
 
   /** A monster's status words: its skill effects (statusOf) and its elemental mark, Steam and Corrosion (reactionWords). */

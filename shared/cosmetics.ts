@@ -3,11 +3,25 @@
  * One number in the public synced Player.cosm (shared/questSteps.ts META.cosm), since other clients draw both:
  * bits 0-7 = the title (index in TITLES, 0 = none), bits 8-23 = one bit per trait (TRAITS). Both lists are append-only.
  * Traits come from quests (beast: took the Hide-Mother's bargain, server/questSteps.ts); a trait may bring a talent
- * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7) and the rumours (WP6).
+ * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7), the rumours (WP6) and the bosses (BOSS_TITLES).
  */
+import type { MobKind } from "./constants";
+
 export const TITLES = ["", "Mentor", "Captain's Own", "Warden of Oakvale", "Rumour-Chaser",
   // the clans' capitals (W7): each city's leader names a Banneret of the clan with its title (shared/war/cityText.ts CityText.title)
-  "Hearthsworn", "Veilsworn", "Bonesworn", "Fangsworn", "Hidesworn"] as const;
+  "Hearthsworn", "Veilsworn", "Bonesworn", "Fangsworn", "Hidesworn",
+  // slayers of the great bosses (BOSS_TITLES)
+  "Chiefbreaker", "Crownbreaker", "Bearbane", "Sunquencher", "Barrowbane", "Fangbreaker", "Mawbane", "Kingsbane"] as const;
+
+/**
+ * A title for each great boss (constants.ts BOSS): earned by the hero who lands the killing blow and every group member
+ * close by, like kill XP (server/titles.ts bossTitle). Something to show for the hardest fights; no stats.
+ */
+export const BOSS_TITLES: Partial<Record<MobKind, number>> = {
+  banditchief: TITLES.indexOf("Chiefbreaker"), hollowking: TITLES.indexOf("Crownbreaker"), hidemother: TITLES.indexOf("Bearbane"),
+  sunwright: TITLES.indexOf("Sunquencher"), barrowking: TITLES.indexOf("Barrowbane"), rourke: TITLES.indexOf("Fangbreaker"),
+  mawfather: TITLES.indexOf("Mawbane"), rivenking: TITLES.indexOf("Kingsbane"),
+};
 /** Trait bit per id (beast: the hide sewn in at the Hide-Mother's bargain; permanent, Penance keeps it). */
 export const TRAITS = { beast: 0 } as const;
 export type TraitId = keyof typeof TRAITS;

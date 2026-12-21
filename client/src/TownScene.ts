@@ -830,8 +830,9 @@ export class TownScene extends Phaser.Scene {
     this.room.onMessage("questuse", ({ id }) => this.npcs?.objects.burst(id));
     this.room.onMessage("rumour", (m) => this.npcs?.rumours.onMessage(m)); // Mags' tavern rumours (client/src/rumours.ts)
     this.room.onMessage("mentor", (m) => this.npcs?.onMentor(m)); // Hale's mentoring (client/src/npcs.ts)
-    this.room.onMessage("title", (m: { i?: number; owned?: number[] }) => { // owned titles for the picker in the hero panel
+    this.room.onMessage("title", (m: { i?: number; owned?: number[]; earned?: string }) => { // owned titles for the picker in the hero panel
       if (Array.isArray(m?.owned)) this.titlesOwned = m.owned.filter((i) => Number.isInteger(i) && i > 0 && i < TITLES.length);
+      if (typeof m?.earned === "string") this.npcs?.onTitleEarned(m.earned); // a boss's title (shared/cosmetics.ts BOSS_TITLES)
       this.heroSig = ""; this.heroSigL = "";
     });
     this.room.send("title", {}); // fetch the owned titles once
