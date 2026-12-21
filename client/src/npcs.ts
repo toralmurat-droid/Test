@@ -273,6 +273,8 @@ export class NpcLayer {
       this.banner(`${m.recruit} beat their first boss`, `Recruits: ${m.n}${t ? ` · New title: ${t}` : ""}`, "#b9f27c");
     }
   }
+  /** A great boss fell and gave this hero its title (server "title" {earned}); it shows under the name only if none does. */
+  onTitleEarned(name: string) { this.banner("Boss slain!", `New title: ${name} · pick it in the hero panel`, "#ffd24a"); }
   /** TITLES index (or an already spelled name) to the name. */
   private titleName(t: number | string) { return typeof t === "number" ? TITLES[t] ?? "" : String(t); }
 

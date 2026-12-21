@@ -27,8 +27,9 @@ fs.writeFileSync(process.env.SAVE_FILE, JSON.stringify(saved));
 
 test("accountAccess: missing av is 1; a newer account is read-only when minReader allows, else hidden", () => {
   // 2 since settlement network step 4 (new portal ids: an older build's cleanPortals would drop the village stones),
-  // 3 since its PR 2 (four more village stones, after PR 1's build was released), 4 since its PR 3 (five more, after PR 2's)
-  assert.equal(ACCOUNT_API, 4);
+  // 3 since its PR 2 (four more village stones, after PR 1's build was released), 4 since its PR 3 (five more, after PR 2's),
+  // 5 since the boss titles (new title bits an older build's cleanOwned would drop)
+  assert.equal(ACCOUNT_API, 5);
   assert.equal(ACCOUNT_MIN_READER, 1, "older builds may still show the accounts");
   assert.equal(accountAccess({ name: "a" }), "write", "old saves (no av) are version 1");
   assert.equal(accountAccess({ av: null }), "write");
