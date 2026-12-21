@@ -1,0 +1,105 @@
+{
+ "caption": "in Pixel Town Brawl the first village has one rule: no magic. cast a spell on the square and the watch and the townsfolk come for you, the outlaw ⚔️ part 2 of the village rule.\n\nrun or fight back?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame",
+ "music": "blob-slayer.mp3",
+ "musicStart": 8.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     84,
+     61
+    ]
+   ],
+   "ms": 2000,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 150,
+     "aim": "mob"
+    }
+   ],
+   "text": "no magic in this village.\nthe vampire tried it",
+   "goto": [
+    75,
+    61
+   ]
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     88,
+     61
+    ]
+   ],
+   "ms": 1900,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 300,
+     "aim": "mob"
+    }
+   ],
+   "text": "the watch noticed"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     90,
+     59
+    ]
+   ],
+   "ms": 2200,
+   "text": "so did the whole village"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     92,
+     59
+    ],
+    [
+     96,
+     59
+    ]
+   ],
+   "ms": 2400,
+   "text": "run for the gate"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     97,
+     56
+    ]
+   ],
+   "ms": 2400,
+   "text": "Oakvale\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}
