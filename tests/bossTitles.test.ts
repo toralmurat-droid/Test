@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { startRoom, until as untilMs } from "./helpers/room"; // first: sets SAVE_FILE / IDEAS_FILE to a temp dir
-import { BOSS_TITLES, ownedTitles, ownsTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
+import { BOSS_TITLES, cleanOwned, ownedTitles, ownsTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
 import { BOSS, TILE, type MobKind } from "../shared/constants";
 import { META, metaOf } from "../shared/questSteps";
 import { bossTitle } from "../server/titles";
@@ -18,6 +18,8 @@ test("BOSS_TITLES: one distinct title per boss, nothing else", () => {
   assert.equal(new Set(ids).size, ids.length, "no two bosses share a title");
   for (const i of ids) assert.ok(i > 0 && i < TITLES.length && i < 32, `title ${i} fits the owned mask`);
   assert.equal(TITLES[BOSS_TITLES.hollowking!], "Crownbreaker");
+  const all = ids.reduce((a, i) => a | (1 << i), 0) >>> 0;
+  assert.equal(cleanOwned(all, 0), all, "boss titles survive a save and reload");
 });
 
 test("bossTitle: new once, kept, never covers a picked title", () => {
