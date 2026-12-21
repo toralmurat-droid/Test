@@ -36,6 +36,9 @@ and send a weekly report.
 ## Rhythm
 - First month (until 2026-12-21): one reel EVERY day, weekends included, around 18:00 Zurich (scheduled run 17:07). Then
   set the frequency from the data and note it here. Stats read before each run.
+- DECISION 2026-12-21: keep one reel a day through 2027-01-17 (per-post reach did not drop with daily posting, every
+  post adds ~120 views). Re-decide 2027-01-17: if still ~120 views/post and 0 comments, go to 4 reels/week + cross-post
+  to TikTok/Shorts. Details in journal.md.
 - Judge a reel at 48 h (views, avg watch time, likes+comments+shares+saves per view, follows).
 
 ## Reel types (rotate; never the same type twice in a row, each type at least once a week)

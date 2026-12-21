@@ -185,3 +185,19 @@ POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.co
 - Murat 21:23: v1-v3 looked ugly / pasted on; he deleted them. Rebuilt: both units as real clan war sheets (3D mob kit, game sprite resolution, walk/attack/fall) replacing the Host and Hide-Kin rider sheets in a LOCAL build only, a staged Host vs Hide-Kin battle on the North Meadow field (/stage battle 0 5, smaller armies, names hidden), camera following a colossus then a mammoth. Local patch: vote-capture.patch in this folder (never on the default branch).
 - Murat 22:23: too many units; remade as a 1-vs-1 duel (one colossus, one mammoth, x4 HP, no clan heroes, camera follows them). Preview v2 sent, NOT POSTED.
 - Murat 12-21 12:39: too zoomed in, ugly, give space + better animations. v3: 6-frame run + 3x4 swing frames per facing (mammoth rears up), giants strike from 30 px further, camera zoom 2.2. NOTE: rebuild (npm run build) after regenerating sheets, else the client serves stale art (black box); sheets must stay under 8192 px wide (WebGL max). Preview v3 sent, NOT POSTED.
+
+## STATS 2026-12-21 (17:09 Zurich)
+- war-report (Saturday report, 48 h): 115 views / 105 reach, avg watch 2.6 s, 1 like (flat after day 1). Vote reels v1-v3 were deleted by Murat, so no 12-20 post is in the stats.
+- Followers 3, 12 posts live, 0 comments on any post.
+- Lesson: month 1 ends with one breakout (mobs, buried-guards 449) and 11 posts at 98-157 views. Views by type (best post): mobs 449 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > war report 115 > intro 98 > exploration 67. Watch time: gameplay premise (village-rule 7.0 s) still best.
+
+## CADENCE DECISION 2026-12-21 (end of the daily month)
+- Keep ONE REEL A DAY through 2027-01-17, then decide again. Why: per-post reach did not drop with daily posting (week 1 median ~115, week 2 ~130), so each extra post adds ~120 views; there is no sign that fewer, bigger reels would do better (the one breakout was a normal daily reel). Change: more 'part 2' sequels of the best premises and live threat in frame 1; cut text-heavy reels (war report max 4 words per shot).
+- Next decision point 2027-01-17: if 4 more weeks stay at ~120 views/post with 0 comments, drop to 4 reels/week (Mon, Wed, Sat war report, Sun vote) and cross-post the same cuts to TikTok/Shorts (needs accounts from Murat).
+
+## 2026-12-21 outlaw-run (type: gameplay, 'part 2' of village-rule)
+- Oakvale square, day, vampire casts Crimson Tide in frame 1 (0.15 s), the watch and townsfolk turn on the outlaw (shouts, spears, 145 dmg hits), run for the gate; Blob Slayer drop 8.6 s; 5 cuts, 10.9 s.
+- Test: sequel of the best-watched premise (village-rule 7.0 s) with the action/fail in the first half second instead of a slow setup. Caption question 'run or fight back?'.
+- Render note: goto [80,60] is the bonfire tile (solid): the hero stays stuck in the fire. Start west of it at [75,61], route along row 61; the gate is (92,59).
+POSTED 2026-12-21 17:21: reels/2026-12-21-outlaw-run (type: gameplay) https://www.instagram.com/reel/DhN5RRnB3CB/
+- Next: Tue 12-22 community or mobs (not gameplay); Wed 12-23 normal reel (no vote count: vote reel #1 is still a preview waiting for Murat).
