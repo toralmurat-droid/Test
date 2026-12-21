@@ -201,3 +201,4 @@ POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.co
 - Render note: goto [80,60] is the bonfire tile (solid): the hero stays stuck in the fire. Start west of it at [75,61], route along row 61; the gate is (92,59).
 POSTED 2026-12-21 17:21: reels/2026-12-21-outlaw-run (type: gameplay) https://www.instagram.com/reel/DhN5RRnB3CB/
 - Next: Tue 12-22 community or mobs (not gameplay); Wed 12-23 normal reel (no vote count: vote reel #1 is still a preview waiting for Murat).
+POSTED 2026-12-21 20:44: reels/2026-12-21-vote-giant-battle (Sunday vote #1, approved by Murat) https://www.instagram.com/reel/DhOQfavsGu-/ . COUNT votes at 72 h: Thu 12-24 run.
