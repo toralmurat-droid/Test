@@ -7,7 +7,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "goto": [
     111,
@@ -16,7 +16,7 @@
    "chat": [
     "/stage battle 0 5"
    ],
-   "waitMs": 12000,
+   "waitMs": 2500,
    "look": [
     111,
     35
@@ -29,7 +29,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "look": [
     108,
@@ -43,7 +43,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "look": [
     114,
@@ -51,13 +51,13 @@
    ],
    "ms": 3400,
    "text": "🧊 war mammoth\nHide-Kin war beast",
-   "follow": "hidekin>"
+   "follow": "host>"
   },
   {
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "look": [
     111,
@@ -71,7 +71,7 @@
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "look": [
     111,
@@ -79,13 +79,13 @@
    ],
    "ms": 2400,
    "text": "the winner joins\nthe clan war",
-   "follow": "hidekin>"
+   "follow": "host>"
   },
   {
    "cls": "vampire",
    "time": "day",
    "grade": false,
-   "zoom": 3.5,
+   "zoom": 2.2,
    "textStyle": "voice",
    "look": [
     111,

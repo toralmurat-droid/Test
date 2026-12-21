@@ -71,6 +71,28 @@ index 3f8babf..f8be5c8 100644
          if (p.captain) mob.title = hero ? heroTitle(clan, hero) : `${captainName(clan, l.b.id, side * BATTLE.captains + i)}, captain`;
          p.id = id; p.f = newFighter(clan, p.captain, role, mod);
          if (hero) this.heroIds.add(id);
+diff --git a/server/warTroops.ts b/server/warTroops.ts
+index c4272d0..00a4b2e 100644
+--- a/server/warTroops.ts
++++ b/server/warTroops.ts
+@@ -563,7 +563,7 @@ export class WarTroops {
+     if (m.windUntil || f.rushHit || f.aimUntil || f.throwing || f.charge.phase === 1 || f.charge.phase === 2) return true;
+     const t = this.h.mob(m.target);
+     if (!t || t.dead || t.hidden) return false;
+-    const reach = MOB_ATTACK_RANGE + mobBody(t.kind as MobKind) + (f.role === "pike" ? TROOP_ROLE.pike.reach : 0);
++    const reach = MOB_ATTACK_RANGE + mobBody(t.kind as MobKind) + (f.role === "pike" ? TROOP_ROLE.pike.reach : 0) + (f.role === "rider" && /^(host|hidekin)/.test(String((m as any).weapon)) ? 30 : 0); // LOCAL ONLY (vote capture)
+     return Math.hypot(t.x - m.x, t.y - m.y) <= reach + WAR_TROOPS.lockPx;
+   }
+ 
+@@ -591,7 +591,7 @@ export class WarTroops {
+     if (tr.role === "rider" && riderFight(this.roleCtx, m, id, tr, g, tp, tm, dt, now)) return true;
+     if (tr.role === "pike" && pikeBrace(this.roleCtx, m, tr, tm, now)) return true;
+     const st = troopStats(tr.clan, m.level, tr.officer, tr.role, tr.mod, unitSlot(m.weapon)), speed = st.speed * (m.slowed ? SLOW_MOB : 1);
+-    const W = WAR_TROOPS, dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody) + (tr.role === "pike" ? TROOP_ROLE.pike.reach : 0);
++    const W = WAR_TROOPS, dist = Math.hypot(t.x - m.x, t.y - m.y), reach = MOB_ATTACK_RANGE + (tm ? mobBody(tm.kind as MobKind) : W.heroBody) + (tr.role === "pike" ? TROOP_ROLE.pike.reach : 0) + (tr.role === "rider" && /^(host|hidekin)/.test(String((m as any).weapon)) ? 30 : 0); // LOCAL ONLY (vote capture): giants strike from further
+     const R = W.rush, J = WAR_TROOPS.javelin, by = troopName(tr.clan, tr.officer, false, false, false, tr.role, unitSlot(m.weapon));
+     const vs = tm && tr.role !== "foot" && tm.kind === "trooper" ? roleVs(tr.role, parseTroop(tm.weapon)?.role ?? "foot", tr.clan, unitSlot(m.weapon)) : 1; // (counters between troops: TROOP_ROLE.vs)
+     // the rush lands: a blow on arrival, no wind-up
 diff --git a/shared/war/battles.ts b/shared/war/battles.ts
 index cde3dd0..d6f97e4 100644
 --- a/shared/war/battles.ts
@@ -140,38 +162,50 @@ index cdb567f..3378dc1 100644
  };
  
 diff --git a/tools/art/paint/mobs.ts b/tools/art/paint/mobs.ts
-index 6832be6..bc1d134 100644
+index 6832be6..e1f426d 100644
 --- a/tools/art/paint/mobs.ts
 +++ b/tools/art/paint/mobs.ts
 @@ -19,6 +19,7 @@ import { RAIDERS } from "../../../shared/raiders";
  import { AFFIX_KEYS, AFFIXES, type AffixKey } from "../../../shared/champions";
  import { CHAMP_WEAPONS } from "./look";
  import { WAR_RIDERS, WAR_SOLDIERS, type WarRider } from "./warLooks";
-+import { voteColossus, voteMammoth } from "./voteUnits";
++import { voteColossus, voteColossusAt, voteMammoth, voteMammothAt } from "./voteUnits";
  import { mountModel, RIDER_GROUND, RIDER_H, RIDER_SEAT, RIDER_W } from "./warRiders";
  import { CART_FRAMES, CART_H, CART_W, G, WAR_CARTS } from "./warCarts";
  import { WAR_RAMS } from "./warRam";
-@@ -181,13 +182,16 @@ function humanoidFrame(kind: string, f: number, fall = false, runAt = -1, swingA
+@@ -181,13 +182,26 @@ function humanoidFrame(kind: string, f: number, fall = false, runAt = -1, swingA
  
  // ---------------------------------------------------------------- the clan war's riders (warLooks.ts WAR_RIDERS, warRiders.ts mounts)
  /** A rider sheet frame: the 3D mount pixelized, the humanoid rider (body.ts, same grid) laid over it. 12 / 13 topple the pair like the soldiers' fall. */
-+export const VOTE_DIM: Partial<Record<WarRider, { w: number; h: number; oy: number }>> = { war_hidekin_rider: { w: 96, h: 92, oy: 84 }, war_host_rider: { w: 72, h: 80, oy: 74 } };
- function riderFrame(key: WarRider, f: number): MobFrame {
+-function riderFrame(key: WarRider, f: number): MobFrame {
 -  const w = RIDER_W, h = RIDER_H, oy = RIDER_GROUND, tw = Math.round(w * TX), th = Math.round(h * TX), SC = 0.9;
+-  const fall = f >= FRAMES, { dir, pose } = frameOf(fall ? 4 : f);
++export const VOTE_DIM: Partial<Record<WarRider, { w: number; h: number; oy: number }>> = { war_hidekin_rider: { w: 80, h: 86, oy: 80 }, war_host_rider: { w: 72, h: 80, oy: 74 } };
++/** LOCAL ONLY (vote capture): the giants' frames past the 14: run (3 facings x 6) from 14, swings (3 facings x 3 variants x 4 steps) from 32. */
++export const VOTE_RUN = FRAMES + FALL_FRAMES, VOTE_SWING = VOTE_RUN + 3 * RUN_FRAMES, VOTE_FRAMES = VOTE_SWING + 36;
++function voteFrame(key: WarRider, f: number): MobFrame {
++  if (f < VOTE_RUN) return riderFrame(key, f);
++  const facings: Dir[] = ["down", "up", "right"];
++  if (f < VOTE_SWING) { const k = f - VOTE_RUN, dir = facings[Math.floor(k / RUN_FRAMES)], ph = (k % RUN_FRAMES) / RUN_FRAMES; return riderFrame(key, 4, { dir, ph, atk: 0 }); }
++  const k = f - VOTE_SWING, dir = facings[Math.floor(k / 12)], v = Math.floor((k % 12) / 4), st = k % 4;
++  const atk = (key === "war_host_rider" ? [[0.3, 0.52, 0.6, 0.8], [0.2, 0.45, 0.58, 0.75], [0.35, 0.54, 0.62, 0.9]] : [[0.2, 0.45, 0.7, 0.9], [0.15, 0.4, 0.65, 0.85], [0.25, 0.5, 0.75, 0.95]])[v][st];
++  return riderFrame(key, 6, { dir, ph: 0, atk });
++}
++function riderFrame(key: WarRider, f: number, o?: { dir: Dir; ph: number; atk: number }): MobFrame {
 +  const VD = VOTE_DIM[key], w = VD?.w ?? RIDER_W, h = VD?.h ?? RIDER_H, oy = VD?.oy ?? RIDER_GROUND, tw = Math.round(w * TX), th = Math.round(h * TX), SC = 0.9;
-   const fall = f >= FRAMES, { dir, pose } = frameOf(fall ? 4 : f);
++  const fall = f >= FRAMES, fo = frameOf(fall ? 4 : f), dir = o?.dir ?? fo.dir, pose = o ? (o.atk > 0.55 ? "strike" : o.atk > 0 ? "wind" : o.ph > 0.3 && o.ph < 0.7 ? "step" : "stand") : fo.pose;
    const p = pose === "step" ? 1 : pose === "stand" ? 2 : pose === "strike" ? 1 : 0; // the gallop: the two strides on the walk frames
 -  const m = renderMob(mountModel(key, p, pose === "wind" ? 1.6 : 0), YAW[dir as "down" | "up" | "right"], w, h, oy, TX);
-+  const model = key === "war_hidekin_rider" ? voteMammoth(pose) : key === "war_host_rider" ? voteColossus(pose) : mountModel(key, p, pose === "wind" ? 1.6 : 0);
++  const model = key === "war_hidekin_rider" ? (o ? voteMammothAt(o.ph, o.atk) : voteMammoth(pose)) : key === "war_host_rider" ? (o ? voteColossusAt(o.ph, o.atk) : voteColossus(pose)) : mountModel(key, p, pose === "wind" ? 1.6 : 0);
 +  const m = renderMob(model, YAW[dir as "down" | "up" | "right"], w, h, oy, TX);
    pixelize(m.body, tw, th, true, { y0: Math.round(th * 0.7), y1: th, mud: 0.12, sat: 0.95 }); pixelAlpha(m.under);
 -  const seat = RIDER_SEAT[key], yaw = YAW[dir as "down" | "up" | "right"];
 +  if (key === "war_host_rider") return giantFall(m, f, w, h, oy);
-+  const seat = key === "war_hidekin_rider" ? { x: -4, z: 40.5 } : RIDER_SEAT[key], yaw = YAW[dir as "down" | "up" | "right"];
++  const seat = key === "war_hidekin_rider" ? { x: -3.6, z: 36.5 } : RIDER_SEAT[key], yaw = YAW[dir as "down" | "up" | "right"];
    const fx = w / 2 + seat.x * Math.cos(yaw), fy = oy - (seat.x * Math.sin(yaw) * SIN + seat.z * Math.sqrt(3) / 2) - (p === 1 ? 0.7 : 0);
    setMob3D({ tw, th, k: SC * TX, x0: 16 - fx / SC, y0: 29 - fy / SC, lift: 0, noShadow: true });
    const hero = MOB_POSES[key], d = dir as Dir;
-@@ -200,7 +204,11 @@ function riderFrame(key: WarRider, f: number): MobFrame {
+@@ -200,7 +214,11 @@ function riderFrame(key: WarRider, f: number): MobFrame {
    const mount = body.slice();
    for (let i = 0; i < body.length; i += 4) if (rider[i + 3]) for (let q = 0; q < 4; q++) body[i + q] = rider[i + q];
    for (let y = front; y < th; y++) for (let x = 0; x < tw; x++) { const i = (y * tw + x) * 4; if (mount[i + 3]) for (let q = 0; q < 4; q++) body[i + q] = mount[i + q]; }
@@ -184,21 +218,21 @@ index 6832be6..bc1d134 100644
    const k = f - FRAMES, a = (k ? -86 : -24) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
    const cx = w / 2 * TX, cy = oy * TX, px = cx + (k ? 7 : 1.5) * TX, py = cy + (k ? -1.4 : 0) * TX, out = new Uint8ClampedArray(body.length), under = new Uint8ClampedArray(body.length);
    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
-@@ -364,7 +372,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
+@@ -364,7 +382,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
      // the clan war's soldiers (warLooks.ts): 36 px wide so the fallen body fits; officers are taller
      ...WAR_SOLDIERS.map((k) => k.endsWith("_cap") || k.endsWith("_chief") || k.endsWith("_adept") ? humanoid(`mob_${k}`, k, 36, 34, 32 / 34, 0.95, false, 0, true) : humanoid(`mob_${k}`, k, 36, 32, 30 / 32, 0.9, false, 0, true)),
      // the clan war's riders (warRiders.ts): 48 x 48, the soldiers' 14-frame layout
 -    ...WAR_RIDERS.map((k) => ({ key: `mob_${k}`, w: RIDER_W, h: RIDER_H, frames: FRAMES + FALL_FRAMES, draw: () => {}, pix: (f: number) => riderFrame(k, f) })),
-+    ...WAR_RIDERS.map((k) => ({ key: `mob_${k}`, w: VOTE_DIM[k]?.w ?? RIDER_W, h: VOTE_DIM[k]?.h ?? RIDER_H, frames: FRAMES + FALL_FRAMES, draw: () => {}, pix: (f: number) => riderFrame(k, f) })),
++    ...WAR_RIDERS.map((k) => VOTE_DIM[k] ? { key: `mob_${k}`, w: VOTE_DIM[k]!.w, h: VOTE_DIM[k]!.h, frames: VOTE_FRAMES, run: VOTE_RUN, swing: VOTE_SWING, draw: () => {}, pix: (f: number) => voteFrame(k, f) } : ({ key: `mob_${k}`, w: RIDER_W, h: RIDER_H, frames: FRAMES + FALL_FRAMES, draw: () => {}, pix: (f: number) => riderFrame(k, f) })),
      // the clan war's supply carts (warCarts.ts): 14 frames, 12 = staggering, 13 = wrecked
      ...WAR_CARTS.map((k) => ({ key: `mob_${k}`, w: CART_W, h: CART_H, frames: CART_FRAMES, draw: () => {}, pix: (f: number) => siegeFrame(cartModel(k, f), CART_W, CART_H, G, TX) })),
      // the Ossuary Host's bone siege ram (warRam.ts): same frame size and 14-frame layout
 diff --git a/tools/art/paint/voteUnits.ts b/tools/art/paint/voteUnits.ts
 new file mode 100644
-index 0000000..5037dd0
+index 0000000..3e57443
 --- /dev/null
 +++ b/tools/art/paint/voteUnits.ts
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,122 @@
 +/** LOCAL ONLY (vote reel capture, never pushed): the two vote options as 3D-built clan units. */
 +import { cap, chain, cone, ell, mat, rbox, rng, sphere, torus, type Model, type V3 } from "./mob3d";
 +import { scaleModel } from "./beasts3d";
@@ -215,7 +249,7 @@ index 0000000..5037dd0
 +  const skin = mat(0x3a2c26, { lo: 0.4, hi: 1.2, grain: 0.2 });
 +  const bz = 30 + bob;
 +  P.push(ell([-10, 0, bz], [16, 13, 14], fur, { k: 3 }));       // hind barrel
-+  P.push(ell([6, 0, bz + 3], [16, 14, 16], fur, { k: 3 }));      // shoulder hump
++  P.push(ell([6, 0, bz + 3 + Math.max(0, toss) * 5], [16, 14, 16], fur, { k: 3 }));      // shoulder hump
 +  P.push(ell([10, 0, bz + 14], [9, 8, 7], furD, { k: 3 }));      // hump top
 +  P.push(ell([0, 0, bz - 11], [20, 11, 5], furD, { k: 2 }));     // hanging belly fur
 +  const r = rng(5);
@@ -224,11 +258,11 @@ index 0000000..5037dd0
 +  const legs = [[12, 1, 0], [12, -1, 1], [-14, 1, 1], [-14, -1, 0]];
 +  for (const [x, s, ph2] of legs) {
 +    const q = Math.sin((ph + (ph2 ? 0.5 : 0)) * TAU), sw = q * 5 + (x > 0 ? lunge * 4 : -lunge * 2), lift = Math.max(0, Math.cos((ph + (ph2 ? 0.5 : 0)) * TAU)) * 3;
-+    const hip: V3 = [x, s * 8.5, bz - 6], foot: V3 = [x + sw, s * 9, 2 + lift];
++    const rear = x > 0 ? Math.max(0, toss) * 9 : 0, hip: V3 = [x, s * 8.5, bz - 6 + rear * 0.6], foot: V3 = [x + sw + rear * 0.5, s * 9, 2 + lift + rear];
 +    P.push(cap(hip, foot, 6.2, 5.2, fur, { k: 1.5 }), ell(v(foot, [0, 0, 4]), [6.4, 6.2, 4.6], furD, { k: 1.2 }), ell(v(foot, [0.5, 0, -0.6]), [5.6, 5.4, 2.6], skin, { k: 0.8 }));
 +  }
 +  // head, plate, ears
-+  const hd: V3 = [25 + lunge * 4, 0, bz + 11 - dip * 7 + toss * 5];
++  const hd: V3 = [25 + lunge * 4, 0, bz + 11 - dip * 7 + toss * 10];
 +  P.push(ell(hd, [10, 9.5, 12], fur, { k: 3 }), ell(v(hd, [-1, 0, 9]), [7.5, 7.5, 6], furL, { k: 2.5 }));
 +  P.push(torus(v(hd, [4, 0, 4]), 8.6, 0.9, iron, { tilt: 1.2 }));
 +  for (const s of [-1, 1]) { P.push(sphere(v(hd, [9.2, s * 3.6, 5.2]), 1.1, mat(0xc0b8a0, { spec: 1, lo: 0.5, hi: 1.3 }), { k: 0.2 })); P.push(ell(v(hd, [-4, s * 8.5, 1]), [2.4, 3, 4.4], furD, { k: 1 })); }
@@ -317,8 +351,10 @@ index 0000000..5037dd0
 +
 +
 +type Pose = "stand" | "step" | "wind" | "strike";
-+export const voteMammoth = (pose: Pose, S = 0.8): Model => scaleModel(mammoth(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.25 : pose === "strike" ? 0.75 : 0) as Model, S);
++export const voteMammoth = (pose: Pose, S = 0.72): Model => scaleModel(mammoth(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.25 : pose === "strike" ? 0.75 : 0) as Model, S);
 +export const voteColossus = (pose: Pose, S = 0.85): Model => scaleModel(colossus(pose === "step" ? 0.25 : 0, pose === "wind" ? 0.45 : pose === "strike" ? 0.7 : 0) as Model, S);
++export const voteMammothAt = (ph: number, atk: number, S = 0.72): Model => scaleModel(mammoth(ph, atk) as Model, S);
++export const voteColossusAt = (ph: number, atk: number, S = 0.85): Model => scaleModel(colossus(ph, atk) as Model, S);
 diff --git a/tools/reels/render.ts b/tools/reels/render.ts
 index a484236..a76aeb6 100644
 --- a/tools/reels/render.ts
