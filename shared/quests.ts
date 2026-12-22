@@ -3217,7 +3217,7 @@ export const TUT_QUESTS: QuestDef[] = [
     steps: [
       { type: "reach", at: { x: ROWAN.x, y: ROWAN.y, r: 2.5 * TILE, label: "Elder Rowan" }, text: "Walk to Elder Rowan at the bonfire",
         banner: ["New quest", "First Steps"], obj: "Walk to Elder Rowan at the bonfire",
-        hint: "Left-click the ground to walk there. Hold the button to keep walking. WASD works too." },
+        hint: "Left-click the ground to walk there. Hold the button to keep walking. WASD works too. F1 lists every key." },
       { type: "talk", npc: "druid", text: "Talk to Elder Rowan", banner: ["Well walked!", "Now talk to Elder Rowan"], obj: "Talk to Elder Rowan",
         hint: "Left-click Rowan to talk to him, or press E when you stand next to him.",
         say: [
@@ -3244,12 +3244,12 @@ export const TUT_QUESTS: QuestDef[] = [
         nag: "Point at a blob and press 1. But not inside the village!" },
       { ...back("druid", "Elder Rowan", "village bonfire", [
         "Look at you! Walking, fighting, a real weapon and a skill of your own.",
-        "Each level brings more: stat points in the hero panel (C) and skill points in the tree (T). Your quest log is on J, the map on M.",
+        "Each level brings more: stat points in the hero panel (C) and skill points in the tree (T). Your quest log is on J, the map on M, and F1 lists every key.",
         "Take these potions. And sit a moment, friend. There is something else stirring out there.",
       ], "Claim reward"),
       byCls: { songweaver: { say: [
         "Look at you! Walking, fighting, a book to your name and a skill of your own.",
-        "Each level brings more: stat points in the hero panel (C) and skill points in the tree (T). Your quest log is on J, the map on M.",
+        "Each level brings more: stat points in the hero panel (C) and skill points in the tree (T). Your quest log is on J, the map on M, and F1 lists every key.",
         "Take these potions. And sit a moment, friend. There is something else stirring out there.",
       ] } } },
     ],
