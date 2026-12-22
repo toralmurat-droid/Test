@@ -1,0 +1,148 @@
+{
+ "caption": "Kharsun, part 2: the buried city of Pixel Town Brawl is guarded by the Sand-Dead, and by sphinx warriors that spread their wings and drop on you from above 🦁 go in alone or bring a party.\n\nsolo or party?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame",
+ "music": "the-buried-city.mp3",
+ "musicStart": 52.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    42,
+    484
+   ],
+   "route": [
+    [
+     51,
+     484
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 150,
+     "aim": "mob"
+    }
+   ],
+   "text": "the buried city,\npart 2"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    49,
+    496
+   ],
+   "route": [
+    [
+     57,
+     496
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "sphinxes guard\nthe dead"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     59,
+     496
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 500,
+     "aim": "mob"
+    }
+   ],
+   "text": "they spread their wings",
+   "goto": [
+    55,
+    496
+   ]
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "v_bats",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "and drop on you",
+   "goto": [
+    45,
+    484
+   ],
+   "route": [
+    [
+     50,
+     484
+    ]
+   ]
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     56,
+     496
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 900,
+     "aim": "mob"
+    }
+   ],
+   "text": "go alone or bring a party\n\nKharsun\nplay.fmtpa.ch",
+   "textAt": "center",
+   "goto": [
+    50,
+    496
+   ]
+  }
+ ]
+}

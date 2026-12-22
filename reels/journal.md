@@ -202,3 +202,15 @@ POSTED 2026-12-20 21:12: reels/2026-12-20-vote-giant-v3 https://www.instagram.co
 POSTED 2026-12-21 17:21: reels/2026-12-21-outlaw-run (type: gameplay) https://www.instagram.com/reel/DhN5RRnB3CB/
 - Next: Tue 12-22 community or mobs (not gameplay); Wed 12-23 normal reel (no vote count: vote reel #1 is still a preview waiting for Murat).
 POSTED 2026-12-21 20:44: reels/2026-12-21-vote-giant-battle (Sunday vote #1, approved by Murat) https://www.instagram.com/reel/DhOQfavsGu-/ . COUNT votes at 72 h: Thu 12-24 run.
+
+## STATS 2026-12-22 (17:09 Zurich)
+- outlaw-run (gameplay part 2, 24 h): 115 views / 99 reach, avg watch 3.5 s, 1 like, 0 shares (half of village-rule's 7.0 s watch: the sequel did not carry the original's hold).
+- vote #1 giant-battle (Sunday vote, 20 h): 114 views / 110 reach, 3.7 s, 3 likes, 1 share, 0 comments (no votes yet; count Thu 12-24).
+- war-report 115 / 2.6 s, idea-box 130, buried-guards 449. Followers 3, 0 comments on all 14 posts.
+- Lesson: action in the first 0.15 s (outlaw-run) did not lift views above the ~115 pool; the vote reel got the most likes of any post since buried-guards (3). Views by type (best post): mobs 449 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > war report 115 > vote 114 > intro 98 > exploration 67.
+
+## 2026-12-22 sphinx-drop (type: mobs, 'part 2' of buried-guards, the only breakout)
+- Kharsun (rows 484/496, x42-59, day), vampire vs Sand-Dead + Sphinx Warriors; hook 'the buried city, part 2' -> 'sphinxes guard the dead' -> 'they spread their wings' -> 'and drop on you' (sphinx pounce, shared/constants.ts) -> 'go alone or bring a party'; The Buried City from 52.6 s; 5 cuts, 11.4 s.
+- Take 1 dropped: route east to x63-71 ran onto empty sand (no mobs, text promised a sphinx). Take 2 stays at x42-59; the pounce itself is not caught on camera, sphinxes are in frame in shots 1, 2, 5.
+- Test: sequel of the one breakout (same place, music, bright day) vs outlaw-run's sequel (115). Caption question 'solo or party?' (core theme: multiplayer).
+- Next: Wed 12-23 community or updates (not mobs); Thu 12-24 count vote #1 (0 comments at 20 h).
