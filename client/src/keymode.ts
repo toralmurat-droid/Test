@@ -78,7 +78,7 @@ export function actionOfKey(ev: KeyboardEvent): KeyAction | undefined {
 export interface ControlRow { keys: string; does: string }
 export interface ControlGroup { title: string; rows: ControlRow[] }
 
-/** Keys that do the same thing in both layouts. Only Z is read from here (questCarry.ts); L J I P N are hard-coded in
+/** Keys that do the same thing in both layouts. Only Z is read from here (questCarry.ts); L J I P N F1 are hard-coded in
  * TownScene.ts and M in minimap.ts: move one there and change it here too. */
 export const FIXED_KEYS = { torch: "L", quests: "J", ideas: "I", group: "P", news: "N", map: "M", drop: "Z", controls: "F1" } as const;
 
