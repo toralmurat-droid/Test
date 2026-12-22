@@ -78,9 +78,9 @@ export function actionOfKey(ev: KeyboardEvent): KeyAction | undefined {
 export interface ControlRow { keys: string; does: string }
 export interface ControlGroup { title: string; rows: ControlRow[] }
 
-/** Keys that do the same thing in both layouts. Only Z is read from here (questCarry.ts); L J I P N are hard-coded in
+/** Keys that do the same thing in both layouts. Only Z is read from here (questCarry.ts); L J I P N F1 are hard-coded in
  * TownScene.ts and M in minimap.ts: move one there and change it here too. */
-export const FIXED_KEYS = { torch: "L", quests: "J", ideas: "I", group: "P", news: "N", map: "M", drop: "Z" } as const;
+export const FIXED_KEYS = { torch: "L", quests: "J", ideas: "I", group: "P", news: "N", map: "M", drop: "Z", controls: "F1" } as const;
 
 /**
  * The Controls list in the Esc menu (client/src/controls.ts), built from the layout tables above so layout keys never go
@@ -115,7 +115,8 @@ export function controlsList(m: KeyMode = mode): ControlGroup[] {
       { keys: FIXED_KEYS.map, does: "World map (I J K L pan, C centre, + / - zoom)" },
       { keys: FIXED_KEYS.news, does: "News" },
       { keys: FIXED_KEYS.ideas, does: "Ideas board" },
-      { keys: "Esc", does: "Close panels, or open this menu" },
+      { keys: FIXED_KEYS.controls, does: "This list of controls" },
+      { keys: "Esc", does: "Close panels, or open the game menu" },
     ] },
     { title: "World", rows: [
       { keys: a.interact, does: classic ? "Talk, open, use" : "Talk, open, use (E too when a prompt shows)" },

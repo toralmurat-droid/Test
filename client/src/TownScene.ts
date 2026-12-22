@@ -123,7 +123,7 @@ import { talentMult, talentPoints, spentPoints } from "../../shared/talents";
 import { activeSkills, skillLearned } from "../../shared/slots";
 import { TideHud } from "./tide";
 import { DROP_KEY, LOCK_TIP, QuestCarry } from "./questCarry";
-import { actionKey, actionOfKey, type KeyAction, keyMode, keyModeName, onKeyMode, setKeyMode, slotCount, slotKey, slotOfKey, wasdWalks } from "./keymode";
+import { actionKey, actionOfKey, FIXED_KEYS, type KeyAction, keyMode, keyModeName, onKeyMode, setKeyMode, slotCount, slotKey, slotOfKey, wasdWalks } from "./keymode";
 import { iconImg } from "./skillIcons";
 import { TalentMenu } from "./talents";
 import { feastOf, reactionHelp, setMyFeast, SidePanel, SideTab, wornOf } from "./sidepanel";
@@ -729,7 +729,7 @@ export class TownScene extends Phaser.Scene {
       { id: "news", label: `${icon("scroll")}News`, key: "N", onClick: toggleNews },
       { id: "ages", label: `${icon("star")}Cross to another Age`, onClick: toggleAges },
       { id: "barnums", label: `${icon("potion")}Bar numbers on / off`, onClick: () => this.resBars?.toggleNumbers() },
-      { id: "controls", label: `${icon("scroll")}Controls`, onClick: toggleControls },
+      { id: "controls", label: `${icon("scroll")}Controls`, key: FIXED_KEYS.controls, onClick: toggleControls },
       { id: "keys", label: "", onClick: () => { setKeyMode(keyMode() === "classic" ? "spells" : "classic"); this.gameMenu?.show(); } },
       { id: "worldsize", label: "", onClick: () => {},
         // Screen size dropdown (client/src/worldscale.ts): world, menus and bars together
@@ -759,6 +759,8 @@ export class TownScene extends Phaser.Scene {
     onFullscreen(fsLabel);
     this.patchNotes = new PatchNotesPanel(toggleNews);
     this.input.keyboard!.on("keydown-N", () => { if (!this.chatting()) toggleNews(); });
+    // F1: the controls list from anywhere (the browser's own help page is held back)
+    this.input.keyboard!.on("keydown-F1", (ev: KeyboardEvent) => { ev.preventDefault(); if (!this.chatting()) toggleControls(); });
     this.setupChat();
     this.setupPointer();
 
