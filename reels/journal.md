@@ -214,3 +214,4 @@ POSTED 2026-12-21 20:44: reels/2026-12-21-vote-giant-battle (Sunday vote #1, app
 - Take 1 dropped: route east to x63-71 ran onto empty sand (no mobs, text promised a sphinx). Take 2 stays at x42-59; the pounce itself is not caught on camera, sphinxes are in frame in shots 1, 2, 5.
 - Test: sequel of the one breakout (same place, music, bright day) vs outlaw-run's sequel (115). Caption question 'solo or party?' (core theme: multiplayer).
 - Next: Wed 12-23 community or updates (not mobs); Thu 12-24 count vote #1 (0 comments at 20 h).
+POSTED 2026-12-22 17:27: reels/2026-12-22-sphinx-drop (type: mobs) https://www.instagram.com/reel/DhQecFNhenL/
