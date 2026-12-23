@@ -3,7 +3,7 @@
  * One number in the public synced Player.cosm (shared/questSteps.ts META.cosm), since other clients draw both:
  * bits 0-7 = the title (index in TITLES, 0 = none), bits 8-23 = one bit per trait (TRAITS). Both lists are append-only.
  * Traits come from quests (beast: took the Hide-Mother's bargain, server/questSteps.ts); a trait may bring a talent
- * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7), the rumours (WP6) and the bosses (BOSS_TITLES).
+ * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7), the rumours (WP6), the bosses (BOSS_TITLES) and the deep dungeons (DUNGEON_TITLES).
  */
 import type { MobKind } from "./constants";
 
@@ -11,7 +11,9 @@ export const TITLES = ["", "Mentor", "Captain's Own", "Warden of Oakvale", "Rumo
   // the clans' capitals (W7): each city's leader names a Banneret of the clan with its title (shared/war/cityText.ts CityText.title)
   "Hearthsworn", "Veilsworn", "Bonesworn", "Fangsworn", "Hidesworn",
   // slayers of the great bosses (BOSS_TITLES)
-  "Chiefbreaker", "Crownbreaker", "Bearbane", "Sunquencher", "Barrowbane", "Fangbreaker", "Mawbane", "Kingsbane"] as const;
+  "Chiefbreaker", "Crownbreaker", "Bearbane", "Sunquencher", "Barrowbane", "Fangbreaker", "Mawbane", "Kingsbane",
+  // the deep dungeons' last bosses (DUNGEON_TITLES)
+  "Choirbreaker", "Wellbane"] as const;
 
 /**
  * A title for each great boss (constants.ts BOSS): earned by the hero who lands the killing blow and every group member
@@ -21,6 +23,15 @@ export const BOSS_TITLES: Partial<Record<MobKind, number>> = {
   banditchief: TITLES.indexOf("Chiefbreaker"), hollowking: TITLES.indexOf("Crownbreaker"), hidemother: TITLES.indexOf("Bearbane"),
   sunwright: TITLES.indexOf("Sunquencher"), barrowking: TITLES.indexOf("Barrowbane"), rourke: TITLES.indexOf("Fangbreaker"),
   mawfather: TITLES.indexOf("Mawbane"), rivenking: TITLES.indexOf("Kingsbane"),
+};
+/**
+ * A title for clearing each deep dungeon (shared/dungeon.ts): earned with the reward of the quest that ends on its
+ * named boss (QuestDef id: the Hollow Abbot under the Lantern Crypt, the Last Water-King in the Undercity). The
+ * Mawdeep's Hide-Mother is a great boss already (Bearbane). Keyed by quest id: whoever finishes the quest earns it;
+ * no stats.
+ */
+export const DUNGEON_TITLES: Record<string, number> = {
+  hollowabbot: TITLES.indexOf("Choirbreaker"), waterking: TITLES.indexOf("Wellbane"),
 };
 /** Trait bit per id (beast: the hide sewn in at the Hide-Mother's bargain; permanent, Penance keeps it). */
 export const TRAITS = { beast: 0 } as const;

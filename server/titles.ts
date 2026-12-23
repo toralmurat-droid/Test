@@ -1,11 +1,11 @@
-import { BOSS_TITLES, earnTitle, ownedTitles, pickTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
+import { BOSS_TITLES, DUNGEON_TITLES, earnTitle, ownedTitles, ownsTitle, pickTitle, TITLES, unpackCosmetics } from "../shared/cosmetics";
 import type { MobKind } from "../shared/constants";
 import { META, metaOf } from "../shared/questSteps";
 import { setMeta, type StepHero } from "./questSteps";
 
 /**
  * Titles on a hero (shared/cosmetics.ts has the rules): the shown one in Player.cosm (public), the earned ones in the
- * plain Player.titles mask (saved, sent as "title"). Every title award (rumours, the Apprentice, bosses) goes through `award`,
+ * plain Player.titles mask (saved, sent as "title"). Every title award (rumours, the Apprentice, bosses, deep dungeons) goes through `award`,
  * so a new title never covers the one a hero picked.
  */
 export type TitleHero = StepHero & { titles?: number };
@@ -22,6 +22,20 @@ export function award(p: TitleHero, i: number): boolean {
 export function bossTitle(p: TitleHero, kind: MobKind): string | undefined {
   const i = BOSS_TITLES[kind];
   return i !== undefined && i > 0 && award(p, i) ? TITLES[i] : undefined;
+}
+
+/** A quest was finished: its deep dungeon title (DUNGEON_TITLES), named when it is new to this hero, else undefined. */
+export function questTitle(p: TitleHero, questId: string): string | undefined {
+  const i = Object.hasOwn(DUNGEON_TITLES, questId) ? DUNGEON_TITLES[questId] : undefined;
+  return i !== undefined && i > 0 && award(p, i) ? TITLES[i] : undefined;
+}
+
+/**
+ * On load: deep dungeon quests finished before their titles existed (or by an older build) own them now. Only titles
+ * not owned yet, so a hero who picked "None" keeps no title showing on later logins.
+ */
+export function pastQuestTitles(p: TitleHero, finished: (questId: string) => boolean) {
+  for (const [q, i] of Object.entries(DUNGEON_TITLES)) if (i > 0 && !ownsTitle(p.titles ?? 0, i) && finished(q)) award(p, i);
 }
 
 /** "title" {i, owned}: the title showing and the ones the hero may pick (TITLES indices). */
