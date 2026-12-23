@@ -5,10 +5,28 @@ import { CLAN_PLUGIN_API, kit, type ClanPlugin, type CouncilBriefing, type Counc
  * The Pale Marshal, 2026-11-18, v2:
  * The engines already stand before a wall of ours. We do not walk away from a siege we have raised; the dead finish
  * what they begin. When the Host's own siege lies on one of our targets, that land is our first order of the day.
+ *
+ * The Pale Marshal, 2026-12-23, v3:
+ * When no engine of ours stands before a wall and a foe's siege falls on our land within three ticks, we hold.
+ * Let them come to the graves; every one who dies there joins us. Our own sieges still come first.
  */
 function council(b: CouncilBriefing): CouncilOrders {
   const o = kit.scriptedCouncil(b);
   if (o.targets.length === 0) return o;
+  const ownSiege = b.targets.some((t) => !!t.siege && t.siege.by === b.clan && t.owner !== b.clan);
+  if (!ownSiege && kit.limits.stances.indexOf("defend") >= 0) {
+    // a foe's siege on Host land, the one due soonest first (then the lowest id)
+    let near: { id: number; name: string; inTicks: number } | undefined;
+    for (const s of b.sieges) {
+      if (s.owner !== b.clan || s.by === b.clan || s.inTicks > 3) continue;
+      if (!near || s.inTicks < near.inTicks || (s.inTicks === near.inTicks && s.id < near.id)) near = { id: s.id, name: s.name, inTicks: s.inTicks };
+    }
+    if (near) {
+      const rationale = ("Siege doctrine: a foe's siege falls on " + near.name + " within " + near.inTicks + " ticks and no engine of ours is raised. We hold; the fallen rise.").slice(0, kit.limits.rationaleMax);
+      const proclamation = ("Let them come to " + near.name + ". Every one who dies joins us.").slice(0, kit.limits.proclamationMax);
+      return { ...o, stance: "defend", proclamation, rationale };
+    }
+  }
   // our own siege already running on a legal target, the one due soonest first (then the lowest id)
   let raised: { id: number; name: string; inTicks: number } | undefined;
   for (const t of b.targets) {
@@ -26,6 +44,6 @@ function council(b: CouncilBriefing): CouncilOrders {
 export const plugin: ClanPlugin = {
   api: CLAN_PLUGIN_API,
   clan: "host",
-  version: "2",
+  version: "3",
   council,
 };
