@@ -215,3 +215,15 @@ POSTED 2026-12-21 20:44: reels/2026-12-21-vote-giant-battle (Sunday vote #1, app
 - Test: sequel of the one breakout (same place, music, bright day) vs outlaw-run's sequel (115). Caption question 'solo or party?' (core theme: multiplayer).
 - Next: Wed 12-23 community or updates (not mobs); Thu 12-24 count vote #1 (0 comments at 20 h).
 POSTED 2026-12-22 17:27: reels/2026-12-22-sphinx-drop (type: mobs) https://www.instagram.com/reel/DhQecFNhenL/
+
+## STATS 2026-12-23 (17:09 Zurich)
+- sphinx-drop (mobs part 2, 24 h): 112 views / 102 reach, avg watch 3.4 s, 2 likes, 0 comments: the sequel of the one breakout stayed in the ~115 pool (like outlaw-run's sequel).
+- outlaw-run (gameplay part 2, 48 h): 116 / 3.5 s, 1 like. vote #1 giant-battle (44 h): 116 views, 3.9 s, 3 likes, 1 share, 0 comments = 0 votes so far (count Thu 12-24).
+- Followers 3, 15 posts, 0 comments on any post.
+- Lesson: 'part 2' sequels (same place/music/premise) do not repeat a breakout; buried-guards' 450 looks like a lucky push from IG, not a formula. Views by type (best post): mobs 450 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > vote 116 > war report 115 > intro 98 > exploration 67.
+
+## 2026-12-23 clan-muster (type: updates, patches 372/373 'clans muster new units' + 'clan heroes')
+- Thornwood glade (row 22, x186-204, day), vampire walks through Warden troops (Kingsward halberdier, longbowmen, lancers, soldiers) fighting blobs and a merged blob; bats + basic attacks only (no Tide/Lance near troops); hook 'the clans train new soldiers' -> 'every week' -> 'a new kind for each clan' -> 'pick a side and fight in the ranks' -> 'which clan would you join?'; Blob Slayer drop 8.6 s; 5 cuts, 11.2 s.
+- Take 1: shot 4 at x186-192 had no soldiers in frame; take 2 moved shots 4-5 to x197-203 (troops in every shot).
+- Test: updates type told as a world change (clans evolve weekly) rather than a feature list; one-word answer question (a clan name).
+- Next: Thu 12-24 count vote #1 at 72 h + characters or exploration-with-threat (not updates); Fri weekly report; Sat war report; Sun vote #2 (options to confirm with Murat first).
