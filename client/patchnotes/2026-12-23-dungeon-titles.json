@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-23",
+  "title": "Deep dungeon titles",
+  "changes": [
+    "Clearing the Lantern Crypt or the Undercity now earns a title: Choirbreaker for ending the Hollow Abbot in the Lantern Crypt, Wellbane for ending the Last Water-King in the Undercity.",
+    "Heroes who already cleared them get the title the next time they log in.",
+    "Pick it from the title picker in the hero panel. A new title never replaces the one you chose."
+  ]
+}

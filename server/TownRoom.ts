@@ -102,7 +102,7 @@ import { QuestSteps, setMeta } from "./questSteps";
 import { Tide } from "./tide";
 import { Rumours } from "./rumours";
 import { Apprentice } from "./apprentice";
-import { award, bossTitle, titleMsg, titleState } from "./titles";
+import { award, bossTitle, pastQuestTitles, questTitle, titleMsg, titleState } from "./titles";
 import { cleanOwned } from "../shared/cosmetics";
 import { cleanRumour, rumourDay, RUMOURS, type RumourState } from "../shared/rumours";
 import { TIDE } from "../shared/tide";
@@ -1620,6 +1620,7 @@ export class TownRoom extends Room<TownState> {
     });
     // collected songs and materials (server/songs.ts SongCollector); kit v3: songs of quests finished before them
     this.songs.load(p, s, (q) => questFinished(p, q), kitWas < SW_KIT_VERSION);
+    pastQuestTitles(p, (q) => questFinished(p, q)); // deep dungeons cleared before their titles (shared/cosmetics.ts DUNGEON_TITLES)
     // onJoin writes the hero back (with the stash, in one go) once she stands somewhere: a migration or a moved item
     // changed the save (gold from a sold item included), and the snapshot's act needs her position
     const dirty = moved.length > 0 || !!stash.loaded || (p.cls === "songweaver" && kitWas < SW_KIT_VERSION);
@@ -5931,7 +5932,11 @@ export class TownRoom extends Room<TownState> {
   /** A great boss fell with this hero there: its title, new to them, is announced, saved and offered in the picker. */
   private bossSlain(pid: string, kind: MobKind) {
     const p = this.state.players.get(pid), name = p && bossTitle(p, kind);
-    if (!p || !name) return;
+    if (p && name) this.titleEarned(pid, p, name);
+  }
+
+  /** A title new to this hero: announced, saved and offered in the picker. */
+  private titleEarned(pid: string, p: Player, name: string) {
     this.clients.getById(pid)?.send("title", { ...titleState(p), earned: name });
     saveHero(p.name, p.cls, this.snapshot(p));
   }
@@ -6392,6 +6397,8 @@ export class TownRoom extends Room<TownState> {
     this.sendQuest(id, p, c, true);
     this.qsteps.changed(id, c);
     if (d.reward.xp) this.grantXp(id, d.reward.xp, p); // the side arcs give none
+    const dt = questTitle(p, d.id); // a deep dungeon's last boss quest gives its title (shared/cosmetics.ts DUNGEON_TITLES)
+    if (dt) this.titleEarned(id, p, dt);
     // The next quest of the chain carries on from here by itself (QuestDef.auto: no walk back to its giver), a breath
     // after the "Quest complete" banner; below its level it waits for its giver as usual
     const next = CHAINS[c].quests[q.questId + 1];
