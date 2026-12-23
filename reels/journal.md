@@ -227,3 +227,4 @@ POSTED 2026-12-22 17:27: reels/2026-12-22-sphinx-drop (type: mobs) https://www.i
 - Take 1: shot 4 at x186-192 had no soldiers in frame; take 2 moved shots 4-5 to x197-203 (troops in every shot).
 - Test: updates type told as a world change (clans evolve weekly) rather than a feature list; one-word answer question (a clan name).
 - Next: Thu 12-24 count vote #1 at 72 h + characters or exploration-with-threat (not updates); Fri weekly report; Sat war report; Sun vote #2 (options to confirm with Murat first).
+POSTED 2026-12-23 17:21: reels/2026-12-23-clan-muster (type: updates) https://www.instagram.com/reel/DhTCzRfQM30/
