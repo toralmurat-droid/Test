@@ -240,3 +240,4 @@ POSTED 2026-12-23 17:21: reels/2026-12-23-clan-muster (type: updates) https://ww
 - Take 1 dropped: the Songweaver (105 HP) died twice at Kharsun (respawn at Kel Ashar oasis, black frames). Take 2 opens with Hearth Ballad (heal aura) + Pedal Point shield: alive all reel. Squishy classes need a heal/shield cast in shot 1.
 - Test: characters type with a class never shown and a plain visual hook (no skill names on screen), on the breakout location. Caption question 'would you play the bard?'.
 - Next: Fri 12-25 weekly report + gameplay or community; Sat war report; Sun vote #2 (options to confirm with Murat first; vote #1 got 0 votes, so consider a vote in-game instead).
+POSTED 2026-12-24 17:26: reels/2026-12-24-lute-fight (type: characters) https://www.instagram.com/reel/DhVoKClNJpL/
