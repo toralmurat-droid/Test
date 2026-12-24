@@ -228,3 +228,15 @@ POSTED 2026-12-22 17:27: reels/2026-12-22-sphinx-drop (type: mobs) https://www.i
 - Test: updates type told as a world change (clans evolve weekly) rather than a feature list; one-word answer question (a clan name).
 - Next: Thu 12-24 count vote #1 at 72 h + characters or exploration-with-threat (not updates); Fri weekly report; Sat war report; Sun vote #2 (options to confirm with Murat first).
 POSTED 2026-12-23 17:21: reels/2026-12-23-clan-muster (type: updates) https://www.instagram.com/reel/DhTCzRfQM30/
+
+## STATS 2026-12-24 (17:10 Zurich)
+- clan-muster (updates, 24 h): 116 views / 112 reach, avg watch 2.3 s (lowest yet), 2 likes, 0 shares/saves.
+- sphinx-drop (mobs part 2, 48 h): 113 / 3.4 s, 2 likes. outlaw-run 116 / 3.5 s. Followers 4 (+1), 16 posts, 0 comments on any post.
+- VOTE #1 COUNT (giant-battle, ~68 h, count due 72 h = 20:44 tonight): 116 views, 3.9 s, 3 likes, 1 share, 0 comments = 0 votes for 🔥 Bone Colossus or 🧊 War Mammoth. No winner from Instagram; result passed to the coordinator (decision stays with Murat / in-game).
+- Lesson: a feature-list update over a troop walk (clan-muster) held viewers least of any post (2.3 s): text about systems loses people even with soldiers on screen. Comment asks of any kind (open, one-word, emoji vote) have pulled 0 in 16 posts: at ~110 reach the account is too small for comments; judge on watch time + shares instead. Views by type (best post): mobs 450 > community 157 > gameplay 154 > updates 146 > mechanics 130 > characters 125 > vote 116 > war report 115 > intro 98 > exploration 67.
+
+## 2026-12-24 lute-fight (type: characters, Songweaver's first reel)
+- Kharsun (rows 484/496, x42-59, day), Songweaver vs Sand-Dead + Sphinx Warriors: lute waves, Shrill Note, Cracked String stun, Twelve-Tone Storm, songs; hook 'this bard fights with a lute' -> 'every note is a wave of sound' -> 'a snapped string stuns' -> 'or every note at once' -> 'its songs carry the whole party'; The Buried City from 52.6 s; 5 cuts, 11.6 s.
+- Take 1 dropped: the Songweaver (105 HP) died twice at Kharsun (respawn at Kel Ashar oasis, black frames). Take 2 opens with Hearth Ballad (heal aura) + Pedal Point shield: alive all reel. Squishy classes need a heal/shield cast in shot 1.
+- Test: characters type with a class never shown and a plain visual hook (no skill names on screen), on the breakout location. Caption question 'would you play the bard?'.
+- Next: Fri 12-25 weekly report + gameplay or community; Sat war report; Sun vote #2 (options to confirm with Murat first; vote #1 got 0 votes, so consider a vote in-game instead).
