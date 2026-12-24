@@ -11,7 +11,8 @@ import { champOverlayTexture } from "./textures";
  * else a stronger ring), a ring of the family's colour under the feet (the affix icons and texts are in the top monster bar, monsterBar.ts);
  * (b) a humanoid carries its champion weapon (its own sheet, textures.ts mobTexture); blobs and scorpions get the
  * painted detail of their affix (tools/art/paint/mobs.ts champOverlay) laid over them. Plus the
- * affixes' moments: puddles, the ballista, getting back up, splitting, sinking into the sand, the brand flaring.
+ * affixes' moments: puddles, the ballista, getting back up, splitting, sinking into the sand, the brand flaring,
+ * the barrows giving up their hounds.
  */
 interface Ent { sprite: Phaser.GameObjects.Sprite; top: number; bar: Phaser.GameObjects.Graphics; statusTint?: boolean }
 export interface ChampFxHost {
@@ -114,6 +115,14 @@ export class ChampionFx {
       case "split": this.h.say(sx, sy - top - 14, "SPLITS!", "#a8ff80"); fx.ring(sx, sy, 12, "poison", 16, { up: 12, life: 420, size: 2 }); this.h.squash(d.id, 1.4, 0.7, 260); break;
       case "shift": this.h.say(sx, sy - top - 14, "OTHER SKIN!", "#ff9a6a"); fx.ring(sx, sy, 12, "blood", 18, { up: 14, life: 460, size: 2 }); break;
       case "gang": this.h.say(sx, sy - top - 14, "BOYS!", "#ff6a5a"); break;
+      case "barrowcall": // Barrow-Called: a cold green-grey breath and its call
+        this.h.say(sx, sy - top - 14, "THE BARROWS!", "#9fe8d0");
+        fx.ring(sx, sy, 14, "shadow", 16, { up: 14, life: 480, size: 2 });
+        fx.glow(sx, sy, top * 0.5, top * 0.8, 0x7fd8c0, 460, 0.5);
+        break;
+      case "barrow": // ...and a bone hound claws up out of the earth: dark peat thrown up where it comes
+        for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = rnd(12, 36); fx.p(d.x, d.y, 1, pick([0x2e2a22, 0x4a4234, 0x6a6250, 0xb8b4a0]), { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: rnd(18, 44), g: 160, life: rnd(280, 480), size: pick([1, 2]), size1: 1 }); }
+        break;
       case "burrow": case "surface": // Sand-Buried: a fountain of sand where it goes down or comes up
         for (let i = 0; i < 18; i++) { const a = Math.random() * Math.PI * 2, v = rnd(15, 45); fx.p(d.x, d.y, 1, pick(PALETTE.earth.slice(0, 3)), { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: rnd(20, 50), g: 160, life: rnd(300, 520), size: pick([1, 2]), size1: 1 }); }
         break;

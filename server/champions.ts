@@ -13,7 +13,7 @@ import type { MobKind } from "../shared/constants";
 /** What a champion remembers (not synced: the client only needs Mob.champion and the "champ" messages). */
 export interface ChampState {
   affixes: AffixKey[];
-  split: boolean; rose: boolean; shifted: boolean; called: boolean;
+  split: boolean; rose: boolean; shifted: boolean; called: boolean; barrowed: boolean;
   nextPool: number; nextBallista: number; castUntil: number;
   nextBlink: number; goneUntil: number; goneKind: "" | "buried" | "veil";
   nextAura: number;
@@ -69,7 +69,7 @@ export class Champions {
     m.hp = m.maxHp = championHp(m.maxHp);
     if (m.kind === "skeleton") m.weapon = "sword"; // its champion sheet holds a bone blade: it fights with sword reach
     m.champ = {
-      affixes, split: false, rose: false, shifted: false, called: false,
+      affixes, split: false, rose: false, shifted: false, called: false, barrowed: false,
       nextPool: 0, nextBallista: 0, castUntil: 0,
       nextBlink: now + (affixes.includes("veil") ? F.veil.firstMs : F.buried.firstMs), goneUntil: 0, goneKind: "", nextAura: 0,
     };
@@ -85,7 +85,7 @@ export class Champions {
     const now = Date.now();
     m.champion = packAffixes(affixes);
     m.champ = {
-      affixes: [...affixes], split: false, rose: false, shifted: false, called: false,
+      affixes: [...affixes], split: false, rose: false, shifted: false, called: false, barrowed: false,
       nextPool: 0, nextBallista: 0, castUntil: 0,
       nextBlink: now + (affixes.includes("veil") ? F.veil.firstMs : F.buried.firstMs), goneUntil: 0, goneKind: "", nextAura: 0,
     };
@@ -223,6 +223,7 @@ export class Champions {
   /**
    * After a hero's blow took its HP (m.hp already lowered). Risen: a killing blow leaves it standing (once).
    * Splitting: at half health a twin breaks off. Hide-Stitched: at half health it tears into its other skin.
+   * Barrow-Called: at half health two bone hounds claw up out of the earth.
    */
   hurt(m: ChampMob, id: string, now: number) {
     const c = m.champ;
@@ -245,6 +246,18 @@ export class Champions {
       const tw = tid ? H.mob(tid) : undefined;
       if (tw) { tw.maxHp = Math.round(m.maxHp / 2); tw.hp = Math.min(tw.maxHp, m.hp); tw.target = m.target; }
       H.broadcast("champ", { ev: "split", id, twin: tid, x: Math.round(m.x), y: Math.round(m.y) });
+    }
+    if (has("barrow") && !c.barrowed && m.hp <= m.maxHp * F.barrow.hpFrac) {
+      c.barrowed = true;
+      for (let i = 0; i < F.barrow.count; i++) {
+        const a = (i / F.barrow.count) * Math.PI * 2 + Math.random();
+        let x = m.x + Math.cos(a) * F.barrow.spread, y = m.y + Math.sin(a) * F.barrow.spread;
+        if (!H.canStand(x, y)) { x = m.x; y = m.y; }
+        const hid = H.spawnHelper("bonehound", x, y, Math.max(1, m.level - F.barrow.levelDrop));
+        const h = hid ? H.mob(hid) : undefined;
+        if (h) { h.target = m.target; H.broadcast("champ", { ev: "barrow", id: hid, x: Math.round(x), y: Math.round(y) }); }
+      }
+      H.broadcast("champ", { ev: "barrowcall", id, x: Math.round(m.x), y: Math.round(m.y) });
     }
     if (has("stitched") && !c.shifted && m.hp <= m.maxHp * F.stitched.hpFrac) {
       c.shifted = true;

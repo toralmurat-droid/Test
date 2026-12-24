@@ -69,7 +69,7 @@ export const FORGE = {
    */
   affixCost: {
     split: 0.75, taint: 0.2, siege: 0.35, risen: 0.35, stitched: 0.2, gang: 1.25, sunborn: 0.25, buried: 0.15, deepvenom: 0.2,
-    veil: 0.15, brand: 0.25,
+    veil: 0.15, brand: 0.25, barrow: 0.6, // two bone hounds: about a third less than the Ringleader's two cutthroats at half health
   } as Record<ChampAffixKey, number>,
   /** Two affixes feed each other (a Risen siegewright gets up beside its ballista): this much more on top of their costs. */
   affixPair: 0.2,

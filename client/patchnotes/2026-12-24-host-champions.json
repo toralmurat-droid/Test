@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-24",
+  "pr": 604,
+  "title": "Champions of the Ossuary Host",
+  "changes": [
+    "Champions on the Grey Barrow Moors now belong to the Ossuary Host, with their own pale green glow and their own names.",
+    "New champion power, Barrow-Called: at half health it calls on the barrows and two Bone Hounds claw up out of the earth.",
+    "Host champions can still come back Risen or build a ballista, and Bog Hags can now come as champions too."
+  ]
+}

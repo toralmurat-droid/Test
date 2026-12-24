@@ -441,6 +441,10 @@ export class ChampDuel extends PveDuel {
         twin.hp = Math.min(twin.maxHp, t.hp); twin.x = t.x + 12;
         this.mobs.push(twin);
       }
+      if (!t.dead && t.has("barrow") && !(t as any)._barrowed && t.hp <= t.maxHp * CF.barrow.hpFrac) {
+        (t as any)._barrowed = true;
+        for (let i = 0; i < CF.barrow.count; i++) { const c = new MobF(mobSpec("bonehound", Math.max(1, t.level - CF.barrow.levelDrop)), `${t.id}b${i}`); c.x = t.x + (i ? 18 : -18); this.mobs.push(c); }
+      }
       if (!t.dead && t.has("stitched") && !t.shifted && t.hp <= t.maxHp * CF.stitched.hpFrac) {
         t.shifted = true; t.spec = { ...t.spec, speed: t.spec.speed * CF.stitched.speed, cd: t.spec.cd * CF.stitched.cooldown };
       }
@@ -506,9 +510,11 @@ export const CHAMP_CASES: { kind: MobKind; affixes: AffixKey[]; level: number; w
   { kind: "tuskborn", affixes: ["stitched"], level: 24 }, { kind: "bandit", affixes: ["gang"], level: 20, weapon: "brute" },
   { kind: "veiled", affixes: ["sunborn"], level: 45 }, { kind: "sanddead", affixes: ["buried"], level: 38 }, { kind: "sphinx", affixes: ["buried"], level: 42 },
   { kind: "scorpion", affixes: ["deepvenom"], level: 41 }, { kind: "nomad", affixes: ["veil"], level: 35 }, { kind: "camelfolk", affixes: ["brand"], level: 40 },
-  // Act 3: the Host's dead come as the necromancer's family for now (shared/champions.ts FAMILY_OF)
+  // Act 3: the Ossuary Host, its own family: Barrow-Called, Risen, siege engines (shared/champions.ts FAMILY_OF)
   { kind: "wight", affixes: ["risen"], level: 24 }, { kind: "bonehound", affixes: ["risen"], level: 26 }, { kind: "legionary", affixes: ["siege"], level: 30 },
   { kind: "mistwraith", affixes: ["risen"], level: 30 }, { kind: "boghag", affixes: [], level: 28 },
+  { kind: "wight", affixes: ["barrow"], level: 24 }, { kind: "legionary", affixes: ["barrow", "risen"], level: 30 }, { kind: "mistwraith", affixes: ["barrow"], level: 30 },
+  { kind: "boghag", affixes: ["barrow"], level: 28 }, { kind: "bonehound", affixes: ["barrow", "siege"], level: 26 },
   // Act 4: the Redfang's men come with a gang of cutthroats like their Hollow kin
   { kind: "outrider", affixes: ["gang"], level: 30 }, { kind: "crossbowman", affixes: ["gang"], level: 34 }, { kind: "firebrand", affixes: ["gang"], level: 36 },
   { kind: "warhound", affixes: ["gang"], level: 28 }, { kind: "rattler", affixes: ["deepvenom"], level: 33 },

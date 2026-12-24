@@ -24,8 +24,8 @@ export const CHAMPION = {
   potions: 1, // healing potions it always leaves
 };
 
-export type ChampionFamily = "gloam" | "necro" | "beast" | "redfang" | "veiled" | "kharsun" | "scorpion" | "nomad" | "camel";
-export type AffixKey = "split" | "taint" | "siege" | "risen" | "stitched" | "gang" | "sunborn" | "buried" | "deepvenom" | "veil" | "brand";
+export type ChampionFamily = "gloam" | "necro" | "beast" | "redfang" | "veiled" | "kharsun" | "scorpion" | "nomad" | "camel" | "host";
+export type AffixKey = "split" | "taint" | "siege" | "risen" | "stitched" | "gang" | "sunborn" | "buried" | "deepvenom" | "veil" | "brand" | "barrow";
 
 export interface FamilyDef {
   name: string; // who they are in the lore
@@ -64,6 +64,10 @@ export const FAMILIES: Record<ChampionFamily, FamilyDef> = {
   // the camel-folk of the Humpback Mesas, branded with the Circle's veiled sun (Brands of the Sun)
   camel: { name: "The camel-folk", tint: 0xffdcae, aura: 0xff9830, affixes: ["brand"],
     names: ["Humbar", "Ghazi", "Tamrit", "Bashar", "Hessa", "Qadir"] },
+  // the Ossuary Host of the Grey Barrow Moors (shared/moors.ts): the Barrow-King's old dead and the fen-hags who serve
+  // them. They kept the Risen and siege habits they share with the necromancer's dead, and the barrows answer their call
+  host: { name: "The Ossuary Host", tint: 0xd4e4dc, aura: 0x7fd8c0, affixes: ["barrow", "risen", "siege"],
+    names: ["Cairnach", "Moradh", "Gravel", "Sorrow", "Fenna", "Barrin", "Hask", "Ulric"] },
 };
 
 /** Which family each kind belongs to. Kinds missing here are never champions (elites, bosses, summons, bloblings...). */
@@ -78,9 +82,8 @@ export const FAMILY_OF: Partial<Record<MobKind, ChampionFamily>> = {
   scorpion: "scorpion",
   nomad: "nomad",
   camelfolk: "camel",
-  // Act 3: the Ossuary Host's raised dead come back Risen, or with a siege engine of their own (a Host siege-clan habit);
-  // their own family (and affix) is still to come. The bog hags never come as champions.
-  wight: "necro", legionary: "necro", mistwraith: "necro", bonehound: "necro",
+  // Act 3: the Ossuary Host and its bog hags, their own family: Barrow-Called, and still Risen or with a siege engine
+  wight: "host", legionary: "host", mistwraith: "host", bonehound: "host", boghag: "host",
   // Act 4: the Redfang's own men (and their war dogs, with the handlers) come with a gang of cutthroats like their Hollow kin;
   // a rattler can be Deep-Venomed like the Sunscar's scorpions; the vultures never come as champions
   outrider: "redfang", crossbowman: "redfang", firebrand: "redfang", warhound: "redfang", rattler: "scorpion",
@@ -126,12 +129,14 @@ export const AFFIXES: Record<AffixKey, AffixDef> = {
     text: "Wraps itself in a Veil Token and steps out behind you.", icon: [0b01110, 0b11111, 0b10101, 0b11111, 0b10101] },
   brand: { name: "Sun-Branded", epithet: "the Sun-Branded", family: "camel", color: 0xff9830,
     text: "Each blow stamps the Circle's brand on you; the third flares up.", icon: [0b01110, 0b10101, 0b11111, 0b10101, 0b01110] },
+  barrow: { name: "Barrow-Called", epithet: "the Barrow-Called", family: "host", color: 0x7fd8c0,
+    text: "At half health it calls on the barrows: two bone hounds claw up out of the earth.", icon: [0b01110, 0b11111, 0b10101, 0b00000, 0b11111] },
 };
 /** Fixed order of the affix bits in Mob.champion (never reorder: append only). */
 /** Humanoid sheets that have a champion version carrying another weapon (tools/art/paint/look.ts CHAMP_WEAPONS). */
 export const CHAMP_WEAPON_SHEETS = ["skeleton", "skeletonmage", "bandit", "bandit_brute", "gnawkin", "tuskborn", "tuskborn_folk", "silkwretch", "silkwretch_folk",
   "duskwing", "duskwing_folk", "crowseer", "nomad", "sanddead", "veiled", "camelfolk", "sphinx"];
-export const AFFIX_KEYS: AffixKey[] = ["split", "taint", "siege", "risen", "stitched", "gang", "sunborn", "buried", "deepvenom", "veil", "brand"];
+export const AFFIX_KEYS: AffixKey[] = ["split", "taint", "siege", "risen", "stitched", "gang", "sunborn", "buried", "deepvenom", "veil", "brand", "barrow"];
 
 /** Effect numbers. Distances in px, times in ms, damage as a multiple of the champion's own (levelled) damage. */
 export const AFFIX_FX = {
@@ -146,6 +151,7 @@ export const AFFIX_FX = {
   deepvenom: { everyMs: 900, radius: 13, ms: 3000, tickMs: 500, dmgMult: 0.25 },
   veil: { firstMs: 4000, everyMs: 10000, goneMs: 900, behind: 26 },
   brand: { stacks: 3, ms: 6000, dmgMult: 1.2, heat: 25 },
+  barrow: { hpFrac: 0.5, count: 2, levelDrop: 2, spread: 22 }, // the hounds come at this share of its max HP, this many levels below it
 };
 
 /** The element a Tainted blob's puddles carry. */
@@ -168,12 +174,17 @@ export function rollChampion(kind: MobKind, rnd: () => number = Math.random, o: 
   return pickAffixes(kind, rnd);
 }
 
-/** 1 or 2 of the family's affixes (a family with one gives that one). */
+/** 1 or 2 of the family's affixes (a family with one gives that one; a family with three gives two of them at most). */
 export function pickAffixes(kind: MobKind, rnd: () => number = Math.random): AffixKey[] {
   const pool = FAMILIES[FAMILY_OF[kind]!].affixes;
   if (pool.length === 1) return [pool[0]];
-  if (rnd() < CHAMPION.twoAffixChance) return [...pool];
-  return [pool[Math.floor(rnd() * pool.length) % pool.length]];
+  const one = (from: AffixKey[]) => from[Math.floor(rnd() * from.length) % from.length];
+  if (rnd() < CHAMPION.twoAffixChance) {
+    if (pool.length === 2) return [...pool];
+    const a = one(pool);
+    return [a, one(pool.filter((k) => k !== a))];
+  }
+  return [one(pool)];
 }
 
 /** The short name shown over a champion ("Morgrul"): at most CHAMP_NAME_MAX letters, so it never covers the screen. */
