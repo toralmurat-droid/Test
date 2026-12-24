@@ -129,7 +129,8 @@ test("validateRecipe names every problem", () => {
   assert.deepEqual(codes({ ...beast, affixes: ["a", "b", "c"] }), ["affix_count"]);
   assert.deepEqual(codes({ ...beast, affixes: ["nope"] }), ["affix_key"]);
   assert.deepEqual(codes({ ...beast, affixes: ["gang"] }), ["affix_family"]);
-  assert.deepEqual(codes({ ...beast, base: "boghag", affixes: ["risen"] }), ["affix_family"], "no family, no affixes (Act 3-6 kinds without one)");
+  assert.deepEqual(codes({ ...beast, base: "vulture", affixes: ["risen"] }), ["affix_family"], "no family, no affixes (Act 4-6 kinds without one)");
+  assert.ok(validateRecipe({ ...beast, base: "wight", affixes: ["barrow"], hp: 1, dmg: 1 }).ok, "the Ossuary Host's own affix");
   assert.deepEqual(codes({ ...beast, weapon: "sword" }), ["weapon_bad"]);
   assert.deepEqual(codes({ ...beast, base: "skeleton", affixes: [], weapon: "trebuchet" }), ["weapon_bad"]);
   assert.deepEqual(codes({ ...beast, base: "bandit", affixes: [], weapon: "lookout" }), ["weapon_bad"]);
@@ -152,7 +153,8 @@ test("monster bases are zone monsters with a level band; affixes come from the b
     assert.ok(b && b[0] >= 1 && b[1] >= b[0], k);
   }
   assert.deepEqual(forgeMobAffixes("skeleton"), ["siege", "risen"]);
-  assert.deepEqual(forgeMobAffixes("boghag"), []);
+  assert.deepEqual(forgeMobAffixes("boghag"), ["barrow", "risen", "siege"]);
+  assert.deepEqual(forgeMobAffixes("vulture"), []);
 });
 
 test("mobPower, applyVariant and ids of forged monsters", () => {

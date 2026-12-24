@@ -16,12 +16,14 @@ const LOOK: Partial<Record<string, { top: number; oy: number; sheet?: string }>>
   skeleton: { top: 23, oy: 27.5 / 30 }, skeletonmage: { top: 25, oy: 0.975 }, tuskborn: { top: 28, oy: 29.5 / 32 }, gnawkin: { top: 25, oy: 27.5 / 30 },
   duskwing: { top: 34, oy: 36 / 38 }, bandit: { top: 23, oy: 27.5 / 30 }, veiled: { top: 26, oy: 31.2 / 32 }, sanddead: { top: 24, oy: 27.5 / 30 },
   sphinx: { top: 38, oy: 36.5 / 40 }, scorpion: { top: 20, oy: 27 / 30 }, nomad: { top: 24, oy: 27.5 / 30 }, camelfolk: { top: 36, oy: 33.5 / 36 },
+  wight: { top: 24, oy: 27.5 / 30 }, boghag: { top: 27, oy: 31.2 / 32 }, bonehound: { top: 13, oy: 19 / 22 }, mistwraith: { top: 36, oy: 35 / 38 }, legionary: { top: 27, oy: 29.5 / 32 },
 };
 const SHOW: [MobKind, AffixKey[]][] = [
   ["slime", ["split"]], ["fireblob", ["taint"]], ["frostblob", ["split", "taint"]], ["motherblob", ["split"]],
   ["skeleton", ["siege"]], ["skeletonmage", ["risen"]], ["skeleton", ["siege", "risen"]], ["tuskborn", ["stitched"]],
   ["duskwing", ["stitched"]], ["bandit", ["gang"]], ["veiled", ["sunborn"]], ["sanddead", ["buried"]],
   ["sphinx", ["buried"]], ["scorpion", ["deepvenom"]], ["nomad", ["veil"]], ["camelfolk", ["brand"]],
+  ["wight", ["barrow"]], ["legionary", ["barrow", "risen"]], ["mistwraith", ["barrow"]], ["boghag", ["barrow", "siege"]],
 ];
 const COLS = 4, CW = 104, CH = 92; // one cell in world px: plain monster | champion, name under it
 

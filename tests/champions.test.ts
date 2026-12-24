@@ -33,6 +33,22 @@ test("about one in twenty eligible monsters comes as a champion, with 1-2 of its
   for (let i = 0; i < 200; i++) assert.deepEqual(pickAffixes("bandit", rnd), ["gang"], "a one-affix family always gives it");
 });
 
+test("the Ossuary Host is its own family: a three-affix pool gives one or two different affixes, each of them seen", () => {
+  const rnd = seeded(5), seen = new Set<AffixKey>();
+  let two = 0;
+  for (const k of ["wight", "legionary", "mistwraith", "bonehound", "boghag"] as MobKind[]) assert.equal(FAMILY_OF[k], "host", k);
+  for (let i = 0; i < 20_000; i++) {
+    const a = pickAffixes("wight", rnd);
+    assert.ok(a.length === 1 || a.length === 2, "1 or 2");
+    assert.equal(new Set(a).size, a.length, "never the same twice");
+    assert.ok(a.every((k) => FAMILIES.host.affixes.includes(k)));
+    if (a.length === 2) two++;
+    a.forEach((k) => seen.add(k));
+  }
+  assert.deepEqual([...seen].sort(), [...FAMILIES.host.affixes].sort());
+  assert.ok(Math.abs(two / 20_000 - CHAMPION.twoAffixChance) < 0.03, "two-affix share");
+});
+
 test("share of champions over the real zone spawns stays near 5% of the eligible monsters", () => {
   const rnd = seeded(11);
   let all = 0, eligible = 0, champs = 0;
@@ -57,7 +73,9 @@ test("never a champion: bosses, elites and lair mini-bosses, Night Raiders, summ
 });
 
 test("affixes: each belongs to its family, packs into bits and back, and names a champion", () => {
-  for (const [fam, def] of Object.entries(FAMILIES)) for (const k of def.affixes) assert.equal(AFFIXES[k].family, fam);
+  // an affix's home family always has it; the Ossuary Host also kept the necromancer's dead's Risen and siege habits
+  for (const [fam, def] of Object.entries(FAMILIES)) for (const k of def.affixes) assert.ok(AFFIXES[k].family === fam || (fam === "host" && FAMILIES.necro.affixes.includes(k)), `${k} in ${fam}`);
+  for (const k of AFFIX_KEYS) assert.ok(FAMILIES[AFFIXES[k].family].affixes.includes(k), `${k} is in its home family`);
   for (const k of AFFIX_KEYS) assert.ok(Object.values(FAMILIES).some((f) => f.affixes.includes(k)), `${k} is used`);
   for (const kind of Object.keys(FAMILY_OF) as MobKind[]) assert.ok(MOBS[kind], kind);
   const a: AffixKey[] = ["siege", "risen"];
@@ -215,6 +233,21 @@ test("champions on the server: zone spawns, 2.5x HP, the rune, and every affix a
       room.state.mobs.forEach((o: any, k: string) => { if (k.startsWith("c") && o.kind === "bandit" && o.weapon === "cutthroat" && !o.champion && Math.hypot(o.x - m.x, o.y - m.y) < 80) cut++; });
       assert.ok(cut >= AFFIX_FX.gang.count, `${cut} cutthroats`);
       void id; m.dead = true;
+    }
+    // Barrow-Called: at half health two bone hounds claw up out of the earth (once)
+    {
+      const { id, m } = champ("wight", ["barrow"]);
+      const hounds = () => { let n = 0; room.state.mobs.forEach((o: any) => { if (o.kind === "bonehound" && o.zone < 0 && !o.champion && !o.dead && o.target === pid && Math.hypot(o.x - m.x, o.y - m.y) < 80) n++; }); return n; };
+      const h0 = hounds();
+      room.hitTarget(pid, id, Math.ceil(m.maxHp * 0.3), [0, 0]);
+      assert.ok(!m.champ.barrowed, "not yet above half health");
+      room.hitTarget(pid, id, Math.ceil(m.maxHp * 0.25), [0, 0]);
+      assert.ok(m.champ.barrowed, "called at half health");
+      assert.equal(hounds() - h0, AFFIX_FX.barrow.count, "two bone hounds");
+      assert.ok(await until(() => ev.some((e) => e.ev === "barrowcall" && e.id === id)), "the call is shown");
+      room.hitTarget(pid, id, 1, [0, 0]);
+      assert.equal(hounds() - h0, AFFIX_FX.barrow.count, "only once");
+      m.dead = true;
     }
     // Siegewright: a ballista goes up and shoots
     {
