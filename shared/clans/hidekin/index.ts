@@ -3,31 +3,66 @@ import { CLAN_PLUGIN_API, kit, type ClanPlugin, type CouncilBriefing, type Counc
 
 /** A target held by the clan we counter is worth this share of the best doctrine score or more: dig there first. */
 const PREY_SHARE = 0.8;
+/** A foe's siege on our land lands within this many ticks (the whole warning): dig back under that foe ... */
+const BITE_TICKS = 6;
+/** ... at its best land that digs at least this share of the best doctrine score. */
+const BITE_SHARE = 0.35;
 
 /*
  * The Hide-Mother speaks, 2026-11-19, version 2:
  * The Wardens build their walls high and forget the ground beneath them. When their land is nearly as good a dig as
  * the best one, my children go under the Wardens first. Walls do not stop teeth that come from below.
  */
+/*
+ * The Hide-Mother speaks, 2026-12-24, version 3:
+ * When a foe stamps on our roof and its siege is due to fall, we do not wait in the dark for it. My children come
+ * up behind the besieger, under its own land, and bite its feet. Our prey still comes first.
+ */
 function council(b: CouncilBriefing): CouncilOrders {
   const o = kit.scriptedCouncil(b);
   if (!o.targets.length || !b.targets.length) return o;
   const best = Math.max(...b.targets.map((t) => t.doctrineScore));
   if (!(best > 0)) return o;
+  return huntPrey(b, o, best) ?? biteFeet(b, o, best);
+}
+
+/** Version 2: the countered clan's best land goes first when it digs nearly as well. Null when no prey is close. */
+function huntPrey(b: CouncilBriefing, o: CouncilOrders, best: number): CouncilOrders | null {
   // the clan we counter, close enough to the doctrine's best: its best land goes first
   const prey = b.targets
     .filter((t) => t.owner === b.counters && t.doctrineScore >= best * PREY_SHARE)
     .sort((x, y) => y.doctrineScore - x.doctrineScore || x.id - y.id)[0];
-  if (!prey || o.targets[0] === prey.id) return o;
+  if (!prey) return null;
+  if (o.targets[0] === prey.id) return o;
   const targets = [prey.id, ...o.targets.filter((t) => t !== prey.id)].slice(0, kit.limits.maxTargets);
   const proclamation = `Dig under ${prey.name}, my children. Their walls do not reach below.`.slice(0, kit.limits.proclamationMax);
   const rationale = `Tunnel: ${prey.name} is held by our prey (${b.counters}, Control ${prey.control}) and digs nearly as well as the best; go under them first.`.slice(0, kit.limits.rationaleMax);
   return { ...o, targets, stance: "attack", proclamation, rationale };
 }
 
+/** Version 3: a foe's siege on our land lands soon: dig back under that besieger's best land first. */
+function biteFeet(b: CouncilBriefing, o: CouncilOrders, best: number): CouncilOrders {
+  // the foe siege on Hide-Kin land due soonest (then the lowest id)
+  let near: { name: string; by: string; inTicks: number; id: number } | undefined;
+  for (const s of b.sieges) {
+    if (s.owner !== b.clan || s.by === b.clan || s.inTicks > BITE_TICKS) continue;
+    if (!near || s.inTicks < near.inTicks || (s.inTicks === near.inTicks && s.id < near.id)) near = s;
+  }
+  if (!near) return o;
+  const foe = near.by;
+  const back = b.targets
+    .filter((t) => t.owner === foe && t.doctrineScore >= best * BITE_SHARE)
+    .sort((x, y) => y.doctrineScore - x.doctrineScore || x.id - y.id)[0];
+  if (!back || o.targets[0] === back.id) return o;
+  const targets = [back.id, ...o.targets.filter((t) => t !== back.id)].slice(0, kit.limits.maxTargets);
+  const proclamation = `They stamp on our roof at ${near.name}. Bite their feet at ${back.name}.`.slice(0, kit.limits.proclamationMax);
+  const rationale = `Tunnel: ${foe} besiege ${near.name} within ${near.inTicks} ticks; we come up behind them under ${back.name}.`.slice(0, kit.limits.rationaleMax);
+  return { ...o, targets, stance: "attack", proclamation, rationale };
+}
+
 export const plugin: ClanPlugin = {
   api: CLAN_PLUGIN_API,
   clan: "hidekin",
-  version: "2",
+  version: "3",
   council,
 };
