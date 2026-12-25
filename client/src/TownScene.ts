@@ -21,7 +21,7 @@ import { respecCost } from "../../shared/upkeep";
 import { ESSENCE, isSummonKind } from "../../shared/summons";
 import { FEAST, FEAST_MAX, feastLines, type Family } from "../../shared/devour";
 import { moveStep } from "../../shared/movement";
-import { SPAWN_ZONES, zoneAt } from "../../shared/spawns";
+import { SPAWN_ZONES, zoneAt, zoneLevelsAt } from "../../shared/spawns";
 import { musicCombat, setMusicZone } from "./music";
 import { CityLayer } from "./capitals";
 import { CLANS, type ClanKey } from "../../shared/war/clans";
@@ -34,7 +34,7 @@ import { MATERIALS } from "../../shared/lute";
 import { MAT_COLOR, matTexture, matTip } from "./matArt";
 import { SoundCues } from "./soundCues";
 import { MonsterBar } from "./monsterBar";
-import { isMineOrGroup, monsterInfo, showWorldBar } from "./monsterInfo";
+import { isMineOrGroup, levelTone, monsterInfo, showWorldBar, TONE_COLOR, TONE_WORD } from "./monsterInfo";
 import { placeFloat, type FloatBox } from "./floatLanes";
 import { CHORD_NAMES, MODE_COLOR, hasSongShield } from "./songTables";
 
@@ -3453,14 +3453,22 @@ export class TownScene extends Phaser.Scene {
     document.getElementById("landline")!.textContent = txt;
   }
 
-  private showArea(name: string) {
+  /**
+   * The area banner: its name, then the monster levels met here coloured by how they compare to my level (grey easy,
+   * white even, orange tough, red deadly; the same colours as a monster's name plate) with a danger word.
+   */
+  private showArea(name: string, at: { x: number; y: number }, myLevel: number) {
     if (name === this.areaName) return;
     this.areaName = name;
     document.getElementById("location")!.textContent = name;
     const el = document.getElementById("area")!;
     const z = SPAWN_ZONES.find((sz) => sz.name === name);
     el.replaceChildren(pixelText(name, "#fff0b8", 13, 3));
-    if (z) el.appendChild(pixelText(`Lv ${z.levels[0]}-${z.levels[1]}`, "#ffb070", 11, 2));
+    if (z) {
+      const [lo, hi] = zoneLevelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
+      const tone = levelTone(lo, myLevel), word = TONE_WORD[tone];
+      el.appendChild(pixelText(`Lv ${lo}-${hi}${word ? ` · ${word}` : ""}`, tone === "even" ? "#ffb070" : TONE_COLOR[tone], 11, 2));
+    }
     el.classList.add("show");
     clearTimeout(this.areaTimer);
     this.areaTimer = window.setTimeout(() => el.classList.remove("show"), 2500);
@@ -3869,7 +3877,7 @@ export class TownScene extends Phaser.Scene {
     if (online !== this.onlineShown) { this.onlineShown = online; document.getElementById("onlinecount")!.textContent = String(online); }
     this.dial?.draw(now);
     this.tide?.update(meEnt?.sprite.x, meEnt?.sprite.y);
-    if (meEnt) this.showArea(areaAt(meEnt.sprite.x, meEnt.sprite.y));
+    if (meEnt) this.showArea(areaAt(meEnt.sprite.x, meEnt.sprite.y), meEnt.sprite, (meEnt.state?.level as number | undefined) ?? 1);
     this.signPanel.update(meEnt?.sprite);
     if (this.chests) {
       // lair chest id -> living guardians (counted a few times a second: walking all monsters every frame is wasteful)
