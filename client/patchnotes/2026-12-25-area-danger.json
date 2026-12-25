@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-25",
+  "pr": 606,
+  "title": "Know how dangerous a place is",
+  "changes": [
+    "When you walk into a new area, its monster levels under the name are now coloured for your hero: grey Easy, white for a fair fight, orange Tough, red Deadly.",
+    "In the big wild lands (Whispering Woods, the Sunscar, the Moors, the Badlands, the Sinkholes) the banner shows the levels where you stand, not the whole land's range."
+  ]
+}

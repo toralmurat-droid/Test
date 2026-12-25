@@ -382,11 +382,15 @@ export function zoneAt(tx: number, ty: number): SpawnZone | undefined {
   return SPAWN_ZONES.find((z) => inRect(z, tx, ty) && !(z.wild && claimedByArea(z.name, tx, ty)));
 }
 
-/** Level range shown for a zone at a tile: wild zones show the local range. */
+/**
+ * Level range shown for a zone at a tile (the area banner): a wild zone's band spans its whole land (the Whispering
+ * Woods Lv 1-25), so there it is the local band its spawns use at that spot, kept inside the zone's own range.
+ */
 export function levelsAt(z: SpawnZone, tx: number, ty: number): [number, number] {
   if (!z.wild) return z.levels;
   const l = baseLevelAt(tx, ty), L = levelFns(tx, ty);
-  return [L.mob(l), L.mob(l + 2)];
+  const lo = Math.max(z.levels[0], Math.min(z.levels[1], L.mob(l)));
+  return [lo, Math.max(lo, Math.min(z.levels[1], L.mob(l + 2)))];
 }
 
 /**

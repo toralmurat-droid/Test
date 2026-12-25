@@ -26,6 +26,9 @@ export function levelTone(mobLv: number, myLv: number): LevelTone {
   return d >= 3 ? "deadly" : d >= 1 ? "tough" : d >= -2 ? "even" : "trivial";
 }
 
+/** The danger word the area banner puts after a zone's levels (none when the zone is even for me). */
+export const TONE_WORD: Record<LevelTone, string> = { trivial: "Easy", even: "", tough: "Tough", deadly: "Deadly" };
+
 /** The fields of a monster this reads (Mob / MobState). */
 export interface MobLike {
   kind: string; level?: number; hp?: number; maxHp?: number; title?: string; champion?: number; forge?: string; owner?: string; weapon?: string;
