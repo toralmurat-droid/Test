@@ -1,5 +1,6 @@
 {
   "date": "2026-12-25",
+  "pr": 606,
   "title": "Know how dangerous a place is",
   "changes": [
     "When you walk into a new area, its monster levels under the name are now coloured for your hero: grey Easy, white for a fair fight, orange Tough, red Deadly.",

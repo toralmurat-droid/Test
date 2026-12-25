@@ -33,7 +33,7 @@ Gullet Worms, Crown crows and magi joining a family.
 
 ## Runs
 
-- 2026-12-25 (Friday): UI/QoL + world readability. Area banner danger colours: the "Lv a-b" line under an area's name is coloured by the hero's level (grey Easy, white even, orange Tough, red Deadly, same tones as monster name plates) and wild lands show the local band where you stand (shared/spawns.ts levelsAt). Wrote "Next major".
+- 2026-12-25 (Friday): UI/QoL + world readability. Area banner danger colours: the "Lv a-b" line under an area's name is coloured by the hero's level (grey Easy, white even, orange Tough, red Deadly, same tones as monster name plates) and wild lands show the local band where you stand (shared/spawns.ts levelsAt), PR #606. Wrote "Next major".
 - 2026-12-24 (Thursday): monsters/mechanics. Ossuary Host champion family (Act 3 moors: wight, legionary, mistwraith, bonehound, now boghag too) with a new affix Barrow-Called (two bone hounds at half health; shared/champions.ts AFFIX_FX.barrow, server/champions.ts hurt, championFx barrowcall/barrow); pickAffixes handles a 3-affix pool; forge affixCost barrow 0.6.
 - 2026-12-23 (Wednesday): quests/progression. Deep dungeon titles: finishing the Hollow Abbot (Lantern Crypt) gives Choirbreaker, the Last Water-King (Undercity) gives Wellbane (shared/cosmetics.ts DUNGEON_TITLES keyed by quest id, server/titles.ts questTitle; past clears get them on load); ACCOUNT_API 6 (backlog item done).
 - 2026-12-22 (Tuesday): UI/QoL + onboarding. F1 opens the Controls list from anywhere (keymode.ts FIXED_KEYS.controls, shown in the list and the Esc menu); First Steps hints and Rowan's farewell mention F1 (backlog item done), PR #600.
