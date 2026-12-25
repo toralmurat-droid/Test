@@ -261,3 +261,4 @@ POSTED 2026-12-24 17:26: reels/2026-12-24-lute-fight (type: characters) https://
 - Spot notes: Cinnabar Pits x166-191 rows 881-899 = Redfang bandits + clan troopers fighting (no Tide/Lance there); open badlands x184-200 rows 900-920 = vultures/rattlers/warhounds, troopers rare. Solid tiles: (194,909), (184,894), (183,896). Probe script: Playwright + /max + /goto, list entities within 11 tiles.
 - Test: exploration (weakest type, 67 views) with a never-shown biome + live fights, to check the novelty lesson.
 - Next: Sat 12-26 war report (max 4 words per shot); Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel (gameplay or community).
+POSTED 2026-12-25 17:22: reels/2026-12-25-red-badlands (type: exploration) https://www.instagram.com/reel/DhYMfcgKR8s/
