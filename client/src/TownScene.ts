@@ -21,7 +21,7 @@ import { respecCost } from "../../shared/upkeep";
 import { ESSENCE, isSummonKind } from "../../shared/summons";
 import { FEAST, FEAST_MAX, feastLines, type Family } from "../../shared/devour";
 import { moveStep } from "../../shared/movement";
-import { SPAWN_ZONES, zoneAt, zoneLevelsAt } from "../../shared/spawns";
+import { SPAWN_ZONES, levelsAt, zoneAt } from "../../shared/spawns";
 import { musicCombat, setMusicZone } from "./music";
 import { CityLayer } from "./capitals";
 import { CLANS, type ClanKey } from "../../shared/war/clans";
@@ -3465,9 +3465,9 @@ export class TownScene extends Phaser.Scene {
     const z = SPAWN_ZONES.find((sz) => sz.name === name);
     el.replaceChildren(pixelText(name, "#fff0b8", 13, 3));
     if (z) {
-      const [lo, hi] = zoneLevelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
+      const [lo, hi] = levelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
       const tone = levelTone(lo, myLevel), word = TONE_WORD[tone];
-      el.appendChild(pixelText(`Lv ${lo}-${hi}${word ? ` · ${word}` : ""}`, tone === "even" ? "#ffb070" : TONE_COLOR[tone], 11, 2));
+      el.appendChild(pixelText(`Lv ${lo}-${hi}${word ? ` · ${word}` : ""}`, TONE_COLOR[tone], 11, 2));
     }
     el.classList.add("show");
     clearTimeout(this.areaTimer);

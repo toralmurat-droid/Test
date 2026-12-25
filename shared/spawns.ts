@@ -337,18 +337,6 @@ export const SPAWN_ZONES: SpawnZone[] = ZONE_MOBS.flatMap((z) => {
   return [{ ...z, ...r, mobs, levels, respawnMs: Math.max(800, Math.round(z.respawnMs / f)) }];
 });
 
-/**
- * Monster levels a hero meets at tile (tx, ty) of a zone, for the area banner. A wild zone's band spans its whole land
- * (the Whispering Woods Lv 1-25), so there it is the local band its spawns use at that spot (baseLevelAt, held to the act's
- * ceiling like the spawns); a named zone keeps its own levels.
- */
-export function zoneLevelsAt(z: SpawnZone, tx: number, ty: number): [number, number] {
-  if (!z.wild) return z.levels;
-  const L = levelFns(tx, ty), b = baseLevelAt(tx, ty);
-  const lo = Math.max(z.levels[0], Math.min(z.levels[1], L.mob(b)));
-  return [lo, Math.max(lo, Math.min(z.levels[1], L.mob(b + 2)))];
-}
-
 export function zoneCap(z: SpawnZone): number {
   return Object.values(z.mobs).reduce((a, b) => a + (b ?? 0), 0);
 }
@@ -394,11 +382,15 @@ export function zoneAt(tx: number, ty: number): SpawnZone | undefined {
   return SPAWN_ZONES.find((z) => inRect(z, tx, ty) && !(z.wild && claimedByArea(z.name, tx, ty)));
 }
 
-/** Level range shown for a zone at a tile: wild zones show the local range. */
+/**
+ * Level range shown for a zone at a tile (the area banner): a wild zone's band spans its whole land (the Whispering
+ * Woods Lv 1-25), so there it is the local band its spawns use at that spot, kept inside the zone's own range.
+ */
 export function levelsAt(z: SpawnZone, tx: number, ty: number): [number, number] {
   if (!z.wild) return z.levels;
   const l = baseLevelAt(tx, ty), L = levelFns(tx, ty);
-  return [L.mob(l), L.mob(l + 2)];
+  const lo = Math.max(z.levels[0], Math.min(z.levels[1], L.mob(l)));
+  return [lo, Math.max(lo, Math.min(z.levels[1], L.mob(l + 2)))];
 }
 
 /**
