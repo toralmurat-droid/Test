@@ -1,0 +1,153 @@
+{
+ "caption": "west of the first village, through the Red Pass, Pixel Town Brawl turns into the Red Badlands: red canyons, vultures overhead, rattlers under the rocks, and the Redfang raiders' camps in the pits \ud83c\udf35 the home of the bandits from the woods. safer with a party.\n\nwould you go through the pass?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame #westerngame",
+ "music": "sand-and-steel.mp3",
+ "musicStart": 49.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    190,
+    904
+   ],
+   "route": [
+    [
+     194,
+     908
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 150,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "the bandits had to\ncome from somewhere"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     193,
+     908
+    ],
+    [
+     190,
+     912
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 200,
+     "aim": "mob"
+    }
+   ],
+   "text": "past the Red Pass,\nthe land turns red"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    184,
+    910
+   ],
+   "route": [
+    [
+     188,
+     916
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 400,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1500,
+     "aim": "mob"
+    }
+   ],
+   "text": "vultures circle,\nrattlers wait in the rocks"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    184,
+    900
+   ],
+   "route": [
+    [
+     184,
+     895
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 700,
+     "aim": "mob"
+    }
+   ],
+   "text": "Redfang raiders\nhold the pits"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    186,
+    906
+   ],
+   "route": [
+    [
+     192,
+     908
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "bring a party\n\nRed Badlands\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}

@@ -1,5 +1,14 @@
 # Promotion journal
 
+## WEEKLY REPORT Fri 2026-12-25 (week 3, 7 posts)
+- Posts (views / avg watch / likes / shares, 12-25 17:09 Zurich): war-report (Sat) 115 / 2.6 s / 1 / 0; vote #1 giant-battle (Sun eve) 116 / 3.9 s / 3 / 1 (0 votes);
+  outlaw-run (gameplay, Mon) 116 / 3.5 s / 1 / 0; sphinx-drop (mobs, Tue) 113 / 3.4 s / 2 / 0; clan-muster (updates, Wed) 116 / 2.3 s / 2 / 0;
+  lute-fight (characters, Thu, 24 h) 175 / 4.7 s / 2 / 1; red-badlands (exploration, Fri, just posted).
+- Followers: 4 (+1 this week). 0 comments on all 17 posts.
+- Best: lute-fight (a class never shown before, plain visual hook): 175 views, best since buried-guards. Worst: clan-muster (2.3 s, text about systems).
+- Pattern: 'part 2' sequels and text-heavy reels stay at ~115; the two posts that beat the pool both showed something NEW on screen (first desert fight, first bard). Novelty of what's on screen beats type.
+- Next tests: (1) more first-time-on-camera content (Red Badlands today, then Moors, Sinkholes, Crown, unseen classes/bosses); (2) shorter text, max 4 words per shot; (3) a post at 12:00 Zurich; (4) vote #2 only after Murat confirms the options (Instagram votes got 0, consider the in-game idea box instead).
+
 ## WEEKLY REPORT Fri 2026-12-18 (week 2, 7 posts)
 - Posts (views / avg watch / likes / shares / saves, 12-18 17:09 Zurich): buried-guards (mobs, Sat) 448 / 4.9 s / 8 / 2 / 2;
   clan-war (community, Sun) 157 / 3.4 s / 1 / 1 / 0; summoner-void (characters, Mon) 125 / 2.4 s / 2 / 0 / 1;
@@ -241,3 +250,14 @@ POSTED 2026-12-23 17:21: reels/2026-12-23-clan-muster (type: updates) https://ww
 - Test: characters type with a class never shown and a plain visual hook (no skill names on screen), on the breakout location. Caption question 'would you play the bard?'.
 - Next: Fri 12-25 weekly report + gameplay or community; Sat war report; Sun vote #2 (options to confirm with Murat first; vote #1 got 0 votes, so consider a vote in-game instead).
 POSTED 2026-12-24 17:26: reels/2026-12-24-lute-fight (type: characters) https://www.instagram.com/reel/DhVoKClNJpL/
+
+## STATS 2026-12-25 (17:09 Zurich)
+- lute-fight (characters, 24 h): 175 views / 152 reach, avg watch 4.7 s, 2 likes, 1 share: best post since buried-guards and the best characters reel by far (2.5-3.8 s before).
+- clan-muster (updates, 48 h): 116 / 2.3 s, 2 likes (flat). sphinx-drop 113, outlaw-run 116, vote #1 116. Followers 4, 17 posts, 0 comments.
+- Lesson: a class never seen before with a plain visual hook (no skill names) lifted characters from worst to 2nd-best type. Novelty on screen wins. Views by type (best post): mobs 450 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130 > vote 116 > war report 115 > intro 98 > exploration 67.
+
+## 2026-12-25 red-badlands (type: exploration, first time the Red Badlands are on camera)
+- Red Badlands near the Hanging Arches / Cinnabar Pits (x184-194, rows 900-916, day): vampire vs vultures, rattlers, warhounds, walking toward the Cinnabar Pits where clan troopers fight Redfang firebrands/crossbowmen; hook 'the bandits had to come from somewhere' -> 'past the Red Pass, the land turns red' -> 'vultures circle, rattlers wait in the rocks' -> 'Redfang raiders hold the pits' -> 'bring a party'; Sand and Steel from 49.6 s; 5 cuts, 11.4 s.
+- Spot notes: Cinnabar Pits x166-191 rows 881-899 = Redfang bandits + clan troopers fighting (no Tide/Lance there); open badlands x184-200 rows 900-920 = vultures/rattlers/warhounds, troopers rare. Solid tiles: (194,909), (184,894), (183,896). Probe script: Playwright + /max + /goto, list entities within 11 tiles.
+- Test: exploration (weakest type, 67 views) with a never-shown biome + live fights, to check the novelty lesson.
+- Next: Sat 12-26 war report (max 4 words per shot); Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel (gameplay or community).
