@@ -1,0 +1,19 @@
+{
+ "caption": "war report from the Riven Marches: the Hide-Kin of Mawdeep came out of the sinkholes, took Saltwind Coast, and now Saltmere and Furrowby answer to them. Cinder Scar changed hands 6 times in a day between the Ossuary Host and the Wardens, who still hold the most land. five AI clans fight day and night, players swear to a side and tip it ⚔️\n\nwho takes Saltmere back?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #clanwar #pixelgame #rpg",
+ "music": "pale-marshals-march.mp3",
+ "musicStart": 26.8,
+ "shots": [
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[196,22],"route":[[204,22]],"ms":2200,
+   "casts":[{"id":"v_bats","at":400,"aim":"mob"}],"text":"a village fell\nthis week"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[160,184],"route":[[171,184]],"ms":2400,
+   "text":"Saltmere bows to\nthe Hide-Kin"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[266,74],"route":[[272,74]],"ms":2200,
+   "casts":[{"id":"v_bats","at":500,"aim":"mob"}],"text":"Cinder Scar flipped\n6 times"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[197,22],"route":[[203,22]],"ms":2200,
+   "casts":[{"id":"v_bats","at":400,"aim":"mob"},{"id":"attack","at":1300,"aim":"mob"}],"text":"the Wardens still\nhold the most"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[162,191],"route":[[174,191]],"ms":2200,
+   "text":"who takes Saltmere\nback?"},
+  {"cls":"vampire","time":"day","grade":false,"zoom":3,"textStyle":"voice","goto":[199,22],"route":[[204,22]],"ms":2200,
+   "casts":[{"id":"v_bats","at":500,"aim":"mob"}],"text":"Riven Marches\nplay.fmtpa.ch","textAt":"center"}
+ ]
+}

@@ -262,3 +262,15 @@ POSTED 2026-12-24 17:26: reels/2026-12-24-lute-fight (type: characters) https://
 - Test: exploration (weakest type, 67 views) with a never-shown biome + live fights, to check the novelty lesson.
 - Next: Sat 12-26 war report (max 4 words per shot); Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel (gameplay or community).
 POSTED 2026-12-25 17:22: reels/2026-12-25-red-badlands (type: exploration) https://www.instagram.com/reel/DhYMfcgKR8s/
+
+## STATS 2026-12-26 (17:09 Zurich)
+- red-badlands (exploration, 24 h): 202 views / 176 reach, avg watch 3.7 s, 4 likes, 1 save: 2nd best post ever, exploration jumps from worst (67) to 2nd.
+- lute-fight (characters, 48 h): 175 / 4.7 s, 2 likes, 1 share (flat after day 1). clan-muster 116 / 2.3 s. Followers 4, 18 posts, 0 comments.
+- Lesson: novelty confirmed a third time: first-time-on-camera biomes/classes beat type (red-badlands 202, lute-fight 175 vs ~115 pool). Keep showing unseen places: Moors, Sinkholes, Crown, Saltmere. Views by type (best post): mobs 450 > exploration 202 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130 > vote 116 > war report 115 > intro 98.
+
+## 2026-12-26 saltmere-falls (Saturday war report #2)
+- Facts from play.fmtpa.ch/war.json (log ticks 5888-6024, ~last day): Hide-Kin took Saltwind Coast from the Wardens, Saltmere + Furrowby submitted to them; Cinder Scar flipped 6 times (Host <-> Wardens); Sunken Courts swapped Host/Hide-Kin 5 times; territories held: Wardens 23, Host 15, Redfang 13, Hide-Kin 13, Veiled 8 (Veiled crowned).
+- Shape: battle frame 1 'a village fell this week' -> Saltmere street (first time on camera) 'Saltmere bows to the Hide-Kin' -> Cinder Scar -> Thornwood Wardens -> Saltmere 'who takes Saltmere back?' -> end card. Max 4 words per line (text-heavy war-report #1 had 2.6 s watch). Pale Marshal's March 26.8 s.
+- Test: war report built around one story (a village changing hands) + a never-shown place, vs last week's list of facts.
+- Take 1 dropped: the Saltmere street shot (x144-156 row 184) had a Warden banner (local test world) right under 'Saltmere bows to the Hide-Kin'. Take 2 films x160-171 row 184 (village edge, no banner) and row 191 (woods south of the village). Saltmere banners stand at (148,182) and (152,182): keep them out of frame. 13.4 s.
+- Next: Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel with an unseen place (Moors or Sinkholes; gameplay or community type).
