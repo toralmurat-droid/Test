@@ -274,3 +274,4 @@ POSTED 2026-12-25 17:22: reels/2026-12-25-red-badlands (type: exploration) https
 - Test: war report built around one story (a village changing hands) + a never-shown place, vs last week's list of facts.
 - Take 1 dropped: the Saltmere street shot (x144-156 row 184) had a Warden banner (local test world) right under 'Saltmere bows to the Hide-Kin'. Take 2 films x160-171 row 184 (village edge, no banner) and row 191 (woods south of the village). Saltmere banners stand at (148,182) and (152,182): keep them out of frame. 13.4 s.
 - Next: Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel with an unseen place (Moors or Sinkholes; gameplay or community type).
+POSTED 2026-12-26 17:26: reels/2026-12-26-saltmere-falls (war report #2) https://www.instagram.com/reel/DhaxyqWKI34/
