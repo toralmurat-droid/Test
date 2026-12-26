@@ -34,7 +34,8 @@ import { MATERIALS } from "../../shared/lute";
 import { MAT_COLOR, matTexture, matTip } from "./matArt";
 import { SoundCues } from "./soundCues";
 import { MonsterBar } from "./monsterBar";
-import { isMineOrGroup, levelTone, monsterInfo, showWorldBar, TONE_COLOR, TONE_WORD } from "./monsterInfo";
+import { isMineOrGroup, levelTone, monsterInfo, showWorldBar, TONE_COLOR, TONE_WORD, type LevelTone } from "./monsterInfo";
+import { AREA_DEPTH, depthChange, type DepthState } from "./areaDepth";
 import { placeFloat, type FloatBox } from "./floatLanes";
 import { CHORD_NAMES, MODE_COLOR, hasSongShield } from "./songTables";
 
@@ -3455,19 +3456,39 @@ export class TownScene extends Phaser.Scene {
 
   /**
    * The area banner: its name, then the monster levels met here coloured by how they compare to my level (grey easy,
-   * white even, orange tough, red deadly; the same colours as a monster's name plate) with a danger word.
+   * white even, orange tough, red deadly; the same colours as a monster's name plate) with a danger word. In a wild
+   * land it comes back when walking deeper (or back out) changes that colour (areaDepth.ts).
    */
   private showArea(name: string, at: { x: number; y: number }, myLevel: number) {
-    if (name === this.areaName) return;
+    const now = Date.now();
+    if (name === this.areaName) {
+      if (now < this.depthAt) return;
+      this.depthAt = now + AREA_DEPTH.checkMs;
+      const z = SPAWN_ZONES.find((sz) => sz.name === name);
+      if (!z?.wild) return;
+      const [lo, hi] = levelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
+      const tone = levelTone(lo, myLevel), dir = depthChange(this.depth, name, tone, myLevel, now);
+      if (dir) this.paintArea(name, lo, hi, tone, myLevel, now, dir === "deeper" ? "Deeper" : "");
+      return;
+    }
     this.areaName = name;
     document.getElementById("location")!.textContent = name;
-    const el = document.getElementById("area")!;
     const z = SPAWN_ZONES.find((sz) => sz.name === name);
+    if (!z) { this.depth = { name, tone: "even", level: myLevel, shownAt: now }; this.paintArea(name, 0, 0, "even", myLevel, now); return; }
+    const [lo, hi] = levelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
+    this.paintArea(name, lo, hi, levelTone(lo, myLevel), myLevel, now);
+  }
+
+  private depth: DepthState = { name: "", tone: "even", level: 0, shownAt: 0 };
+  private depthAt = 0;
+  /** Show the banner (hi 0 = a place without monsters: the name alone) and remember what it said. */
+  private paintArea(name: string, lo: number, hi: number, tone: LevelTone, myLevel: number, now: number, lead = "") {
+    this.depth = { name, tone, level: myLevel, shownAt: now };
+    const el = document.getElementById("area")!;
     el.replaceChildren(pixelText(name, "#fff0b8", 13, 3));
-    if (z) {
-      const [lo, hi] = levelsAt(z, Math.floor(at.x / TILE), Math.floor(at.y / TILE));
-      const tone = levelTone(lo, myLevel), word = TONE_WORD[tone];
-      el.appendChild(pixelText(`Lv ${lo}-${hi}${word ? ` · ${word}` : ""}`, TONE_COLOR[tone], 11, 2));
+    if (hi) {
+      const word = TONE_WORD[tone];
+      el.appendChild(pixelText(`${lead ? `${lead} · ` : ""}Lv ${lo}-${hi}${word ? ` · ${word}` : ""}`, TONE_COLOR[tone], 11, 2));
     }
     el.classList.add("show");
     clearTimeout(this.areaTimer);

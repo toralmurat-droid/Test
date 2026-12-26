@@ -27,12 +27,12 @@ Gullet Worms, Crown crows and magi joining a family.
 ## Backlog
 
 - Titles could also come from elite/champion streaks.
-- Area banner: wild lands could refresh the level line as you walk deeper (it only shows on entering an area).
 - Act 6 Crown court and the crows/magi, Badlands vultures, Gullet Worms still never come as champions (own family + affix still to come).
 - Quest concepts leftovers (docs/quest-concepts-progress.md "Open for a later session"): titles only from Rumours/Apprentice; rumour ambusher farm rate in parties.
 
 ## Runs
 
+- 2026-12-26 (Saturday): map/world readability (finishes Friday's backlog item). In wild lands the area banner comes back when walking deeper or back out changes its danger colour for the hero ("Deeper · Lv a-b · Tough"), at most every 20 s, never on a level-up alone (client/src/areaDepth.ts, TownScene showArea/paintArea), PR #607.
 - 2026-12-25 (Friday): UI/QoL + world readability. Area banner danger colours: the "Lv a-b" line under an area's name is coloured by the hero's level (grey Easy, white even, orange Tough, red Deadly, same tones as monster name plates) and wild lands show the local band where you stand (shared/spawns.ts levelsAt), PR #606. Wrote "Next major".
 - 2026-12-24 (Thursday): monsters/mechanics. Ossuary Host champion family (Act 3 moors: wight, legionary, mistwraith, bonehound, now boghag too) with a new affix Barrow-Called (two bone hounds at half health; shared/champions.ts AFFIX_FX.barrow, server/champions.ts hurt, championFx barrowcall/barrow); pickAffixes handles a 3-affix pool; forge affixCost barrow 0.6.
 - 2026-12-23 (Wednesday): quests/progression. Deep dungeon titles: finishing the Hollow Abbot (Lantern Crypt) gives Choirbreaker, the Last Water-King (Undercity) gives Wellbane (shared/cosmetics.ts DUNGEON_TITLES keyed by quest id, server/titles.ts questTitle; past clears get them on load); ACCOUNT_API 6 (backlog item done).
