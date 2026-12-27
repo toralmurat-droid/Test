@@ -29,7 +29,7 @@ import path from "node:path";
 import { Worker } from "node:worker_threads";
 import type { Express, Request } from "express";
 import {
-  defFromRecipe, FORGE, liveWeapons, FORGED_GEAR_RE, forgeLookup, forgedGearId, forgedMobId, parseForgedGearId, parseForgedMobId, validateRecipe,
+  defFromRecipe, FORGE, liveWeapons, FORGED_GEAR_RE, forgeLookup, forgedGearId, forgedMobId, mobPower, parseForgedGearId, parseForgedMobId, validateRecipe,
   type Forged, type ForgedMob, type ForgedWeapon, type ForgeRecipe, type ForgeStatus, type MonsterRecipe, type WeaponRecipe,
 } from "../shared/forge";
 import { FORGE_API, forgeAccess } from "../shared/forgeApi";
@@ -103,7 +103,13 @@ const FORGIVEN = ["over_budget", "affix_family"];
 function savedRecipe(raw: unknown, budget = true): ForgeRecipe | undefined {
   const c = validateRecipe(raw);
   if (c.ok) return c.recipe;
-  return c.errors.every((e) => e.code === "affix_family" || (budget && FORGIVEN.includes(e.code))) ? (raw as ForgeRecipe) : undefined;
+  if (!c.errors.every((e) => e.code === "affix_family" || (budget && FORGIVEN.includes(e.code)))) return undefined;
+  const r = raw as ForgeRecipe;
+  if (r.kind === "monster" && c.errors.some((e) => e.code === "affix_family")) {
+    if (new Set(r.affixes).size !== r.affixes.length) return undefined; // a twice-listed affix hides behind its family error
+    if (!budget && mobPower(r) > FORGE.mobBudget + 1e-9) return undefined; // validateRecipe stopped before the budget
+  }
+  return r;
 }
 function cleanDef(raw: unknown): Forged | undefined {
   if (!raw || typeof raw !== "object") return undefined;

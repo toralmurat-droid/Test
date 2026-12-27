@@ -67,6 +67,11 @@ test("forge save: a forging whose base moved to another champion family keeps it
   assert.deepEqual(s.defs.map((x) => x.id), [d.id], "the live forging still loads");
   assert.equal(s.projects.redfang?.length, 1, "the project in research too");
   assert.ok(!s.lost?.length, "nothing set aside");
+  // still set aside: a twice-listed affix, and a project over the budget
+  const dup = cleanForge({ v: 1, seq: 10, defs: [{ ...defFromRecipe({ ...rec, affixes: ["siege", "siege"] } as MonsterRecipe, 9), status: "active" }], projects: {}, log: [] });
+  assert.equal(dup.defs.length, 0, "no twice-listed affix");
+  const big = cleanForge({ v: 1, seq: 10, defs: [], projects: { redfang: [{ ...project, recipe: { ...project.recipe, hp: 1.6, dmg: 1.4, speed: 1.15 } }] }, log: [] });
+  assert.ok(!big.projects.redfang?.length, "a project over the budget");
 });
 
 test("boot: a missing forge starts empty; a garbage one is kept aside and a new registry begins", async () => {
