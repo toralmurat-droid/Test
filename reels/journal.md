@@ -287,3 +287,4 @@ POSTED 2026-12-26 17:26: reels/2026-12-26-saltmere-falls (war report #2) https:/
 - Take 1 dropped: goto (151,1091) is a solid rock tile, the hero stood stuck for 3 shots. Take 2 had 'it bursts out' but no worm burst on camera (worm pits trigger at 40 px, the hero must stand on (158,1097) or (157,1098)); take 3 rewrote the text to match the footage. No clan troopers at x143-158 rows 1088-1098 (they stand at x132-134 row 1102 and at Rootfall Slopes / Hollowbrook).
 - Test: 4th never-shown biome (novelty lesson) on a gameplay premise; Sunday normal reel (no vote options confirmed).
 - Next: Mon 12-28 mobs or community (not gameplay); unseen places left: Grey Barrow Moors, Crown of the Marches, Ropewell.
+POSTED 2026-12-27 17:37: reels/2026-12-27-pit-teeth (type: gameplay) https://www.instagram.com/reel/DhdXz6hM8CK/
