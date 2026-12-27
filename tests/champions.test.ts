@@ -333,6 +333,10 @@ test("champions on the server: zone spawns, 2.5x HP, the rune, and every affix a
       assert.ok(await until(() => ev.some((e) => e.ev === "gorge" && e.id === id)), "shown");
       m.hp = m.maxHp; room.champs.struck(m, id, pid, Date.now());
       assert.equal(m.hp, m.maxHp, "never past its full life");
+      // a real bite through the room's blow path heals it too
+      m.hp = Math.round(m.maxHp / 2); m.stunUntil = 0; m.x = p.x + 14; m.y = p.y;
+      const g0 = ev.filter((e) => e.ev === "gorge" && e.id === id).length;
+      assert.ok(await until(() => { p.x = m.x - 14; p.y = m.y; return ev.filter((e) => e.ev === "gorge" && e.id === id).length > g0; }, 8000), "a landed bite heals it");
       m.dead = true;
     }
     // Sun-Branded: the third brand flares

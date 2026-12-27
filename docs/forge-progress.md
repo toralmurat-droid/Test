@@ -13,7 +13,7 @@ it can appear. Plan: four PRs.
 ## Owner defaults (2026-11-17), recorded in `FORGE`
 - `researchDays = 1`; `armyCost = 0.1` (a share of the clan's army; used from PR2).
 - Forged monsters only in the clan's own lands for now (`FORGE.mobsIn = "lands"`), not in troops or garrisons.
-- Act 3-6 kinds without a champion family (bog hag, vulture, Gullet Worm, court magus, crown crow) take no affixes.
+- Since 2026-12-27 every regular Act 3-6 kind has a champion family (court magus: Hollow Court; vulture, Gullet Worm, crown crow: carrion-eaters). Saved forgings keep affixes their base's old family allowed (server/forge.ts savedRecipe forgives affix_family).
 - No emails (owner approval pending).
 
 ## PR1: what exists

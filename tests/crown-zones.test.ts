@@ -40,10 +40,11 @@ test("crown monsters: an entry in every per-kind table, the dead and the living 
     const dead = CROWN_DEAD.includes(k);
     assert.equal(RAIDER_SPARES.includes(k), dead, `${k}: Night Raiders ${dead ? "spare" : "hunt"} it`);
     if (!dead) assert.ok(familyOf(k), `${k} can be devoured`);
-    if (!ELITE[k] && dead) assert.equal(FAMILY_OF[k], "necro", `${k}: necro champions`);
+    // the cursed dead come back Risen: the oath-broken knights as the necromancer's dead, the guard and heralds as the Hollow Court
+    if (!ELITE[k] && dead) assert.ok(FAMILY_OF[k] === "necro" || FAMILY_OF[k] === "court", `${k}: Risen champions`);
   }
   assert.ok(ELITE.thronewarden && !BOSS.thronewarden && ELITE.rivenking && BOSS.rivenking);
-  assert.ok(FAMILY_OF.pretender === "redfang" && FAMILY_OF.gildhound === "redfang" && !FAMILY_OF.crowncrow && !FAMILY_OF.courtmagus, "outlaw swords for the pretenders and the poached hunt");
+  assert.ok(FAMILY_OF.pretender === "redfang" && FAMILY_OF.gildhound === "redfang" && FAMILY_OF.crowncrow === "carrion" && FAMILY_OF.courtmagus === "court", "outlaw swords for the pretenders and the poached hunt; the crows eat carrion, the magi are the court");
   assert.ok(!CROWN_KINDS.some((k) => LOOT[k].mats?.some((d) => d.mat === "brass" || d.mat === "tonewood")), "brass and tonewood only from breaking");
   assert.equal(MOB_SHOT_ELEMENT.hollowherald, "cold");
   assert.equal(MOB_SHOT_ELEMENT.courtmagus, "shock");

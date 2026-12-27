@@ -95,12 +95,15 @@ function recipeOf(f: Forged): ForgeRecipe {
 }
 /**
  * A recipe as checked when it was saved: everything must hold except the power budget (a forging that passed its gate
- * stays, even if the budgets are tuned down later).
+ * stays, even if the budgets are tuned down later) and the affix family (a kind that moved to another champion family,
+ * like the Crownguard from the necromancer's dead to the Hollow Court, keeps the affixes it was forged with; any affix
+ * runs on any kind). `budget` false: a project still in research must keep inside the budget.
  */
-function savedRecipe(raw: unknown): ForgeRecipe | undefined {
+const FORGIVEN = ["over_budget", "affix_family"];
+function savedRecipe(raw: unknown, budget = true): ForgeRecipe | undefined {
   const c = validateRecipe(raw);
   if (c.ok) return c.recipe;
-  return c.errors.length === 1 && c.errors[0].code === "over_budget" ? (raw as ForgeRecipe) : undefined;
+  return c.errors.every((e) => e.code === "affix_family" || (budget && FORGIVEN.includes(e.code))) ? (raw as ForgeRecipe) : undefined;
 }
 function cleanDef(raw: unknown): Forged | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -133,10 +136,10 @@ export function cleanForge(raw: unknown): ForgeSave {
       const list = Array.isArray(projects[k]) ? (projects[k] as unknown[]) : [];
       for (const x of list) {
         const p = x as ForgeProject | null;
-        const rec = p && typeof p === "object" ? validateRecipe(p.recipe) : undefined;
-        if (!p || !rec?.ok || rec.recipe.clan !== k || !Number.isInteger(p.seq) || p.seq < 1 || seen.has(p.seq) || !isDay(p.day) || !isDay(p.liveDay)) { if (x) lost.push({ project: k, raw: x }); continue; }
+        const rec = p && typeof p === "object" ? savedRecipe(p.recipe, false) : undefined;
+        if (!p || !rec || rec.clan !== k || !Number.isInteger(p.seq) || p.seq < 1 || seen.has(p.seq) || !isDay(p.day) || !isDay(p.liveDay)) { if (x) lost.push({ project: k, raw: x }); continue; }
         seen.add(p.seq);
-        (s.projects[k] ??= []).push({ seq: p.seq, recipe: rec.recipe, day: p.day, liveDay: p.liveDay, at: isNum(p.at) ? p.at : 0, gate: p.gate === "pass" ? "pass" : "pending" });
+        (s.projects[k] ??= []).push({ seq: p.seq, recipe: rec, day: p.day, liveDay: p.liveDay, at: isNum(p.at) ? p.at : 0, gate: p.gate === "pass" ? "pass" : "pending" });
       }
     }
     s.log = (Array.isArray(r.log) ? r.log : []).filter((e): e is ForgeLogEntry => !!e && typeof e === "object" && isNum((e as ForgeLogEntry).at) && typeof (e as ForgeLogEntry).text === "string")

@@ -48,7 +48,7 @@ test("sinkholes monsters: an entry in every per-kind table, all living, bosses t
     assert.equal(familyOf(k), "beast", `${k} is a beast to devour`);
     assert.ok(!RAIDER_SPARES.includes(k) && !NIGHT_BOSSES.includes(k) && !FACTION[k], `${k} is alive and takes no side`);
     assert.equal(HIDEKIN_KINDS.includes(k), k !== "sinkworm", `${k}: the worms are the only ones not Hide-Kin`);
-    if (!ELITE[k]) assert.equal(!!FAMILY_OF[k], k !== "sinkworm", `${k}: Hide-Stitched champions, never a worm`);
+    if (!ELITE[k]) assert.equal(FAMILY_OF[k], k === "sinkworm" ? "carrion" : "beast", `${k}: Hide-Stitched champions; the worms are carrion-eaters`);
   }
   assert.ok(ELITE.hidechief && !BOSS.hidechief && ELITE.mawfather && BOSS.mawfather);
   assert.ok(SINKHOLES_AI.burrow.delver && SINKHOLES_AI.burrow.mawfather, "the Delvers and the Maw-Father burrow");

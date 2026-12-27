@@ -28,7 +28,7 @@ Act 6, the neutral land in the middle of the Riven Marches (levels 40-50). Plan:
 
 The dead (`CROWN_DEAD`: knights, guards, heralds, the Thronewarden, the King) are spared by the Night Raiders; the
 dead knights, guards and heralds come as the Necromancer's champions (Risen, Siegewright); Pretenders and Gildhounds come as Ringleaders (outlaw swords).
-Crows and magi have no champion family yet.
+Since 2026-12-27 (game master major): the guard, heralds and magi are the Hollow Court champion family (Hollow Verdict + Risen); the crows are carrion-eaters (Gorging) with the vultures and Gullet Worms.
 
 **The Riven King** (`RIVEN_KING`): 1900 HP (x2 as the quest boss), three phases. All fight long his Riven Edge marks a
 lane (0.9 s) and cuts down it. Below 66%: crown shards fall where heroes stand (4 marks, 1.3 s, short stun). Below 33%:
@@ -59,7 +59,7 @@ in-process); the Crown's monsters doze while nobody is there.
 **Open:**
 - Tollcross is still bare ground (no buildings, portal stone, board or shops); the Herald-Marshal stands in its square.
 - The champion share is just above the 90% the champions test asks for (0.901): the next land with monsters that have
-  no champion family will need one (a Crown court family with its own affix is the natural next step).
+  no champion family will need one (the Hollow Court family with its Hollow Verdict affix came on 2026-12-27).
 
 ## PR3: the Crown at war (2026-11-16)
 

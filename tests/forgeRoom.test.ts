@@ -3,7 +3,7 @@
 // switch, retire and revoke on items and online heroes, the "forgeQ" message, and forged ids in saves.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORGE, mobPower, type ForgedMob, type ForgedWeapon, type MonsterRecipe, type WeaponRecipe } from "../shared/forge";
+import { defFromRecipe, FORGE, mobPower, type ForgedMob, type ForgedWeapon, type MonsterRecipe, type WeaponRecipe } from "../shared/forge";
 import { GEAR, gearDef, isGearId, withLevel } from "../shared/gear";
 import { shopWithForged } from "../shared/shops";
 import { SPAWN_ZONES } from "../shared/spawns";
@@ -56,6 +56,17 @@ test("forge save: garbage never throws, unreadable forgings are kept aside, good
   assert.deepEqual(s.defs.map((d) => d.id), [w.id]);
   assert.equal(s.lost?.length, 2, "kept aside, not thrown away");
   assert.equal(s.seq, w.seq);
+});
+
+test("forge save: a forging whose base moved to another champion family keeps its affixes (Crownguard + Siegewright)", () => {
+  _resetForge();
+  const rec: MonsterRecipe = { kind: "monster", clan: "redfang", name: "Siege Warden", base: "crownguard", affixes: ["siege"], hp: 1.2, dmg: 1.1, speed: 1, palette: "bone" };
+  const d = { ...defFromRecipe(rec, 9), status: "active" };
+  const project = { seq: 10, recipe: { ...rec, name: "Siege Herald", base: "hollowherald" }, day: 1, liveDay: 3, at: 0, gate: "pass" };
+  const s = cleanForge({ v: 1, seq: 10, defs: [d], projects: { redfang: [project] }, log: [] });
+  assert.deepEqual(s.defs.map((x) => x.id), [d.id], "the live forging still loads");
+  assert.equal(s.projects.redfang?.length, 1, "the project in research too");
+  assert.ok(!s.lost?.length, "nothing set aside");
 });
 
 test("boot: a missing forge starts empty; a garbage one is kept aside and a new registry begins", async () => {
