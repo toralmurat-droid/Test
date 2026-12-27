@@ -16,7 +16,7 @@ export interface ChampState {
   split: boolean; rose: boolean; shifted: boolean; called: boolean; barrowed: boolean;
   nextPool: number; nextBallista: number; castUntil: number;
   nextBlink: number; goneUntil: number; goneKind: "" | "buried" | "veil";
-  nextAura: number;
+  nextAura: number; nextVerdict: number;
 }
 
 /** The parts of a monster this module touches (TownRoom's Mob). */
@@ -43,12 +43,15 @@ export interface ChampHost {
 }
 
 interface Ballista { key: string; owner: string; x: number; y: number; until: number; nextShot: number }
+/** A Hollow Verdict on its way: strikes the ring at `at`. */
+interface Verdict { owner: string; x: number; y: number; at: number }
 
 /** Beast-folk whose other skin is only a look (gnawkin's other half is a slinger: it keeps its own). */
 const SKIN_SWAP: MobKind[] = ["tuskborn", "silkwretch", "duskwing"];
 
 export class Champions {
   private ballistae: Ballista[] = [];
+  private verdicts: Verdict[] = [];
   private brands = new Map<string, { n: number; until: number }>(); // "champion id:hero id"
   private seq = 0;
   constructor(private host: ChampHost) {}
@@ -72,6 +75,7 @@ export class Champions {
       affixes, split: false, rose: false, shifted: false, called: false, barrowed: false,
       nextPool: 0, nextBallista: 0, castUntil: 0,
       nextBlink: now + (affixes.includes("veil") ? F.veil.firstMs : F.buried.firstMs), goneUntil: 0, goneKind: "", nextAura: 0,
+      nextVerdict: now + F.verdict.firstMs,
     };
     void id;
   }
@@ -88,6 +92,7 @@ export class Champions {
       affixes: [...affixes], split: false, rose: false, shifted: false, called: false, barrowed: false,
       nextPool: 0, nextBallista: 0, castUntil: 0,
       nextBlink: now + (affixes.includes("veil") ? F.veil.firstMs : F.buried.firstMs), goneUntil: 0, goneKind: "", nextAura: 0,
+      nextVerdict: now + F.verdict.firstMs,
     };
   }
 
@@ -146,6 +151,12 @@ export class Champions {
       }
       H.broadcast("champ", { ev: "gang", id, x: Math.round(m.x), y: Math.round(m.y) });
     }
+    if (has("verdict") && now >= c.nextVerdict && dist <= F.verdict.range) {
+      c.nextVerdict = now + F.verdict.everyMs;
+      const v: Verdict = { owner: id, x: t.x, y: t.y, at: now + F.verdict.delayMs };
+      this.verdicts.push(v);
+      H.broadcast("champ", { ev: "verdict", id, x: Math.round(v.x), y: Math.round(v.y), r: F.verdict.radius, ms: F.verdict.delayMs });
+    }
     if (has("siege") && now >= c.nextBallista && dist <= F.siege.range && !this.ballistae.some((b) => b.owner === id)) {
       c.nextBallista = now + F.siege.cooldownMs;
       c.castUntil = now + F.siege.castMs;
@@ -195,6 +206,7 @@ export class Champions {
 
   /** Called once per room tick: ballistae shoot at the nearest hero, and go when their time is up or their builder falls. */
   update(now: number) {
+    if (this.verdicts.length) this.strikeVerdicts(now);
     if (!this.ballistae.length) { if (this.brands.size) this.dropOldBrands(now); return; }
     const H = this.host;
     this.ballistae = this.ballistae.filter((b) => {
@@ -215,6 +227,24 @@ export class Champions {
     });
     if (this.brands.size) this.dropOldBrands(now);
   }
+  /** Hollow Verdicts whose moment came: every hero still in the ring is struck (its judge must still stand). */
+  private strikeVerdicts(now: number) {
+    const H = this.host, r = F.verdict.radius;
+    this.verdicts = this.verdicts.filter((v) => {
+      if (now < v.at) return true;
+      const m = H.mob(v.owner);
+      if (!m || m.dead || !m.champ) return false;
+      const dmg = H.dmg(m, F.verdict.dmgMult);
+      for (const [pid, p] of H.heroes()) {
+        if (p.dead || Math.abs(p.x - v.x) > r || Math.abs(p.y - v.y) > r || Math.hypot(p.x - v.x, p.y - v.y) > r) continue;
+        H.hurtHero(pid, dmg, v.owner, { el: "cold" });
+      }
+      H.broadcast("champ", { ev: "sentence", id: v.owner, x: Math.round(v.x), y: Math.round(v.y), r });
+      return false;
+    });
+  }
+  /** Verdicts waiting to strike (tests). */
+  verdictCount(owner?: string) { return owner ? this.verdicts.filter((v) => v.owner === owner).length : this.verdicts.length; }
   private dropOldBrands(now: number) { for (const [k, v] of this.brands) if (now >= v.until) this.brands.delete(k); }
 
   /** Live ballistae (tests, bench). */
@@ -266,8 +296,13 @@ export class Champions {
     }
   }
 
-  /** It landed a real blow on a hero (not a burn or a puddle). Sun-Branded: the third brand flares. */
+  /** It landed a real blow on a hero (not a burn or a puddle). Sun-Branded: the third brand flares. Gorging: it drinks. */
   struck(m: ChampMob, id: string, pid: string, now: number) {
+    if (m.champ?.affixes.includes("gorge") && !m.dead && m.hp < m.maxHp) {
+      const heal = Math.min(m.maxHp - m.hp, Math.max(1, Math.round(m.maxHp * F.gorge.heal)));
+      m.hp += heal;
+      this.host.broadcast("champ", { ev: "gorge", id, heal });
+    }
     if (!m.champ?.affixes.includes("brand")) return;
     const k = `${id}:${pid}`, b = this.brands.get(k);
     const n = b && now < b.until ? b.n + 1 : 1;
@@ -287,8 +322,9 @@ export class Champions {
     return m.champion ? rollRune(m.level, rnd) : undefined;
   }
 
-  /** It is down for good: its ballista falls with it. */
+  /** It is down for good: its ballista falls with it, its sentences with it. */
   died(_m: ChampMob, id: string) {
+    if (this.verdicts.length) this.verdicts = this.verdicts.filter((v) => v.owner !== id);
     this.ballistae = this.ballistae.filter((b) => {
       if (b.owner !== id) return true;
       this.host.broadcast("champ", { ev: "ballistaend", id: b.key });

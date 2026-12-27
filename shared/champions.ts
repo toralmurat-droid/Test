@@ -24,8 +24,9 @@ export const CHAMPION = {
   potions: 1, // healing potions it always leaves
 };
 
-export type ChampionFamily = "gloam" | "necro" | "beast" | "redfang" | "veiled" | "kharsun" | "scorpion" | "nomad" | "camel" | "host";
-export type AffixKey = "split" | "taint" | "siege" | "risen" | "stitched" | "gang" | "sunborn" | "buried" | "deepvenom" | "veil" | "brand" | "barrow";
+export type ChampionFamily = "gloam" | "necro" | "beast" | "redfang" | "veiled" | "kharsun" | "scorpion" | "nomad" | "camel" | "host" | "court" | "carrion";
+export type AffixKey = "split" | "taint" | "siege" | "risen" | "stitched" | "gang" | "sunborn" | "buried" | "deepvenom" | "veil" | "brand" | "barrow"
+  | "verdict" | "gorge";
 
 export interface FamilyDef {
   name: string; // who they are in the lore
@@ -68,6 +69,14 @@ export const FAMILIES: Record<ChampionFamily, FamilyDef> = {
   // them. They kept the Risen and siege habits they share with the necromancer's dead, and the barrows answer their call
   host: { name: "The Ossuary Host", tint: 0xd4e4dc, aura: 0x7fd8c0, affixes: ["barrow", "risen", "siege"],
     names: ["Cairnach", "Moradh", "Gravel", "Sorrow", "Fenna", "Barrin", "Hask", "Ulric"] },
+  // the Hollow Court of the Crown (shared/crown.ts): the last High King's household guard, heralds and magi, still holding
+  // court in his ruins. They pass the dead king's sentences on the living, and like all his dead they get back up
+  court: { name: "The Hollow Court", tint: 0xfff4d8, aura: 0xf0d070, affixes: ["verdict", "risen"],
+    names: ["Aldric", "Severin", "Odile", "Lothar", "Isembard", "Maud", "Gerolt", "Ysolde"] },
+  // the carrion-eaters that take no side: the badlands' vultures, the sinkholes' Gullet Worms and the crows of the empty
+  // courts. They live off what the wars leave and drink as they fight
+  carrion: { name: "The carrion-eaters", tint: 0xf0d8d0, aura: 0xc83a4a, affixes: ["gorge"],
+    names: ["Gullet", "Rook", "Scrag", "Gristle", "Carrow", "Pick", "Grub", "Raggle"] },
 };
 
 /** Which family each kind belongs to. Kinds missing here are never champions (elites, bosses, summons, bloblings...). */
@@ -85,14 +94,17 @@ export const FAMILY_OF: Partial<Record<MobKind, ChampionFamily>> = {
   // Act 3: the Ossuary Host and its bog hags, their own family: Barrow-Called, and still Risen or with a siege engine
   wight: "host", legionary: "host", mistwraith: "host", bonehound: "host", boghag: "host",
   // Act 4: the Redfang's own men (and their war dogs, with the handlers) come with a gang of cutthroats like their Hollow kin;
-  // a rattler can be Deep-Venomed like the Sunscar's scorpions; the vultures never come as champions
+  // a rattler can be Deep-Venomed like the Sunscar's scorpions
   outrider: "redfang", crossbowman: "redfang", firebrand: "redfang", warhound: "redfang", rattler: "scorpion",
-  // Act 5: the Hide-Kin come Hide-Stitched like their Mawdeep kin (beast-folk of the same rite); the Gullet Worms never come as champions
+  // Act 5: the Hide-Kin come Hide-Stitched like their Mawdeep kin (beast-folk of the same rite)
   delver: "beast", cackler: "beast", stagkin: "beast", quillback: "beast", stitcher: "beast",
-  // Act 6: the Crown's dead knights and heralds come back Risen like the Necromancer's dead; a Pretender buys outlaw
-  // swords and a Gildhound pack runs with the poachers who took the king's hunt (both whistle up cutthroats, like the
-  // Redfang's war dogs). The court's own family (and affix) is still to come; the crows and the magi never come as champions yet
-  oathbreaker: "necro", crownguard: "necro", hollowherald: "necro", pretender: "redfang", gildhound: "redfang",
+  // Act 6: the oath-broken knights come back Risen like the Necromancer's dead; a Pretender buys outlaw swords and a
+  // Gildhound pack runs with the poachers who took the king's hunt (both whistle up cutthroats, like the Redfang's war
+  // dogs); the household guard, the heralds and the magi are the Hollow Court itself
+  oathbreaker: "necro", pretender: "redfang", gildhound: "redfang",
+  crownguard: "court", hollowherald: "court", courtmagus: "court",
+  // the carrion-eaters of three lands (Acts 4-6): vultures, Gullet Worms, the Crown's crows
+  vulture: "carrion", sinkworm: "carrion", crowncrow: "carrion",
 };
 
 export interface AffixDef {
@@ -131,12 +143,16 @@ export const AFFIXES: Record<AffixKey, AffixDef> = {
     text: "Each blow stamps the Circle's brand on you; the third flares up.", icon: [0b01110, 0b10101, 0b11111, 0b10101, 0b01110] },
   barrow: { name: "Barrow-Called", epithet: "the Barrow-Called", family: "host", color: 0x7fd8c0,
     text: "At half health it calls on the barrows: two bone hounds claw up out of the earth.", icon: [0b01110, 0b11111, 0b10101, 0b00000, 0b11111] },
+  verdict: { name: "Hollow Verdict", epithet: "of the Hollow Court", family: "court", color: 0xf0d070,
+    text: "Passes the dead king's sentence: a ring of judgement marks where you stand and strikes a moment later. Step out of it.", icon: [0b11111, 0b00100, 0b01110, 0b00100, 0b01110] },
+  gorge: { name: "Gorging", epithet: "the Gorger", family: "carrion", color: 0xc83a4a,
+    text: "Drinks as it fights: every blow it lands on you heals it.", icon: [0b10001, 0b11011, 0b01110, 0b01110, 0b00100] },
 };
 /** Fixed order of the affix bits in Mob.champion (never reorder: append only). */
 /** Humanoid sheets that have a champion version carrying another weapon (tools/art/paint/look.ts CHAMP_WEAPONS). */
 export const CHAMP_WEAPON_SHEETS = ["skeleton", "skeletonmage", "bandit", "bandit_brute", "gnawkin", "tuskborn", "tuskborn_folk", "silkwretch", "silkwretch_folk",
   "duskwing", "duskwing_folk", "crowseer", "nomad", "sanddead", "veiled", "camelfolk", "sphinx"];
-export const AFFIX_KEYS: AffixKey[] = ["split", "taint", "siege", "risen", "stitched", "gang", "sunborn", "buried", "deepvenom", "veil", "brand", "barrow"];
+export const AFFIX_KEYS: AffixKey[] = ["split", "taint", "siege", "risen", "stitched", "gang", "sunborn", "buried", "deepvenom", "veil", "brand", "barrow", "verdict", "gorge"];
 
 /** Effect numbers. Distances in px, times in ms, damage as a multiple of the champion's own (levelled) damage. */
 export const AFFIX_FX = {
@@ -152,6 +168,9 @@ export const AFFIX_FX = {
   veil: { firstMs: 4000, everyMs: 10000, goneMs: 900, behind: 26 },
   brand: { stacks: 3, ms: 6000, dmgMult: 1.2, heat: 25 },
   barrow: { hpFrac: 0.5, count: 2, levelDrop: 2, spread: 22 }, // the hounds come at this share of its max HP, this many levels below it
+  // a ring at its target's feet within range, striking after delayMs (cold, the herald's decree): stepping out dodges it
+  verdict: { firstMs: 3000, everyMs: 7000, range: 190, delayMs: 1300, radius: 26, dmgMult: 1.1 },
+  gorge: { heal: 0.06 }, // share of its max HP back per blow it lands
 };
 
 /** The element a Tainted blob's puddles carry. */
