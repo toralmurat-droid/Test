@@ -49,6 +49,17 @@ test("the Ossuary Host is its own family: a three-affix pool gives one or two di
   assert.ok(Math.abs(two / 20_000 - CHAMPION.twoAffixChance) < 0.03, "two-affix share");
 });
 
+test("every land's own monsters can come as champions: the Hollow Court and the carrion-eaters", () => {
+  for (const k of ["crownguard", "hollowherald", "courtmagus"] as MobKind[]) { assert.equal(FAMILY_OF[k], "court", k); assert.ok(canBeChampion(k), k); }
+  for (const k of ["vulture", "sinkworm", "crowncrow"] as MobKind[]) { assert.equal(FAMILY_OF[k], "carrion", k); assert.ok(canBeChampion(k), k); }
+  assert.deepEqual(FAMILIES.court.affixes, ["verdict", "risen"]);
+  for (let i = 0; i < 200; i++) assert.deepEqual(pickAffixes("vulture", seeded(i)), ["gorge"], "the carrion-eaters always gorge");
+  // every regular monster of Acts 4-6 now belongs to a family
+  for (const k of ["outrider", "crossbowman", "firebrand", "warhound", "vulture", "rattler", "delver", "cackler", "stagkin", "quillback", "stitcher", "sinkworm",
+    "oathbreaker", "crownguard", "hollowherald", "gildhound", "courtmagus", "crowncrow", "pretender"] as MobKind[]) assert.ok(FAMILY_OF[k], `${k} has a family`);
+  assert.equal(championFullName("Aldric", packAffixes(["verdict"])), "Aldric of the Hollow Court");
+});
+
 test("share of champions over the real zone spawns stays near 5% of the eligible monsters", () => {
   const rnd = seeded(11);
   let all = 0, eligible = 0, champs = 0;
@@ -73,8 +84,8 @@ test("never a champion: bosses, elites and lair mini-bosses, Night Raiders, summ
 });
 
 test("affixes: each belongs to its family, packs into bits and back, and names a champion", () => {
-  // an affix's home family always has it; the Ossuary Host also kept the necromancer's dead's Risen and siege habits
-  for (const [fam, def] of Object.entries(FAMILIES)) for (const k of def.affixes) assert.ok(AFFIXES[k].family === fam || (fam === "host" && FAMILIES.necro.affixes.includes(k)), `${k} in ${fam}`);
+  // an affix's home family always has it; the Ossuary Host and the Hollow Court also kept the necromancer's dead's habits
+  for (const [fam, def] of Object.entries(FAMILIES)) for (const k of def.affixes) assert.ok(AFFIXES[k].family === fam || ((fam === "host" || fam === "court") && FAMILIES.necro.affixes.includes(k)), `${k} in ${fam}`);
   for (const k of AFFIX_KEYS) assert.ok(FAMILIES[AFFIXES[k].family].affixes.includes(k), `${k} is in its home family`);
   for (const k of AFFIX_KEYS) assert.ok(Object.values(FAMILIES).some((f) => f.affixes.includes(k)), `${k} is used`);
   for (const kind of Object.keys(FAMILY_OF) as MobKind[]) assert.ok(MOBS[kind], kind);
@@ -114,6 +125,8 @@ test("champions on the server: zone spawns, 2.5x HP, the rune, and every affix a
     const c = await srv.join({ cls: "knight" });
     const ev: { ev: string; id?: string }[] = [];
     c.onMessage("champ", (d: { ev: string }) => ev.push(d));
+    let coldHits = 0; // cold blows on our hero (a Crownguard's own blows carry no element: only its verdict is cold)
+    c.onMessage("hit", (d: { id: string; el?: string }) => { if (d.id === c.sessionId && d.el === "cold") coldHits++; });
     await wait(200);
     const room = srv.room, pid = c.sessionId, p = room.state.players.get(pid);
     p.hp = p.maxHp = 9_999_999; p.level = 30;
@@ -278,6 +291,52 @@ test("champions on the server: zone spawns, 2.5x HP, the rune, and every affix a
       const { id, m } = champ(kind, [aff], 60);
       assert.ok(await until(() => ev.some((e: any) => e.ev === "pool" && e.id === id)), `${aff}: a puddle`);
       if (aff === "taint") assert.equal((ev.find((e: any) => e.ev === "pool" && e.id === id) as any).el, "fire");
+      m.dead = true;
+    }
+    // Hollow Verdict: a ring falls where the hero stands and strikes a moment later; stepping out of it dodges it
+    {
+      const { id, m } = champ("crownguard", ["verdict"], 120);
+      m.champ.nextVerdict = 0;
+      assert.ok(await until(() => room.champs.verdictCount(id) === 1), "a verdict is passed");
+      m.stunUntil = Date.now() + 60_000; // the sentence strikes on its own: the judge stands still, no blows or shoves of its own
+      const mark = ev.find((e: any) => e.ev === "verdict" && e.id === id) as any;
+      assert.ok(mark && Math.hypot(mark.x - p.x, mark.y - p.y) < 2 && mark.r === AFFIX_FX.verdict.radius, `ringed at the hero's feet ${JSON.stringify(mark)} ${p.x},${p.y}`);
+      const c0 = coldHits;
+      // the hero stays on the mark (other monsters around may shove them in the meantime)
+      assert.ok(await until(() => { p.x = mark.x; p.y = mark.y; return ev.some((e) => e.ev === "sentence" && e.id === id); }, 3000), "it strikes");
+      assert.ok(await until(() => coldHits > c0, 500), "a hero still in the ring is hit");
+      // a hero who steps out is spared
+      m.champ.nextVerdict = 0; m.stunUntil = 0;
+      assert.ok(await until(() => room.champs.verdictCount(id) === 1), "a second verdict");
+      m.stunUntil = Date.now() + 60_000;
+      assert.ok(await until(() => ev.filter((e) => e.ev === "verdict" && e.id === id).length >= 2), "its ring is shown");
+      const x0 = p.x, mark2 = ev.filter((e: any) => e.ev === "verdict" && e.id === id).at(-1) as any;
+      const c1 = coldHits, n = ev.filter((e) => e.ev === "sentence" && e.id === id).length;
+      assert.ok(await until(() => { p.x = mark2.x + AFFIX_FX.verdict.radius * 2; p.y = mark2.y; return ev.filter((e) => e.ev === "sentence" && e.id === id).length > n; }, 3000), "it strikes again");
+      await wait(300);
+      assert.equal(coldHits, c1, "out of the ring: unhurt");
+      p.x = x0;
+      // its judge falls: the sentence goes with it
+      m.champ.nextVerdict = 0; m.stunUntil = 0;
+      assert.ok(await until(() => room.champs.verdictCount(id) === 1));
+      room.hitTarget(pid, id, m.maxHp * 10, [0, 0]);
+      assert.equal(room.champs.verdictCount(id), 0, "no verdict from the dead");
+    }
+    // Gorging: every blow it lands heals it
+    {
+      const { id, m } = champ("vulture", ["gorge"], 200);
+      m.stunUntil = Date.now() + 60_000;
+      m.hp = Math.round(m.maxHp / 2);
+      const hp0 = m.hp;
+      room.champs.struck(m, id, pid, Date.now());
+      assert.equal(m.hp, hp0 + Math.round(m.maxHp * AFFIX_FX.gorge.heal), "drinks");
+      assert.ok(await until(() => ev.some((e) => e.ev === "gorge" && e.id === id)), "shown");
+      m.hp = m.maxHp; room.champs.struck(m, id, pid, Date.now());
+      assert.equal(m.hp, m.maxHp, "never past its full life");
+      // a real bite through the room's blow path heals it too
+      m.hp = Math.round(m.maxHp / 2); m.stunUntil = 0; m.x = p.x + 14; m.y = p.y;
+      const g0 = ev.filter((e) => e.ev === "gorge" && e.id === id).length;
+      assert.ok(await until(() => { p.x = m.x - 14; p.y = m.y; return ev.filter((e) => e.ev === "gorge" && e.id === id).length > g0; }, 8000), "a landed bite heals it");
       m.dead = true;
     }
     // Sun-Branded: the third brand flares

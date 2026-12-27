@@ -421,6 +421,7 @@ export class PveDuel extends Duel {
 export class ChampF extends MobF {
   rose = false; split = false; shifted = false; pools: [number, number][] = []; nextPool = 0; nextAura = 0;
   nextBallista = 0; ballistaUntil = 0; ballistaX = 0; nextBolt = 0; nextBlink = 0; goneUntil = 0; brands = 0; brandUntil = 0;
+  nextVerdict: number = CF.verdict.firstMs; verdictAt = 0; verdictX = 0;
   /** `champion` false: the affixes only, no champion HP / damage multiplier (a forged monster, shared/forge.ts). */
   constructor(spec: MobSpec, public affixes: AffixKey[], id = "c", champion = true) {
     super(champion ? { ...spec, hp: spec.hp * CHAMPION.hpMult, dmg: spec.dmg * CHAMPION.dmgMult, poise: spec.poise } : spec, id);
@@ -453,6 +454,7 @@ export class ChampDuel extends PveDuel {
       by.brands = now < by.brandUntil ? by.brands + 1 : 1; by.brandUntil = now + CF.brand.ms;
       if (by.brands >= CF.brand.stacks) { by.brands = 0; this.damage(t, Math.round(by.spec.dmg * CF.brand.dmgMult), by, 0, 0, { dot: true }); addHeat(t, CF.brand.heat); }
     }
+    if (by instanceof ChampF && by.has("gorge") && t === this.hero && !o.dot && !killed && !by.dead) by.hp = Math.min(by.maxHp, by.hp + Math.max(1, Math.round(by.maxHp * CF.gorge.heal)));
     return killed;
   }
   brain(f: F): number {
@@ -483,6 +485,10 @@ export class ChampDuel extends PveDuel {
         m.nextBallista = now + CF.siege.cooldownMs; m.ballistaUntil = now + CF.siege.castMs + CF.siege.lifeMs; m.ballistaX = m.x; m.nextBolt = now + CF.siege.castMs + 600;
         m.stunUntil = Math.max(m.stunUntil, now + CF.siege.castMs); // busy building (counted as standing still)
       }
+    }
+    if (m.has("verdict")) { // a ring where the hero stands, striking a moment later: a hero still in it is hit
+      if (m.verdictAt && now >= m.verdictAt) { m.verdictAt = 0; if (Math.abs(h.x - m.verdictX) <= CF.verdict.radius) this.damage(h, Math.round(m.spec.dmg * CF.verdict.dmgMult), m, 0, 0, {}); }
+      if (!m.verdictAt && now >= m.nextVerdict && d <= CF.verdict.range) { m.nextVerdict = now + CF.verdict.everyMs; m.verdictAt = now + CF.verdict.delayMs; m.verdictX = h.x; }
     }
     if (m.has("gang") && !(m as any)._called) {
       (m as any)._called = true;
@@ -523,6 +529,11 @@ export const CHAMP_CASES: { kind: MobKind; affixes: AffixKey[]; level: number; w
   { kind: "quillback", affixes: ["stitched"], level: 38 }, { kind: "stitcher", affixes: ["stitched"], level: 40 },
   // Act 6: the Crown's dead knights and heralds come back Risen like the Necromancer's dead
   { kind: "oathbreaker", affixes: ["risen"], level: 42 }, { kind: "crownguard", affixes: ["risen"], level: 45 }, { kind: "hollowherald", affixes: ["risen"], level: 46 },
+  // ...and the Hollow Court (guard, heralds, magi) passes the dead king's sentence
+  { kind: "crownguard", affixes: ["verdict"], level: 45 }, { kind: "hollowherald", affixes: ["verdict", "risen"], level: 46 },
+  { kind: "courtmagus", affixes: ["verdict"], level: 44 }, { kind: "courtmagus", affixes: ["risen"], level: 44 },
+  // Acts 4-6: the carrion-eaters drink as they fight
+  { kind: "vulture", affixes: ["gorge"], level: 30 }, { kind: "sinkworm", affixes: ["gorge"], level: 38 }, { kind: "crowncrow", affixes: ["gorge"], level: 44 },
 ];
 function champRun(cls: ClassKind, c: (typeof CHAMP_CASES)[number], champ: boolean, build: Build, potions = 3): RunResult {
   const h = make("h", cls, c.level, build);

@@ -608,6 +608,10 @@ const R: Record<string, Recipe> = {
   // Act 6, the Crown of the Marches (server/crownMobs.ts): a raised shield, a court bell, a mirror shattering, the king's blade
   crownWard: (o, t, v) => { clank(o, t, 0.35 * v, 900); thud(o, t, 120, 0.25 * v, 0.15); },
   crownBell: (o, t, v, ms = 1100) => { bell(o, t, 392, 2.2, 0.07 * v); bell(o, t + ms / 2000, 523, 2, 0.06 * v); },
+  // champions (shared/champions.ts): the Hollow Court's verdict (a low bell as the ring falls, then a cold crack), a gorger's gulp
+  champVerdict: (o, t, v, ms = 1300) => { bell(o, t, 330, 1.4, 0.07 * v); tone(o, t, { type: "triangle", f: 660, f2: 990, dur: ms / 1000, vol: 0.03 * v, vib: 6, vibHz: 7 }); },
+  champSentence: (o, t, v) => { thud(o, t, 70, 0.45 * v, 0.25); noise(o, t, { type: "highpass", f: 2800, dur: 0.22, vol: 0.2 * v }); bell(o, t + 0.02, 1568, 0.6, 0.05 * v); },
+  champGorge: (o, t, v) => { squelch(o, t, 0.7, 0.3 * v, 0.12); tone(o, t + 0.08, { f: 240, f2: 120, dur: 0.12, vol: 0.12 * v }); },
   crownHush: (o, t, v) => tone(o, t, { f: 523, f2: 260, dur: 0.3, vol: 0.06 * v, att: 0.01 }),
   crownShatter: (o, t, v) => { for (let i = 0; i < 5; i++) tone(o, t + i * 0.03, { type: "triangle", f: rnd(2200, 3600), dur: rnd(0.08, 0.2), vol: 0.06 * v }); noise(o, t, { type: "highpass", f: 3500, dur: 0.25, vol: 0.18 * v }); },
   crownEdge: (o, t, v) => { whoosh(o, t, 400, 2600, 0.3, 0.45 * v); clank(o, t + 0.12, 0.2 * v, 1700); },
@@ -1594,6 +1598,12 @@ export function bindSfx(room: any, me: () => string, ents: Map<string, Ent>) {
     else if (ev === "edgecut") play("crownEdge", x, y);
     else if (ev === "shardfall") { const p = (pts as number[][] | undefined)?.[0]; if (p) play("crownShatter", p[0], p[1]); }
     else if (ev === "fallen") play("crownFall", x, y, 1, undefined, { reach: 2 });
+  });
+  // champions' new affixes (server/champions.ts); the pictures are in client/src/championFx.ts
+  on("champ", ({ ev, id, x, y, ms }) => {
+    if (ev === "verdict") play("champVerdict", x, y, 1, ms, { reach: 1.3 });
+    else if (ev === "sentence") play("champSentence", x, y, 1, undefined, { reach: 1.3 });
+    else if (ev === "gorge") P("champGorge", id, 0.8, undefined, { minGap: 200, key: "gorge" + id });
   });
   on("bwind", ({ id, ms, kind }) => P(kind === "leap" ? "leap" : "windup", id, 1, ms));
   on("bhit", ({ kind, x, y }) => play("bashGround", x, y, 1, kind === "leap"));

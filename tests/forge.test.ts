@@ -154,7 +154,7 @@ test("monster bases are zone monsters with a level band; affixes come from the b
   }
   assert.deepEqual(forgeMobAffixes("skeleton"), ["siege", "risen"]);
   assert.deepEqual(forgeMobAffixes("boghag"), ["barrow", "risen", "siege"]);
-  assert.deepEqual(forgeMobAffixes("vulture"), []);
+  assert.deepEqual(forgeMobAffixes("vulture"), ["gorge"], "the carrion-eaters gorge");
 });
 
 test("mobPower, applyVariant and ids of forged monsters", () => {

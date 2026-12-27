@@ -12,7 +12,7 @@ import { champOverlayTexture } from "./textures";
  * (b) a humanoid carries its champion weapon (its own sheet, textures.ts mobTexture); blobs and scorpions get the
  * painted detail of their affix (tools/art/paint/mobs.ts champOverlay) laid over them. Plus the
  * affixes' moments: puddles, the ballista, getting back up, splitting, sinking into the sand, the brand flaring,
- * the barrows giving up their hounds.
+ * the barrows giving up their hounds, the Hollow Court's verdict, a carrion-eater drinking.
  */
 interface Ent { sprite: Phaser.GameObjects.Sprite; top: number; bar: Phaser.GameObjects.Graphics; statusTint?: boolean }
 export interface ChampFxHost {
@@ -129,6 +129,28 @@ export class ChampionFx {
       case "veil": case "unveil":
         fx.ring(d.x, d.y, 10, "arcane", 14, { up: 18, life: 420, size: 1 });
         fx.glow(d.x, d.y, 10, 14, 0xb4a4ff, 380, 0.5);
+        break;
+      case "verdict": { // Hollow Verdict: a gold ring of judgement at the hero's feet, closing in until it strikes
+        const g = scene.add.graphics().setDepth(GROUND_DEPTH), r = d.r, x = d.x, y = d.y, ms = d.ms;
+        if (e) this.h.say(sx, sy - top - 14, "GUILTY!", "#f0d070");
+        // drawn in world space as a true circle (the struck area): the iso view lays it flat on the ground by itself
+        const draw = (k: number) => {
+          g.clear();
+          g.fillStyle(0xf0d070, 0.1 + 0.2 * k).fillCircle(x, y, r);
+          g.lineStyle(2, 0xf0d070, 0.95).strokeCircle(x, y, r);
+          g.lineStyle(1, 0xfff4c8, 0.8).strokeCircle(x, y, Math.max(1, r * (1 - k * 0.9)));
+          for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + k * 2; g.fillStyle(0xfff4c8, 1).fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, 2, 2); }
+        };
+        draw(0);
+        scene.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => draw(tw.getValue() ?? 0), onComplete: () => g.destroy() });
+        break;
+      }
+      case "sentence": // ...and it strikes: a pale shaft of cold light and ice chips
+        fx.glow(d.x, d.y, 12, 20, 0xd8f0ff, 320, 0.8);
+        fx.ring(d.x, d.y, d.r * 0.6, "frost", 18, { up: 22, life: 420, size: 2 });
+        break;
+      case "gorge": // Gorging: it drinks, a red sip rises off it
+        if (e) { this.h.say(sx, sy - top - 10, `+${d.heal}`, "#e05060"); for (let i = 0; i < 6; i++) fx.p(sx + rnd(-4, 4), sy - top * 0.5, 1, pick([0x8a1420, 0xc83a4a, 0xe05060]), { vx: rnd(-8, 8), vy: rnd(-4, 4), vz: rnd(18, 32), g: 60, life: rnd(260, 420), size: pick([1, 2]), size1: 1 }); }
         break;
       case "brand": { const h = this.h.ent(d.hero); if (h) this.h.say(h.sprite.x, h.sprite.y - h.top - 8, `BRAND ${d.n}/3`, "#ffb060"); break; }
       case "flare": { const h = this.h.ent(d.hero); if (h) { fx.ring(h.sprite.x, h.sprite.y, 14, "fire", 20, { up: 20, life: 480, size: 2 }); fx.glow(h.sprite.x, h.sprite.y, h.top * 0.5, 18, 0xff9830, 420, 0.7); this.h.say(h.sprite.x, h.sprite.y - h.top - 8, "BRANDED!", "#ff9830"); } break; }
