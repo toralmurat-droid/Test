@@ -275,3 +275,15 @@ POSTED 2026-12-25 17:22: reels/2026-12-25-red-badlands (type: exploration) https
 - Take 1 dropped: the Saltmere street shot (x144-156 row 184) had a Warden banner (local test world) right under 'Saltmere bows to the Hide-Kin'. Take 2 films x160-171 row 184 (village edge, no banner) and row 191 (woods south of the village). Saltmere banners stand at (148,182) and (152,182): keep them out of frame. 13.4 s.
 - Next: Sun 12-27 vote #2 only if Murat confirmed options, else a normal reel with an unseen place (Moors or Sinkholes; gameplay or community type).
 POSTED 2026-12-26 17:26: reels/2026-12-26-saltmere-falls (war report #2) https://www.instagram.com/reel/DhaxyqWKI34/
+
+## STATS 2026-12-27 (17:09 Zurich)
+- saltmere-falls (war report #2, 24 h): 48 views / 45 reach, avg watch 3.2 s, 1 like: lowest day-1 views since desert-find (Saturday war reports: 115 then 48).
+- red-badlands (exploration, 48 h): 203 / 177, 3.7 s, 4 likes, 1 save (flat after day 1). lute-fight 175 / 4.7 s. Followers 4, 19 posts, 0 comments.
+- Lesson: war reports are the weakest format twice (text about clan politics), even with a new place; novelty biomes keep winning. Consider making Saturday's war report one live battle with 2 lines of text, or folding it into the caption only. Views by type (best post): mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130 > vote 116 > war report 115 > intro 100.
+- Sunday vote #2: no options confirmed by Murat (and vote #1 got 0 votes), so today is a normal reel.
+
+## 2026-12-27 pit-teeth (type: gameplay, first time the Mawdeep Sinkholes are on camera)
+- The Pitfields (x143-158, rows 1090-1098, day): vampire walks to a worm pit (PIT_HOLES local (156,132) = map tiles 156-157 x 1096-1097), a monster springs up beside it, then a fight with Hide-Kin delvers/stitchers; hook 'past the Sinkway, the ground caves in' -> 'the Pitfields look empty' -> 'they never are' -> 'the Hide-Kin hunt here' -> 'bring a party'; Blob Slayer drop 8.6 s; 5 cuts, 11.4 s.
+- Take 1 dropped: goto (151,1091) is a solid rock tile, the hero stood stuck for 3 shots. Take 2 had 'it bursts out' but no worm burst on camera (worm pits trigger at 40 px, the hero must stand on (158,1097) or (157,1098)); take 3 rewrote the text to match the footage. No clan troopers at x143-158 rows 1088-1098 (they stand at x132-134 row 1102 and at Rootfall Slopes / Hollowbrook).
+- Test: 4th never-shown biome (novelty lesson) on a gameplay premise; Sunday normal reel (no vote options confirmed).
+- Next: Mon 12-28 mobs or community (not gameplay); unseen places left: Grey Barrow Moors, Crown of the Marches, Ropewell.
