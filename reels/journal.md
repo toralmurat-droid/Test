@@ -288,3 +288,14 @@ POSTED 2026-12-26 17:26: reels/2026-12-26-saltmere-falls (war report #2) https:/
 - Test: 4th never-shown biome (novelty lesson) on a gameplay premise; Sunday normal reel (no vote options confirmed).
 - Next: Mon 12-28 mobs or community (not gameplay); unseen places left: Grey Barrow Moors, Crown of the Marches, Ropewell.
 POSTED 2026-12-27 17:37: reels/2026-12-27-pit-teeth (type: gameplay) https://www.instagram.com/reel/DhdXz6hM8CK/
+
+## STATS 2026-12-28 (17:10 Zurich)
+- pit-teeth (gameplay, first Sinkholes footage, 24 h): 98 views / 84 reach, avg watch 3.6 s, 1 like: under the ~115 pool despite a new biome.
+- saltmere-falls (war report #2, 48 h): 50 / 47, 3.2 s, 1 like (weakest). red-badlands 203 / 3.7 s, lute-fight 175 / 4.7 s (flat). Followers 4, 20 posts, 0 comments.
+- Lesson: novelty alone isn't enough: red-badlands (bright, clear fights) won, the Sinkholes (brown pits, small enemies, text about what isn't on screen) didn't. A visible threat in the first second still matters most (buried-guards 450). Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2026-12-28 fen-hands (type: mobs, first time the Grey Barrow Moors are on camera)
+- Blackwater Fen (day, the pool is solid at x158-173 rows 664-677; walk x148-157 rows 664-670 and x162-178 rows 679-688): vampire fights mist wraiths and bog hags (the fen stays full by day because of the hags); hook 'the fog on this moor has hands' -> 'mist wraiths drift out of it' -> 'bog hags keep the water' -> 'they hunt by day too' -> 'bring a party'; Pale Marshal's March 26.8 s; 5 cuts, 11.4 s. One take.
+- Spot notes: Host 'Charnel picket' banner near (150,668), no troopers there; Drowned Hollow (212,692) is full of clan troopers. Sorrow Mire (38,642) = hags + hounds, troopers at (44,645).
+- Test: mobs (best type) + a never-shown biome + a threat in frame 1, after pit-teeth's dip.
+- Next: Tue 12-29 community or characters (not mobs); unseen left: Crown of the Marches, Ropewell, Cairnwatch.
