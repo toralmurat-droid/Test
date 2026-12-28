@@ -612,6 +612,18 @@ const R: Record<string, Recipe> = {
   champVerdict: (o, t, v, ms = 1300) => { bell(o, t, 330, 1.4, 0.07 * v); tone(o, t, { type: "triangle", f: 660, f2: 990, dur: ms / 1000, vol: 0.03 * v, vib: 6, vibHz: 7 }); },
   champSentence: (o, t, v) => { thud(o, t, 70, 0.45 * v, 0.25); noise(o, t, { type: "highpass", f: 2800, dur: 0.22, vol: 0.2 * v }); bell(o, t + 0.02, 1568, 0.6, 0.05 * v); },
   champGorge: (o, t, v) => { squelch(o, t, 0.7, 0.3 * v, 0.12); tone(o, t + 0.08, { f: 240, f2: 120, dur: 0.12, vol: 0.12 * v }); },
+  // ...and the older affixes' moments: Risen, Splitting, Two-Skinned, Barrow-Called, Siege, Tainted, Veiled, Branding
+  champRise: (o, t, v) => { tone(o, t, { type: "sawtooth", f: 90, f2: 180, dur: 0.6, vol: 0.08 * v, att: 0.1, vib: 4, vibHz: 5 }); voice(o, t + 0.15, { f: 110, f2: 150, dur: 0.55, vol: 0.3 * v, vowel: [500, 900], vowel2: [700, 1100], att: 0.08, rough: 0.2 }); rattle(o, t + 0.05, 5, 0.3, 0.2 * v, 2000); },
+  champSplit: (o, t, v) => { squelch(o, t, 0.9, 0.4 * v, 0.2); squelch(o, t + 0.12, 1.3, 0.3 * v, 0.14); tone(o, t + 0.05, { f: 300, f2: 520, dur: 0.15, vol: 0.08 * v }); },
+  champShift: (o, t, v) => { voice(o, t, { f: 95, f2: 140, dur: 0.6, vol: 0.4 * v, vowel: [600, 1000], vowel2: [800, 1300], att: 0.03, rough: 0.35 }); noise(o, t + 0.1, { type: "bandpass", f: 900, f2: 1800, q: 2, dur: 0.35, vol: 0.12 * v }); },
+  champBarrowCall: (o, t, v) => { whoosh(o, t, 300, 900, 0.8, 0.18 * v); tone(o, t, { type: "triangle", f: 147, f2: 110, dur: 1.0, vol: 0.06 * v, att: 0.2, vib: 3, vibHz: 4 }); tone(o, t + 0.05, { type: "triangle", f: 220, f2: 165, dur: 0.9, vol: 0.04 * v, att: 0.2 }); },
+  champBuild: (o, t, v) => { clank(o, t, 0.3 * v, 800); clank(o, t + 0.18, 0.25 * v, 1100); thud(o, t + 0.32, 140, 0.2 * v, 0.12); },
+  champBallista: (o, t, v) => { thud(o, t, 160, 0.35 * v, 0.1); whoosh(o, t + 0.02, 2400, 800, 0.22, 0.15 * v); },
+  champBreak: (o, t, v) => { thud(o, t, 90, 0.3 * v, 0.2); rattle(o, t + 0.04, 7, 0.3, 0.25 * v, 1400); },
+  champPool: (o, t, v) => { squelch(o, t, 0.5, 0.25 * v, 0.22); noise(o, t + 0.05, { type: "bandpass", f: 2200, q: 1.5, dur: 0.5, vol: 0.06 * v, att: 0.1 }); },
+  champVeil: (o, t, v, out = 0) => { tone(o, t, { type: "sine", f: out ? 1200 : 600, f2: out ? 600 : 1200, dur: 0.35, vol: 0.06 * v, vib: 8, vibHz: 9 }); noise(o, t, { type: "highpass", f: 3000, dur: 0.3, vol: 0.05 * v, att: 0.08 }); },
+  champBrand: (o, t, v, n = 1) => { noise(o, t, { type: "bandpass", f: 1800 + 400 * n, q: 2, dur: 0.18, vol: 0.12 * v }); tone(o, t, { f: 420 + 120 * n, dur: 0.1, vol: 0.05 * v }); },
+  champFlare: (o, t, v) => { fireRoar(o, t, 0.7, 0.35 * v); thud(o, t, 80, 0.3 * v, 0.25); },
   crownHush: (o, t, v) => tone(o, t, { f: 523, f2: 260, dur: 0.3, vol: 0.06 * v, att: 0.01 }),
   crownShatter: (o, t, v) => { for (let i = 0; i < 5; i++) tone(o, t + i * 0.03, { type: "triangle", f: rnd(2200, 3600), dur: rnd(0.08, 0.2), vol: 0.06 * v }); noise(o, t, { type: "highpass", f: 3500, dur: 0.25, vol: 0.18 * v }); },
   crownEdge: (o, t, v) => { whoosh(o, t, 400, 2600, 0.3, 0.45 * v); clank(o, t + 0.12, 0.2 * v, 1700); },
@@ -1599,11 +1611,28 @@ export function bindSfx(room: any, me: () => string, ents: Map<string, Ent>) {
     else if (ev === "shardfall") { const p = (pts as number[][] | undefined)?.[0]; if (p) play("crownShatter", p[0], p[1]); }
     else if (ev === "fallen") play("crownFall", x, y, 1, undefined, { reach: 2 });
   });
-  // champions' new affixes (server/champions.ts); the pictures are in client/src/championFx.ts
-  on("champ", ({ ev, id, x, y, ms }) => {
+  // champions' affixes (server/champions.ts); the pictures are in client/src/championFx.ts
+  const ballistae = new Map<string, [number, number]>(); // a Siege champion's ballistas are not entities: where each stands
+  on("champ", ({ ev, id, x, y, ms, hero, n }) => {
     if (ev === "verdict") play("champVerdict", x, y, 1, ms, { reach: 1.3 });
     else if (ev === "sentence") play("champSentence", x, y, 1, undefined, { reach: 1.3 });
     else if (ev === "gorge") P("champGorge", id, 0.8, undefined, { minGap: 200, key: "gorge" + id });
+    else if (ev === "rise") P("champRise", id, 1, undefined, { reach: 1.3 });
+    else if (ev === "split") P("champSplit", id);
+    else if (ev === "shift") P("champShift", id, 1, undefined, { reach: 1.3 });
+    else if (ev === "gang") P("shout2", id, 1, idPitch(id, 0.9), { reach: 1.5 });
+    else if (ev === "barrowcall") P("champBarrowCall", id, 1, undefined, { reach: 1.5 });
+    else if (ev === "barrow") play("hkUp", x, y, 0.7, 0, { minGap: 120, key: "barrow" });
+    else if (ev === "build") P("champBuild", id);
+    else if (ev === "ballista") { ballistae.set(id, [x, y]); play("champBuild", x, y, 0.6); }
+    else if (ev === "fire") { const b = ballistae.get(id); if (b) play("champBallista", b[0], b[1], 0.8, undefined, { minGap: 150, key: "ballista" + id }); }
+    else if (ev === "ballistaend") { const b = ballistae.get(id); ballistae.delete(id); if (b) play("champBreak", b[0], b[1], 0.8); }
+    else if (ev === "pool") play("champPool", x, y, 0.8, undefined, { minGap: 250, key: "pool" + id });
+    else if (ev === "burrow") play("hkDig", x, y, 0.9);
+    else if (ev === "surface") play("hkUp", x, y, 0.9, 1);
+    else if (ev === "veil" || ev === "unveil") play("champVeil", x, y, 0.9, ev === "unveil" ? 1 : 0);
+    else if (ev === "brand") P("champBrand", hero, 0.9, n, { minGap: 150, key: "brand" + hero });
+    else if (ev === "flare") P("champFlare", hero, 1, undefined, { reach: 1.3 });
   });
   on("bwind", ({ id, ms, kind }) => P(kind === "leap" ? "leap" : "windup", id, 1, ms));
   on("bhit", ({ kind, x, y }) => play("bashGround", x, y, 1, kind === "leap"));

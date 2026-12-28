@@ -11,11 +11,11 @@ The first one (2026-12-27, champions in every land) shipped; see Runs.
 ## Backlog
 
 - Titles could also come from elite/champion streaks.
-- Champion events (rise, split, ballista, barrow...) still have no sounds of their own; only the Hollow Verdict and Gorging do (client/src/sfx.ts "champ").
 - Quest concepts leftovers (docs/quest-concepts-progress.md "Open for a later session"): titles only from Rumours/Apprentice; rumour ambusher farm rate in parties.
 
 ## Runs
 
+- 2026-12-28 (Monday): audio/feel (backlog item done). Every champion affix moment now has a positional sound: rise, split, shift, gang, barrow call + hounds, Siege build/bolts/break (ballista spots kept client-side), pool, burrow/surface, veil/unveil, brand stacks rising in pitch and the flare (client/src/sfx.ts "champ", champ* defs), PR #611.
 - 2026-12-27 (Sunday, first major): monsters/mechanics. Champions in every land: the Hollow Court family (Crownguard, Hollow Herald, Court Magus; affixes Hollow Verdict + Risen) and the carrion-eaters (vulture, Gullet Worm, Crown Crow; affix Gorging). Hollow Verdict: a ring at the target's feet striking cold 1.3 s later (dodgeable); Gorging heals 6% max HP per landed blow (shared/champions.ts, server/champions.ts verdicts + struck, championFx/sfx "champ", forge affixCost, pve.ts cases; saved forgings on moved bases keep loading). Every regular Act 4-6 monster now has a family, PR #608.
 - 2026-12-26 (Saturday): map/world readability (finishes Friday's backlog item). In wild lands the area banner comes back when walking deeper or back out changes its danger colour for the hero ("Deeper · Lv a-b · Tough"), at most every 20 s, never on a level-up alone (client/src/areaDepth.ts, TownScene showArea/paintArea), PR #607.
 - 2026-12-25 (Friday): UI/QoL + world readability. Area banner danger colours: the "Lv a-b" line under an area's name is coloured by the hero's level (grey Easy, white even, orange Tough, red Deadly, same tones as monster name plates) and wild lands show the local band where you stand (shared/spawns.ts levelsAt), PR #606. Wrote "Next major".
