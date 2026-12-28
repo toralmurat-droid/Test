@@ -299,3 +299,4 @@ POSTED 2026-12-27 17:37: reels/2026-12-27-pit-teeth (type: gameplay) https://www
 - Spot notes: Host 'Charnel picket' banner near (150,668), no troopers there; Drowned Hollow (212,692) is full of clan troopers. Sorrow Mire (38,642) = hags + hounds, troopers at (44,645).
 - Test: mobs (best type) + a never-shown biome + a threat in frame 1, after pit-teeth's dip.
 - Next: Tue 12-29 community or characters (not mobs); unseen left: Crown of the Marches, Ropewell, Cairnwatch.
+POSTED 2026-12-28 17:21: reels/2026-12-28-fen-hands (type: mobs) https://www.instagram.com/reel/Dhf61oBKpg_/
