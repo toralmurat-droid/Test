@@ -16,6 +16,7 @@ import { buildBriefing, scriptedCouncil, warDay, type CouncilLogEntry } from "..
 import { newWar, targetsOf, WAR } from "../shared/war/rules";
 import { TERRITORIES } from "../shared/war/territories";
 import { CLAN_PLUGIN } from "../shared/clans/api";
+import { plugin as wardensPlugin } from "../shared/clans/wardens/index";
 import { _resetWar, warState, type SavedWar } from "../server/war";
 import { _resetCouncils, cleanCouncil, configureCouncils, councilAdmin, councilClock, leadIntents, setCouncilMode, setCouncilProvider, type CouncilSave } from "../server/warCouncil";
 import {
@@ -26,6 +27,8 @@ import { gateCode, gateFixtures } from "../tools/clans/gate";
 
 const T0 = 1_000_000_000_000;
 const K: ClanKey = "wardens";
+/** K's plug-in version, read from its source so a clan code run that bumps it keeps these tests green. */
+const KV = wardensPlugin.version;
 const sha = (code: string) => crypto.createHash("sha256").update(code).digest("hex");
 const saved = (): SavedWar => ({ v: 1, state: newWar(), minds: newMinds(), next: T0, log: [] });
 const fresh = () => { _resetCouncils(); _resetClanPlugins(); const sv = saved(); _resetWar(sv); return sv; };
@@ -82,7 +85,7 @@ test("wrong hash: the bundle does not run, the doctrine leads", async () => {
   const e = await sit(sv, 0);
   assert.equal(e.status, "fallback");
   assert.match(e.reason!, /hash mismatch/);
-  assert.equal(e.provider, `plugin:${K}@1#${b.sha256.slice(0, 8)}`);
+  assert.equal(e.provider, `plugin:${K}@${KV}#${b.sha256.slice(0, 8)}`);
 });
 
 test("pinned default plug-in: provider plugin:<clan>@<v>#<sha8>, orders equal the scripted council's", async () => {
@@ -99,7 +102,7 @@ test("pinned default plug-in: provider plugin:<clan>@<v>#<sha8>, orders equal th
   pin({ [K]: b.sha256.slice(0, 16) });
   const e = await sit(sv, 0);
   assert.equal(e.status, "led", e.reason);
-  assert.equal(e.provider, `plugin:${K}@1#${b.sha256.slice(0, 8)}`);
+  assert.equal(e.provider, `plugin:${K}@${KV}#${b.sha256.slice(0, 8)}`);
   assert.ok(e.provider.length <= 32, "fits the saved log's provider field");
   assert.deepEqual(e.orders, scripted.orders);
   assert.deepEqual(cs(sv).intents[K], cs(sv0).intents[K]);
