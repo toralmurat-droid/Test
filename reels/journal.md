@@ -300,3 +300,15 @@ POSTED 2026-12-27 17:37: reels/2026-12-27-pit-teeth (type: gameplay) https://www
 - Test: mobs (best type) + a never-shown biome + a threat in frame 1, after pit-teeth's dip.
 - Next: Tue 12-29 community or characters (not mobs); unseen left: Crown of the Marches, Ropewell, Cairnwatch.
 POSTED 2026-12-28 17:21: reels/2026-12-28-fen-hands (type: mobs) https://www.instagram.com/reel/Dhf61oBKpg_/
+
+## STATS 2026-12-29 (17:10 Zurich)
+- fen-hands (mobs, first Moors footage, 24 h): 32 views / 28 reach, avg watch 3.7 s, 1 like: lowest day-1 ever, even below saltmere-falls (48).
+- pit-teeth (gameplay, Sinkholes, 48 h): 101 / 90, 3.7 s, 1 like. saltmere-falls 50 / 3.5 s. red-badlands 203, lute-fight 175 (flat). Followers 4, 21 posts, 0 comments.
+- Lesson: 3 of the last 4 posts sank under the ~115 pool (50, 101, 32) while watch time stayed ~3.5-3.7 s, so the drop is reach (IG gave less test-pool distribution), not hook quality. Grey/brown biomes (Moors, Sinkholes) look flat on a phone; the winners were bright (desert, red rock). Mobs as a type no longer wins on its own. Watch reach next 2 days: if day-1 views stay under 60, consider the 4/week + cross-post switch before 2027-01-17. Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2026-12-29 crown-night (type: community, first time the Crown of the Marches is on camera)
+- The Reckoning: the Crown Keep only changes hands one night a month (first Saturday, 18:00-21:00 UTC = 19:00 Zurich); clans score Crown land + valor of their sworn heroes. Live state from play.fmtpa.ch/war.json: Veiled Circle crowned (kept it last time, 108 vs 54), next window Sat 2027-01-02.
+- Shots: Field of Statues fight with clan troopers (40,1240) 'one night a month / five clans fight for a crown' -> walk to the Keep's north gate (143,1213-1219) 'the Crown Keep / changes hands only then' -> Spirefall (230,1170, troopers) 'heroes sworn to a clan / tip the score' -> east of the Keep's north gate along the wall (158->152,1218) 'next one: / this saturday' -> Field of Statues end card. Pale Marshal's March 26.8 s; 5 cuts, 11.4 s. Bats + basic attacks only (troopers near).
+- Spot notes: the Keep bailey (x123-165 rows 1221-1254) kills a /max vampire in seconds (crownguards x7, magi, Riven King nearby): film from the gate only. Tollcross (144,1194) empty. Field of Statues (40,1225-1240), Spirefall (230,1170), Sunken Courts (140-160,1290) = court mobs, troopers in the first two; hero survives.
+- Test: community type (core theme: players decide the Crown) tied to a real dated event + never-shown land; caption asks which clan takes it. Follow-up idea: Sunday 01-03 reel with the Reckoning result.
+- Take 1 dropped: the Sunken Courts shot (140,1290) opened on ~0.6 s of black (arrival cover) and lost the hero for a moment; take 2 films outside the Keep wall instead. Text max ~24 chars per line or it wraps to 3 lines.

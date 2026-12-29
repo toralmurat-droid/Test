@@ -1,0 +1,158 @@
+{
+ "caption": "in the middle of the map sits the Crown of the Marches. its keep never falls to an army: one night a month, the Reckoning, the five clans score the Crown's lands and every hero sworn to a clan adds to their side. the Veiled Circle has held it since the last one 👑 next Reckoning: saturday jan 2, 19:00 Zurich.\n\nwhich clan takes it?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame #rpg #darkfantasy",
+ "music": "pale-marshals-march.mp3",
+ "musicStart": 26.8,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    40,
+    1240
+   ],
+   "route": [
+    [
+     44,
+     1240
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 150,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "one night a month\nclans fight for a crown"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    143,
+    1213
+   ],
+   "route": [
+    [
+     143,
+     1219
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 1400,
+     "aim": "mob"
+    }
+   ],
+   "text": "the Crown Keep\nchanges hands only then"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    230,
+    1170
+   ],
+   "route": [
+    [
+     233,
+     1169
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "heroes sworn to a clan\ntip the score"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    158,
+    1218
+   ],
+   "route": [
+    [
+     152,
+     1217
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "next one:\nthis saturday"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    40,
+    1225
+   ],
+   "route": [
+    [
+     43,
+     1227
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1200,
+     "aim": "mob"
+    }
+   ],
+   "text": "pick a side\n\nCrown of the Marches\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}
