@@ -26,6 +26,8 @@ export interface RumourHost {
   /** A rumour's quest monster for this hero (TownRoom summonFused, tagged RUMOURS.tag), gone after lifeMs if nobody kills it. Its id. */
   summon(pid: string, sm: Summon, lifeMs: number): string;
   removeMob(id: string): void;
+  /** Did the killer fell a monster for this hero: same group, near enough to share (shared/party.ts together), owner alive? */
+  groupCredit(killer: string, owner: string): boolean;
   send(pid: string, type: string, msg: unknown): void;
   /** Pay a hero: gold, and a rune into the bag (on the ground at their feet if it is full). */
   pay(pid: string, gold: number, rune?: string): void;
@@ -115,12 +117,18 @@ export class Rumours {
     return true;
   }
 
-  /** A monster fell to this hero: their own ambusher ends the kill step (a summon's kills never get here; nor do anyone else's). */
+  /**
+   * A monster fell to this hero: their own ambusher ends their kill step, and so does one they felled for a group mate
+   * close by (decision 9, like chains' own bosses): otherwise a mate's kill raised it again 15 s later, an XP farm.
+   * A summon's kills never get here; a stranger's kill still counts for no one.
+   */
   kill(pid: string, mobId: string) {
-    if (this.amb.get(pid) !== mobId) return;
-    this.amb.delete(pid);
-    const p = this.h.hero(pid), st = p?.rumour, cur = rumourStep(st);
-    if (p && st && cur?.s.type === "kill") this.advance(pid, p, st);
+    let owner: string | undefined;
+    for (const [o, id] of this.amb) if (id === mobId) { owner = o; break; }
+    if (!owner || (owner !== pid && !this.h.groupCredit(pid, owner))) return;
+    this.amb.delete(owner);
+    const p = this.h.hero(owner), st = p?.rumour, cur = rumourStep(st);
+    if (p && st && cur?.s.type === "kill") this.advance(owner, p, st);
   }
 
   // ---- inside ----

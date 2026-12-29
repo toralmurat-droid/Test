@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-29",
+  "title": "Rumours with friends",
+  "changes": [
+    "On one of Mags' rumours, the foe that rises for you now counts for you when a group mate close by strikes it down, just like your own quest bosses.",
+    "It no longer rises again a few seconds after a friend kills it: your rumour moves on to its next step."
+  ]
+}
