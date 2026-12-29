@@ -312,3 +312,5 @@ POSTED 2026-12-28 17:21: reels/2026-12-28-fen-hands (type: mobs) https://www.ins
 - Spot notes: the Keep bailey (x123-165 rows 1221-1254) kills a /max vampire in seconds (crownguards x7, magi, Riven King nearby): film from the gate only. Tollcross (144,1194) empty. Field of Statues (40,1225-1240), Spirefall (230,1170), Sunken Courts (140-160,1290) = court mobs, troopers in the first two; hero survives.
 - Test: community type (core theme: players decide the Crown) tied to a real dated event + never-shown land; caption asks which clan takes it. Follow-up idea: Sunday 01-03 reel with the Reckoning result.
 - Take 1 dropped: the Sunken Courts shot (140,1290) opened on ~0.6 s of black (arrival cover) and lost the hero for a moment; take 2 films outside the Keep wall instead. Text max ~24 chars per line or it wraps to 3 lines.
+- Next: Wed 12-30 characters or updates (not community); Sun 01-03 consider the Reckoning result reel.
+POSTED 2026-12-29 17:29: reels/2026-12-29-crown-night (type: community) https://www.instagram.com/reel/DhigeKaCGfD/
