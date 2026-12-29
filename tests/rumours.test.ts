@@ -191,6 +191,44 @@ test("missing: Mags only, bad input ignored; reach, own ambusher, use; gold and 
   } finally { await srv.stop(); }
 }));
 
+test("party: a group mate's kill of your ambusher ends your step (no re-rise farm); a stranger's or a far mate's does not", () => onDay(["missing"], async (day) => {
+  const { L, r } = find(day, "missing")!, srv = await startRoom();
+  try {
+    const A = await hero(srv, "wizard"), B = await hero(srv, "vampire"), room = A.room;
+    A.p.level = L; A.p.rumour = { day, lv: L, done: 0, n: 0 };
+    byMags(A.p);
+    await takeUntil(A.c, A.p, r.i);
+    const reach = r.steps[0];
+    at(A.p, reach.at!.x, reach.at!.y);
+    await until(() => A.p.rumour.stage === 2, "reached");
+    const up = async () => { await until(() => !!room.rumours.amb.get(A.c.sessionId), "ambusher up"); return room.rumours.amb.get(A.c.sessionId) as string; };
+    const kill = (who: any, id: string) => { const m = room.state.mobs.get(id); room.hitTarget(who.c.sessionId, id, m.maxHp * 10, [0, 0]); };
+    // a stranger (no group) next to A: no credit, the step stays
+    at(B.p, A.p.x + TILE, A.p.y);
+    let id = await up();
+    kill(B, id);
+    await scans(room, 2);
+    assert.equal(A.p.rumour.stage, 2, "stranger's kill: no credit");
+    // a group mate far away (another zone): no credit
+    A.p.party = B.p.party = "pty";
+    room.rumours.ambAt.delete(A.c.sessionId);
+    id = await up();
+    at(B.p, mags.x, mags.y + 8);
+    kill(B, id);
+    await scans(room, 2);
+    assert.equal(A.p.rumour.stage, 2, "far mate's kill: no credit");
+    // a group mate close by: the step moves on and no ambusher rises again
+    room.rumours.ambAt.delete(A.c.sessionId);
+    id = await up();
+    at(B.p, A.p.x + TILE, A.p.y);
+    kill(B, id);
+    await until(() => A.p.rumour.stage === 3, "mate's kill counts for the owner");
+    room.rumours.ambAt.delete(A.c.sessionId);
+    await scans(room, 3);
+    assert.equal(room.rumours.amb.get(A.c.sessionId), undefined, "no ambusher rises again");
+  } finally { await srv.stop(); }
+}));
+
 test("no title before the 7th rumour", () => onDay(["lost"], async (day) => {
   const { L, r } = find(day, "lost")!, srv = await startRoom();
   try {

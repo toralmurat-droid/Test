@@ -940,6 +940,7 @@ export class TownRoom extends Room<TownState> {
       heroes: () => this.state.players.entries(), hero: (pid) => this.state.players.get(pid), mob: (id) => this.state.mobs.get(id),
       summon: (pid, sm, lifeMs) => { const id = this.summonFused(pid, sm, RUMOURS.tag), m = this.state.mobs.get(id); if (m) m.banishAt = Date.now() + lifeMs; return id; },
       removeMob: (id) => { const m = this.state.mobs.get(id); if (!m || m.dead) return; m.dead = true; m.hp = 0; this.clock.setTimeout(() => this.state.mobs.delete(id), 500); },
+      groupCredit: (k, o) => { const a = this.state.players.get(k), b = this.state.players.get(o); return !!a?.party && !!b && !b.dead && a.party === b.party && together(a.x, a.y, b.x, b.y); },
       send: (pid, type, msg) => this.clients.find((cl) => cl.sessionId === pid)?.send(type, msg),
       pay: (pid, gold, rune) => this.payHero(pid, gold, rune), dayFrac: (now) => worldDayFrac(now),
       save: (pid) => { const p = this.state.players.get(pid); if (p) saveHero(p.name, p.cls, this.snapshot(p)); },
