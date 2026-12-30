@@ -115,6 +115,7 @@ type ClickSide = "left" | "right";
 const costWords = (s: { cost?: number; mana?: number; blood?: number }) => [s.mana ? `${s.mana} mana` : "", s.cost ? `${s.cost} heat` : "", s.blood ? `${s.blood}% HP` : ""].filter(Boolean).join(" · ") || "free";
 import { GearFx } from "./gearfx";
 import { Element, ELEMENT_COLORS } from "../../shared/elements";
+import { fillRecap } from "./deathRecap";
 import { forgeVersion, setForgeSender, takeForged } from "./forgePack";
 import { forgedIconTexture, forgedMobTexture } from "./forgeArt";
 import { artId } from "./forgeArt";
@@ -1687,9 +1688,10 @@ export class TownScene extends Phaser.Scene {
       } else if (e) this.floatText(e.sprite.x, e.sprite.y - 22, on ? "Outlaw!" : "Pardoned", on ? "#ff5252" : "#d8f0c0", PIXEL_FONT);
     });
     // Our hero died: "You died - killed by <monster or player>" with a respawn countdown
-    this.room.onMessage("died", ({ by, ms }) => {
+    this.room.onMessage("died", ({ by, ms, recap }) => {
       const el = document.getElementById("death")!;
       el.querySelector(".by")!.textContent = `Killed by ${by}`;
+      fillRecap(el.querySelector(".recap")!, recap);
       const back = el.querySelector(".back")!;
       // Wall clock (not the scene clock, which can jump when the tab was in the background)
       const until = Date.now() + (ms ?? 2500);
