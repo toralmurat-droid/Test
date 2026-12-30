@@ -1,0 +1,165 @@
+{
+ "caption": "it never snows in Kharsun, until a wizard walks in: blizzard, thunder and fire bolts against the Sand-Dead of the buried city \u2744\ufe0f\u26a1\ud83d\udd25 the Wizard is one of four playable classes, and every new skill idea goes to the players' vote first.\n\nfire, ice or lightning?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame #wizard",
+ "music": "the-buried-city.mp3",
+ "musicStart": 52.6,
+ "shots": [
+  {
+   "cls": "wizard",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    44,
+    496
+   ],
+   "route": [
+    [
+     50,
+     496
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "w_blizzard",
+     "at": 100,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1200,
+     "aim": "mob"
+    }
+   ],
+   "text": "it never snows\nin Kharsun"
+  },
+  {
+   "cls": "wizard",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     52,
+     496
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "w_storm",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "until a wizard\nwalks in"
+  },
+  {
+   "cls": "wizard",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     51,
+     484
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "w_firebolt",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 900,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1600,
+     "aim": "mob"
+    }
+   ],
+   "text": "then the fire",
+   "goto": [
+    46,
+    484
+   ]
+  },
+  {
+   "cls": "wizard",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     45,
+     484
+    ]
+   ],
+   "ms": 2400,
+   "casts": [
+    {
+     "id": "w_firebolt",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1000,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1700,
+     "aim": "mob"
+    }
+   ],
+   "text": "the buried city\nfights back"
+  },
+  {
+   "cls": "wizard",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    44,
+    496
+   ],
+   "route": [
+    [
+     49,
+     496
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "w_storm",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "w_firebolt",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "pick your weather\n\nKharsun\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}

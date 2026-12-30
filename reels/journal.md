@@ -314,3 +314,13 @@ POSTED 2026-12-28 17:21: reels/2026-12-28-fen-hands (type: mobs) https://www.ins
 - Take 1 dropped: the Sunken Courts shot (140,1290) opened on ~0.6 s of black (arrival cover) and lost the hero for a moment; take 2 films outside the Keep wall instead. Text max ~24 chars per line or it wraps to 3 lines.
 - Next: Wed 12-30 characters or updates (not community); Sun 01-03 consider the Reckoning result reel.
 POSTED 2026-12-29 17:29: reels/2026-12-29-crown-night (type: community) https://www.instagram.com/reel/DhigeKaCGfD/
+
+## STATS 2026-12-30 (17:10 Zurich)
+- crown-night (community, first Crown footage, 24 h): 73 views / 66 reach, avg watch 3.4 s, 1 like: under the pool but 2x fen-hands.
+- fen-hands (mobs, Moors, 48 h): 36 / 30, 4.0 s, 1 like (lowest ever). pit-teeth 101 / 3.7 s, saltmere-falls 50 / 3.5 s. Followers 5 (+1), 22 posts, 0 comments.
+- Lesson: day-1 reach recovered a bit (32 -> 73) but stays under ~115; the last 4 posts were all grey/dark lands or text-heavy. Back to a bright biome (Kharsun desert, where buried-guards hit 450) with a never-posted class (Wizard) and a premise hook. Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2026-12-30 desert-snow (type: characters, first time the Wizard is posted)
+- Kharsun (rows 484/496, x42-59, day), Wizard vs Sand-Dead: blizzard in frame 1 'it never snows in Kharsun' -> thunder 'until a wizard walks in' -> fire bolts 'then the fire' -> 'the buried city fights back' -> thunder 'pick your weather' + end card; The Buried City from 52.6 s; 5 cuts, 11.6 s.
+- Test: bright biome + never-posted class + premise hook (snow in the desert) after 4 weak dark-land posts; caption question 'fire, ice or lightning?' (one-word answer).
+- Take 1 dropped: at x57-59 row 496 clan troopers stand next to the Sand-Dead and the Wizard died twice (respawned in Kel Ashar for the end card). Take 2 keeps to x44-52 and re-sends /max before every shot (local render.ts tweak, env REEL_HEAL=1, not pushed); the Wizard still falls at ~10.6 s, so the video is trimmed to 10.5 s. Wizard is too squishy for long Kharsun fights: max ~2 s per spot.
