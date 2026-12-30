@@ -1,3 +1,4 @@
+import { noteHit, recapOf, RecapHit } from "../shared/deathRecap";
 import { addHeat, coolHeat, isOverheated, OVERLOAD } from "../shared/overload";
 import { spreadCrowd } from "./crowd";
 import { MOB_CELL, MobGrid, trackSchemaMoves } from "./mobGrid";
@@ -1426,6 +1427,7 @@ export class TownRoom extends Room<TownState> {
     this.rumours.leave(client.sessionId);
     this.apprentice.leave(client.sessionId);
     this.lastDrainFx.delete(client.sessionId);
+    this.hurtLogs.delete(client.sessionId);
     this.runeCache.delete(client.sessionId); // per-session caches: a returning hero gets a new session id
     for (const k of RUNE_KEYS) this.runeReady.delete(`${client.sessionId}:${k}`);
     this.ritualCd.delete(client.sessionId);
@@ -6917,6 +6919,10 @@ export class TownRoom extends Room<TownState> {
 
   private stats(p: Player) { return { sta: p.sta, str: p.str, mag: p.mag, dex: p.dex }; }
 
+  /** Blows each hero took lately, for the death screen's recap (shared/deathRecap.ts). */
+  private hurtLogs = new Map<string, RecapHit[]>();
+  private hurtLog(id: string): RecapHit[] { let l = this.hurtLogs.get(id); if (!l) this.hurtLogs.set(id, l = []); return l; }
+
   /** Applies damage to a player. Returns true if it killed them. */
   private damagePlayer(tid: string, dmg: number, byName: string, push: [number, number], kbMul = 1, opts: HitOpts = {}): boolean {
     const t = this.state.players.get(tid);
@@ -6958,8 +6964,10 @@ export class TownRoom extends Room<TownState> {
     const unstoppable = ccImmune(t, now);
     if (opts.stunMs && !guarded && !unstoppable) t.stunUntil = Math.max(t.stunUntil, now + opts.stunMs);
     if (opts.slowMs && !unstoppable) t.slowUntil = Math.max(t.slowUntil, now + opts.slowMs);
+    const took = Math.min(dmg, t.hp); // overkill left out of the recap
     t.hp = Math.max(0, t.hp - dmg);
     t.lastHurt = now;
+    if (took > 0) noteHit(this.hurtLog(tid), { by: byName, dmg: took, at: now, el: opts.el ?? opts.mobEl, dot: opts.dot }); // the death screen's recap (shared/deathRecap.ts)
     // Initiative: drain poise (shield blocks most of it, Unstoppable ignores it) and flinch
     if (!unstoppable) {
       const pdmg = dmg * (opts.skill ? POISE.skillMult : 1) * (guarded ? POISE.guardMult : 1) * poiseLevelMult(opts.atkLevel ?? t.level, t.level) * (opts.poiseMul ?? 1) * (1 - buffPoise(t, now));
@@ -7001,7 +7009,8 @@ export class TownRoom extends Room<TownState> {
     this.setOutlaw(tid, t, false);
     this.broadcast("kill", { killer: byName, victim: t.name });
     // The victim gets a "You died - killed by ..." screen until they respawn
-    this.clients.find((c) => c.sessionId === tid)?.send("died", { by: byName, ms: RESPAWN_MS });
+    this.clients.find((c) => c.sessionId === tid)?.send("died", { by: byName, ms: RESPAWN_MS, recap: recapOf(this.hurtLog(tid), now) });
+    this.hurtLogs.delete(tid);
     this.clock.setTimeout(() => {
       if (!this.state.players.has(tid)) return;
       // back at the act's own town (the moors: Cairnwatch; the badlands: the Rustwater Post); Act 1: Oakvale, or Saltmere when nearer and its waystone is woken
