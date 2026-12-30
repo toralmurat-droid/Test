@@ -23,9 +23,11 @@ export interface RecapLine { by: string; dmg: number; hits: number; el?: Element
 /** What "died" carries: the biggest sources first, and the damage taken in the window. */
 export interface Recap { lines: RecapLine[]; total: number; secs: number }
 
-/** Adds a blow to a hero's log, keeping at most RECAP.keep. */
+/** Adds a blow to a hero's log (whole points: regen and shields leave fractions), keeping at most RECAP.keep. */
 export function noteHit(log: RecapHit[], hit: RecapHit): void {
-  log.push(hit);
+  const dmg = Math.round(hit.dmg);
+  if (dmg <= 0) return;
+  log.push({ ...hit, dmg });
   if (log.length > RECAP.keep) log.splice(0, log.length - RECAP.keep);
 }
 

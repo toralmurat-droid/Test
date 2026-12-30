@@ -19,6 +19,9 @@ test("death recap: sums the last seconds by source, biggest first, old blows lef
   assert.equal(r.total, 90);
   assert.equal(r.secs, 5);
   assert.deepEqual(recapOf([], now), { lines: [], total: 0, secs: 0 });
+  const frac: RecapHit[] = [];
+  noteHit(frac, { by: "Bandit", dmg: 63.4172, at: now }); noteHit(frac, { by: "Bandit", dmg: 0.2, at: now });
+  assert.deepEqual([frac.length, recapOf(frac, now).total], [1, 63], "whole points, crumbs dropped");
 });
 
 test("death recap: keeps a bounded log and shows at most RECAP.show sources", () => {
@@ -40,7 +43,7 @@ test("death recap (room): the fallen hero's died message carries who struck them
     const room = srv.room, id = c.sessionId, p = room.state.players.get(id);
     p.x = (SAFE_ZONE.x + SAFE_ZONE.w + 8) * TILE; p.y = (SAFE_ZONE.y + 2) * TILE; p.invulnUntil = 0;
     assert.ok(!isSafeZone(p.x, p.y));
-    p.hp = p.maxHp = 100;
+    p.maxHp = 100; p.hp = 99.6; // regen leaves fractions
     room.damagePlayer(id, 30, "Grave Wight", [0, 0], 0, { mobEl: "cold" });
     room.damagePlayer(id, 1e6, "Bandit", [0, 0], 0, {});
     assert.ok(p.dead);
