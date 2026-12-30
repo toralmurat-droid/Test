@@ -1,5 +1,6 @@
 {
   "date": "2026-12-30",
+  "pr": 615,
   "title": "Death recap",
   "changes": [
     "When you fall, the death screen now shows what struck you in your last seconds: each monster or hero, how many hits and how much damage, coloured by element.",
