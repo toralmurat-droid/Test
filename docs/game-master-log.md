@@ -10,11 +10,11 @@ The first one (2026-12-27, champions in every land) shipped; see Runs.
 
 ## Backlog
 
-- Titles could also come from elite/champion streaks.
 - Quest concepts leftovers (docs/quest-concepts-progress.md "Open for a later session"): titles only from Rumours/Apprentice (rumour ambusher party farm fixed 2026-12-29).
 
 ## Runs
 
+- 2026-12-31 (Thursday): characters/progression (backlog item done). Champion hunter titles: each champion slain with the hero there (killing blow or group mate close by, like kill XP) counts, saved as HeroSave.champs; 25 give Champion Hunter, 100 Championsbane (shared/cosmetics.ts CHAMPION_TITLES, server/titles.ts champSlain); the hero panel footer shows the count and the next goal; ACCOUNT_API 7.
 - 2026-12-30 (Wednesday): UI/UX. Death recap: the death screen lists what struck the hero in the last 8 s (top 4 sources with hits, damage over time and element colour, total taken; overkill left out), from a short per-hero log the server keeps (shared/deathRecap.ts, client/src/deathRecap.ts, TownRoom damagePlayer + "died"), PR #615.
 - 2026-12-29 (Tuesday): quests/QoL (backlog item done). A rumour's ambusher felled by a nearby group mate now ends its owner's kill step (decision 9, like chains' own bosses) instead of rising again 15 s later, which made it a party XP farm; strangers and far mates still give no credit (server/rumours.ts kill + RumourHost.groupCredit), PR #613.
 - 2026-12-28 (Monday): audio/feel (backlog item done). Every champion affix moment now has a positional sound: rise, split, shift, gang, barrow call + hounds, Siege build/bolts/break (ballista spots kept client-side), pool, burrow/surface, veil/unveil, brand stacks rising in pitch and the flare (client/src/sfx.ts "champ", champ* defs), PR #611.

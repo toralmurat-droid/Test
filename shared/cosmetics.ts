@@ -13,7 +13,9 @@ export const TITLES = ["", "Mentor", "Captain's Own", "Warden of Oakvale", "Rumo
   // slayers of the great bosses (BOSS_TITLES)
   "Chiefbreaker", "Crownbreaker", "Bearbane", "Sunquencher", "Barrowbane", "Fangbreaker", "Mawbane", "Kingsbane",
   // the deep dungeons' last bosses (DUNGEON_TITLES)
-  "Choirbreaker", "Wellbane"] as const;
+  "Choirbreaker", "Wellbane",
+  // champion hunters (CHAMPION_TITLES)
+  "Champion Hunter", "Championsbane"] as const;
 
 /**
  * A title for each great boss (constants.ts BOSS): earned by the hero who lands the killing blow and every group member
@@ -24,6 +26,14 @@ export const BOSS_TITLES: Partial<Record<MobKind, number>> = {
   sunwright: TITLES.indexOf("Sunquencher"), barrowking: TITLES.indexOf("Barrowbane"), rourke: TITLES.indexOf("Fangbreaker"),
   mawfather: TITLES.indexOf("Mawbane"), rivenking: TITLES.indexOf("Kingsbane"),
 };
+/**
+ * Titles for slaying champions (shared/champions.ts): every champion killed with the hero there (the killing blow or a
+ * group member close by, like kill XP) counts once, saved as HeroSave.champs (server/titles.ts champSlain). Lowest first.
+ */
+export const CHAMPION_TITLES: { at: number; title: number }[] = [
+  { at: 25, title: TITLES.indexOf("Champion Hunter") }, { at: 100, title: TITLES.indexOf("Championsbane") },
+];
+
 /**
  * A title for clearing each deep dungeon (shared/dungeon.ts): earned with the reward of the quest that ends on its
  * named boss (QuestDef id: the Hollow Abbot under the Lantern Crypt, the Last Water-King in the Undercity). The

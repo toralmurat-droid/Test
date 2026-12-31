@@ -478,6 +478,9 @@ export class TownScene extends Phaser.Scene {
   private heroSigL = "";
   /** Titles this hero may pick (TITLES indices, server "title"). */
   private titlesOwned: number[] = [];
+  /** Champions slain and the count of the next champion title (server "title"), for the hero panel's footer. */
+  private champs = 0;
+  private champsNext = 0;
   private levelFrom?: number; // level before the level-ups the player hasn't looked at yet
   private clearedTimer?: number;
   private gearMenu?: GearMenu;
@@ -834,9 +837,10 @@ export class TownScene extends Phaser.Scene {
     this.room.onMessage("questuse", ({ id }) => this.npcs?.objects.burst(id));
     this.room.onMessage("rumour", (m) => this.npcs?.rumours.onMessage(m)); // Mags' tavern rumours (client/src/rumours.ts)
     this.room.onMessage("mentor", (m) => this.npcs?.onMentor(m)); // Hale's mentoring (client/src/npcs.ts)
-    this.room.onMessage("title", (m: { i?: number; owned?: number[]; earned?: string }) => { // owned titles for the picker in the hero panel
+    this.room.onMessage("title", (m: { i?: number; owned?: number[]; earned?: string; head?: string; champs?: number; next?: number }) => { // owned titles for the picker in the hero panel
       if (Array.isArray(m?.owned)) this.titlesOwned = m.owned.filter((i) => Number.isInteger(i) && i > 0 && i < TITLES.length);
-      if (typeof m?.earned === "string") this.npcs?.onTitleEarned(m.earned); // a boss's title (shared/cosmetics.ts BOSS_TITLES)
+      if (typeof m?.champs === "number") { this.champs = m.champs; this.champsNext = typeof m.next === "number" ? m.next : 0; } // champions slain (CHAMPION_TITLES)
+      if (typeof m?.earned === "string") this.npcs?.onTitleEarned(m.earned, typeof m.head === "string" ? m.head : undefined); // a boss's or champion title (shared/cosmetics.ts)
       this.heroSig = ""; this.heroSigL = "";
     });
     this.room.send("title", {}); // fetch the owned titles once
@@ -2855,7 +2859,7 @@ export class TownScene extends Phaser.Scene {
       attackWords: `${WEAPON_TYPE_NAMES[wp.type]}: ${ATTACK_WORDS[wp.type]}`, hitsPerSec: 1000 / wp.attackCooldownMs, poise: heroPoise(cls, lvl),
       hpRegenRest: rest[1], hpRegenFight: rest[0],
       gauge: usesGauge(cls), manaRegen: manaRegen(st, false, talentBonus(cls, o.talents, "mana")), manaRestMult: MANA.restMult, mana: mp.mana, maxMana: mp.maxMana,
-      kills: o.kills, gold: o.gold, devoured: feastLines(feastOf()), titlesHtml: this.titlePickerHtml(mine), reactions: reactionHelp(),
+      kills: o.kills, champs: this.champs, champsNext: this.champsNext, gold: o.gold, devoured: feastLines(feastOf()), titlesHtml: this.titlePickerHtml(mine), reactions: reactionHelp(),
     });
     if (!leftSame) {
       document.getElementById("herotitle")!.innerHTML = parts.title;

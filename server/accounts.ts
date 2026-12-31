@@ -76,6 +76,8 @@ export interface HeroSave {
   rumour?: RumourState;
   /** Titles earned, bit i = shared/cosmetics.ts TITLES[i] (the shown one is in `cosm`); missing = only the shown title. */
   titles?: number;
+  /** Champions slain with this hero there (server/titles.ts champSlain, shared/cosmetics.ts CHAMPION_TITLES); missing = none. */
+  champs?: number;
   /** The Apprentice (shared/quests.ts MENTOR): mentoring switched on, recruits counted, their account names (<= 50); missing = off, none. */
   mentor?: MentorState;
   /** Songweaver skill tree version (shared/songs.ts SONGWEAVER_TREE): an older save gets its skill points back. */
@@ -122,7 +124,7 @@ const HERO_KEYS: Record<keyof HeroSave, 1> = {
   tutId: 1, tutStage: 1, tutCount: 1, tutVer: 1, crownId: 1, crownStage: 1, crownCount: 1, crownVer: 1,
   beastId: 1, beastStage: 1, beastCount: 1, beastVer: 1, portals: 1, act: 1, bounty: 1, bountyDone: 1,
   clan: 1, clanAt: 1, renown: 1, home: 1, capPaid: 1, feud: 1, claimDay: 1, claims: 1, writ: 1, writDay: 1, writN: 1,
-  wear: 1, feast: 1, grimoire: 1, suTree: 1, flags: 1, cosm: 1, rumour: 1, titles: 1, mentor: 1,
+  wear: 1, feast: 1, grimoire: 1, suTree: 1, flags: 1, cosm: 1, rumour: 1, titles: 1, champs: 1, mentor: 1,
   swTree: 1, swMode: 1, swKit: 1, swSongs: 1, swMats: 1,
 };
 
