@@ -7,6 +7,7 @@ import { chargeIcon } from "./chargeIcon";
 import { crossArrival, crossNow, leaving, noteBuild, reconnectSoon, returnToStart, takeCarried, takeCrossNote, takenElsewhere, upgradeAnnounced } from "./reconnect";
 import { AgeCrossPanel } from "./ageCross";
 import { PHONE } from "./phone";
+import { closeSongbook, songbookOpen } from "./songbookReader";
 import { TouchHud } from "./touchHud";
 import { AimGuide } from "./touchAim";
 import { ControlsPanel } from "./controls";
@@ -1128,7 +1129,7 @@ export class TownScene extends Phaser.Scene {
       }
       if (kind === "gear") {
         this.floatText(x, y - 6, `+${name}`, itemColor(gear), PIXEL_FONT);
-        this.feed(`Found ${name}! Press G to equip`);
+        this.feed(`Found ${name}! ${PHONE ? "Open your bag" : "Press G"} to equip`);
         return;
       }
       const meS = this.entities.get(this.me)?.sprite;
@@ -1636,7 +1637,7 @@ export class TownScene extends Phaser.Scene {
         // Don't pop the menu up mid-fight: show a small notice, the player opens it with C
         this.levelFrom = Math.min(this.levelFrom ?? Infinity, from ?? level - 1);
         const note = document.getElementById("lvlnote")!;
-        note.textContent = `⬆ Level ${level}! Press ${actionKey("hero")} to assign your stat points`;
+        note.textContent = `⬆ Level ${level}! ${PHONE ? "Tap here" : `Press ${actionKey("hero")}`} to assign your stat points`;
         note.hidden = false; this.noteAt = performance.now();
       }
     });
@@ -1959,7 +1960,7 @@ export class TownScene extends Phaser.Scene {
       const [vx, vy] = velocity(e);
       return {
         id, x: e.sprite.x, y: e.sprite.y, sx: e.tx ?? e.sprite.x, sy: e.ty ?? e.sprite.y, vx, vy,
-        h: e.top || 20, body: e.mob ? mobBody(e.state.kind) : 0, dead: !!e.state.dead, sprite: e.sprite,
+        h: e.top || 20, body: e.mob ? mobBody(e.state.kind) : 0, dead: !!e.state.dead, hero: !e.mob, sprite: e.sprite,
       };
     };
     const secondarySkill = () => {
@@ -2966,8 +2967,8 @@ export class TownScene extends Phaser.Scene {
         guide.show(me, aimed(n, a), skillTarget(s) === "point" ? 18 : 8);
       },
       choose: (n) => this.openSlotPicker(n === "L" ? LEFT_PICK : Number(n)),
-      panelOpen: () => this.anyMenuOpen(),
-      closePanels: () => { this.closeMenus(); this.minimap?.toggle(false); },
+      panelOpen: () => this.anyMenuOpen() || songbookOpen(),
+      closePanels: () => { this.closeMenus(); this.minimap?.toggle(false); closeSongbook(); },
     });
   }
   private panelAt = 0;
@@ -2998,6 +2999,7 @@ export class TownScene extends Phaser.Scene {
     const cell = document.querySelector(`#hotbar [data-slot="${n}"]`) as HTMLElement | null;
     const hud = document.getElementById("hud")!.getBoundingClientRect();
     if (cell) {
+      if (PHONE) return; // phone.css puts the list in the middle
       const r = cell.getBoundingClientRect(), z = uiScale(); // screen px -> the zoomed HUD's px
       const w = pick.offsetWidth;
       pick.style.left = `${Math.max(8, Math.min(hud.width / z - w - 8, (r.left - hud.left + r.width / 2) / z - w / 2))}px`;
@@ -3025,6 +3027,7 @@ export class TownScene extends Phaser.Scene {
     const cell = document.querySelector(`#hotbar [data-slot="${side === "left" ? "L" : "R"}"]`) as HTMLElement | null;
     const hud = document.getElementById("hud")!.getBoundingClientRect();
     if (cell) {
+      if (PHONE) return; // phone.css puts the list in the middle
       const r = cell.getBoundingClientRect(), z = uiScale(); // screen px -> the zoomed HUD's px
       pick.style.left = `${Math.max(8, Math.min(hud.width / z - pick.offsetWidth - 8, (r.left - hud.left) / z))}px`;
       pick.style.bottom = `${(hud.bottom - r.top) / z + 6}px`;
@@ -3672,7 +3675,7 @@ export class TownScene extends Phaser.Scene {
     this.sendInput(want);
     if (this.touch) {
       if (want.vx !== undefined && this.pointer) this.pointer.facing = { x: want.vx, y: want.vy! };
-      if (this.time.now - this.panelAt > 100) { this.panelAt = this.time.now; document.body.classList.toggle("phone-panel", this.anyMenuOpen()); } // the buttons make room
+      if (this.time.now - this.panelAt > 100) { this.panelAt = this.time.now; document.body.classList.toggle("phone-panel", this.anyMenuOpen() || songbookOpen()); } // the buttons make room
     }
 
     const now = this.time.now, wall = performance.now();

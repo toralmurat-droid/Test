@@ -133,3 +133,6 @@ body.phone #slotpick .opt { flex: none; }
 /* the Summoner's golems: beside the orbs */
 body.phone.orbhud-on #grimoire { top: 8px; bottom: auto; left: 296px; right: auto; zoom: .68; }
 body.phone.phone-panel #grimoire { display: none; }
+/* the Songweaver's Songbook opens over everything (songbookReader.ts) */
+body.phone #songbook { inset: 6px 70px 6px 70px; width: auto; height: auto; max-width: none; max-height: none; transform: none; overflow: auto; touch-action: pan-y; }
+body.phone #songbook .sb-x { min-width: 44px; min-height: 40px; }

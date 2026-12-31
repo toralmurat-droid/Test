@@ -26,7 +26,11 @@ void main() {
  * screen-sized buffers). Same maths and order as Phaser's ColorMatrix and Vignette effects.
  */
 const PHONE_FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float; // 16-bit positions miss half a pixel on a phone's wide canvas: uneven dots
+#else
 precision mediump float;
+#endif
 uniform sampler2D uMainSampler;
 uniform vec2 uResolution;
 uniform float uSize;

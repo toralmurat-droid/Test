@@ -72,7 +72,7 @@ everything out again under `body.phone`. New UI must work on both (see "Phones" 
 - `PHONE` (`client/src/phone.ts`) is read once at load: a touch screen without a mouse, or `?phone=1` to try it on a
   computer. Keep phone rules behind it or under `body.phone`, so the desktop stays as it is.
 - The HUD is about 430 px tall on every phone. A new panel joins the panel list in `phone.css`; nothing may need
-  hover, right click or a key: the first tap on an item cell reads it, the second acts, holding is a right click
+  hover, right click or a key: the first tap on an item cell reads it, the second acts, holding an open one is a right click
   (`TWICE` in `touchHud.ts` lists such cells). Hints go through `touchWords` ("Click" becomes "Tap").
 - Phones have little memory: painted textures go up at 2x at most (`smooth.ts`), and grade, vignette and pixel grid
   are one pass (`pixelgrid.ts`): a change to one of these on desktop needs the same change there.

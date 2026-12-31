@@ -7,7 +7,7 @@
  * - HUD parts that redraw while hovered (the skill bar during cooldowns) keep their tip: it follows whatever is
  *   under the mouse again.
  */
-import { touchWords } from "./phone";
+import { PHONE, touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 let tip: HTMLDivElement | null = null;
@@ -99,10 +99,11 @@ export function installTooltips() {
 
   document.addEventListener("mouseover", (e) => {
     const el = (e.target as Element | null)?.closest?.("[data-tip],[data-tiphead]") as HTMLElement | null;
+    if (PHONE && el?.closest("#hotbar, #menubtns, #sptabs, #mapbox")) return; // pressed to act, not to read
     if (el) { if (el !== target) show(el); } else if (target) hide();
   }, true);
   document.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true, capture: true });
-  document.addEventListener("mousedown", () => { if (target) hide(); }, true);
+  document.addEventListener("mousedown", () => { if (target && !PHONE) hide(); }, true); // (a tap opens the tip and presses at once: touchHud.ts closes it)
   document.addEventListener("mouseleave", hide);
   window.addEventListener("blur", hide);
 }

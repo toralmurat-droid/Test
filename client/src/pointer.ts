@@ -5,7 +5,7 @@ import { findPath, type Pt } from "./pathfind";
 import { fromIso, isoX, isoY, ISO, isoAnchor } from "./iso";
 import { ART_PX } from "./pixelgrid";
 import { setWorldCursor } from "./cursors";
-import { PHONE } from "./phone";
+import { nearestFoe, PHONE } from "./phone";
 
 /**
  * Point-and-click controls.
@@ -18,7 +18,7 @@ import { PHONE } from "./phone";
  */
 
 /** x/y: drawn feet (for picking); sx/sy: newest server feet (for reach and aim); body: extra melee reach on it. */
-export interface ClickEnemy { id: string; x: number; y: number; sx: number; sy: number; vx?: number; vy?: number; h: number; body: number; dead: boolean; sprite?: Phaser.GameObjects.Sprite }
+export interface ClickEnemy { id: string; x: number; y: number; sx: number; sy: number; vx?: number; vy?: number; h: number; body: number; dead: boolean; /** another player */ hero?: boolean; sprite?: Phaser.GameObjects.Sprite }
 export interface ClickSpot { x: number; y: number; h: number; w: number; range: number; act: () => void }
 
 export interface PointerHost {
@@ -270,15 +270,10 @@ export class PointerControls {
   /** World direction the hero last walked in: with no foe about, phone buttons aim that way. */
   facing: Pt = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
 
-  /** The live enemy nearest to the hero within `r` px (its edge counts), or nothing. */
+  /** What a button goes for within `r` px (phone.ts nearestFoe), or nothing. */
   private foe(r: number): ClickEnemy | undefined {
     const me = this.host.me();
-    let best: ClickEnemy | undefined, bd = r;
-    if (me) for (const e of this.host.enemies()) {
-      const d = Math.hypot(e.sx - me.x, e.sy - me.y) - e.body;
-      if (!e.dead && d <= bd) { bd = d; best = e; }
-    }
-    return best;
+    return me && nearestFoe(this.host.enemies(), me, r);
   }
 
   /** `dist` px from the hero in a world direction (default: where it last walked). */

@@ -4,15 +4,18 @@
  * `?phone=1` / `?phone=0` forces it (testing aid). The pure helpers below are tested in tests/phone.test.ts.
  */
 
-/** `coarse`: the main pointer is a finger. `hover`: the main pointer can hover (a mouse, also on touch laptops). */
-export function wantsPhone(coarse: boolean, hover: boolean, forced: string | null): boolean {
+/**
+ * `coarse`: the main pointer is a finger. `hover`: the main pointer can hover (a mouse, also on touch laptops; some
+ * Samsung browsers claim it for a finger, so a phone's own name, `ua`, settles it).
+ */
+export function wantsPhone(coarse: boolean, hover: boolean, forced: string | null, ua = ""): boolean {
   if (forced === "1") return true;
   if (forced === "0") return false;
-  return coarse && !hover;
+  return coarse && (!hover || /Android|iPhone|iPad|iPod/.test(ua));
 }
 
 export const PHONE: boolean = typeof window !== "undefined" && typeof matchMedia === "function" &&
-  wantsPhone(matchMedia("(pointer: coarse)").matches, matchMedia("(hover: hover)").matches, new URLSearchParams(location.search).get("phone"));
+  wantsPhone(matchMedia("(pointer: coarse)").matches, matchMedia("(hover: hover)").matches, new URLSearchParams(location.search).get("phone"), navigator.userAgent);
 
 /** Mouse words in hints, for a finger. `twice`: on item cards the first tap has already opened the card. */
 export function touchWords(s: string, twice = false, on = PHONE): string {
@@ -34,14 +37,14 @@ export const PHONE_CONTROLS: { title: string; rows: { keys: string; does: string
     { keys: "Tap an enemy", does: "Attack that one" },
     { keys: "Tap a skill", does: "Cast it at the nearest enemy" },
     { keys: "Pull a skill", does: "Aim it, let go to cast" },
-    { keys: "Hold a skill", does: "Put another skill there" },
+    { keys: "Hold a skill", does: "Put another skill there (the big button's: Menu, Attack)" },
     { keys: "Potions", does: "Tap to drink" },
   ] },
   { title: "Panels", rows: [
     { keys: "Menu button", does: "Quests, hero, skills, bag, group, chat, settings" },
     { keys: "Minimap", does: "World map: drag to move, pinch to zoom" },
     { keys: "Tap an item", does: "Read it, tap again to use or wear it" },
-    { keys: "Hold an item", does: "Drop it" },
+    { keys: "Hold an item", does: "Read it; once it is open, hold it again to drop it" },
   ] },
 ];
 
@@ -76,6 +79,19 @@ export function arcSpot(i: number): Spot {
 }
 export const ARC_SPOTS = RINGS[0].n + RINGS[1].n;
 
+/**
+ * The foe a button goes for: the nearest live one within `r` px (its edge counts). Never another hero: a thumb on the
+ * attack button must not start a fight with a stranger or lock onto a group mate. Tapping a hero still attacks them.
+ */
+export function nearestFoe<E extends { sx: number; sy: number; body: number; dead: boolean; hero?: boolean }>(list: E[], me: { x: number; y: number }, r: number): E | undefined {
+  let best: E | undefined, bd = r;
+  for (const e of list) {
+    const d = Math.hypot(e.sx - me.x, e.sy - me.y) - e.body;
+    if (!e.dead && !e.hero && d <= bd) { bd = d; best = e; }
+  }
+  return best;
+}
+
 /** How far a thumb pushes from the middle, as a direction and a strength 0..1 (0 inside the dead zone). */
 export function thumb(dx: number, dy: number, radius: number, dead = 0.2): { x: number; y: number; k: number } {
   const d = Math.hypot(dx, dy) / radius;
@@ -85,7 +101,7 @@ export function thumb(dx: number, dy: number, radius: number, dead = 0.2): { x: 
 }
 
 /**
- * Tap to read, tap again to act (bag cells, skill tiles): `down` on every touch, `allow` on the click that follows.
+ * Tap to read, tap again to act (bag cells, skill tiles): `down` on every press, `allow` on the click that follows.
  * Counted from the touch, not the click: iOS skips the first click when hovering changed the page.
  */
 export class TapTwice<T> {

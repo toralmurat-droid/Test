@@ -16,7 +16,7 @@ export interface TouchHost {
   cast(n: number, aim?: { x: number; y: number; k: number }): void;
   /** The thumb is pulling slot `n`: show where it would go (nothing: it stopped). */
   aiming(n: number, aim?: { x: number; y: number; k: number }): void;
-  /** Open the list of skills for slot `n` ("L": the attack button). */
+  /** Open the list of skills for slot `n` ("L": the attack button, from the menu). */
   choose(n: string): void;
   panelOpen(): boolean;
   closePanels(): void;
@@ -81,6 +81,10 @@ export class TouchHud {
     const chat = document.createElement("button");
     chat.id = "tchat"; chat.type = "button"; chat.innerHTML = `${icon("chat")}Chat`;
     document.getElementById("menubtns")!.append(chat);
+    const swap = document.createElement("button");
+    swap.type = "button"; swap.innerHTML = `${icon("sword")}Attack`;
+    swap.addEventListener("click", () => this.host.choose("L")); // the attack button itself is for holding
+    document.getElementById("menubtns")!.append(swap);
     const input = document.getElementById("chat") as HTMLInputElement;
     input.placeholder = "Say something";
     chat.addEventListener("click", () => { body.add("phone-chat"); input.focus(); });
@@ -91,33 +95,39 @@ export class TouchHud {
   /** The skill bar: hold the attack cell to fight, tap a skill to cast it, pull it to aim, hold it to change it. */
   private bindBar() {
     const bar = document.getElementById("hotbar")!;
+    let hit = -1; // the finger on the attack button; the skills have their own
     let id = -1, slot = "", x0 = 0, y0 = 0, z = 1, pulled = false, timer = 0;
     const end = (cast: boolean, ev?: PointerEvent) => {
       if (id < 0) return;
       id = -1; clearTimeout(timer);
-      if (slot === "L") { this.host.strike(false); return; }
       const n = Number(slot);
       this.host.aiming(n);
       if (cast && ev) this.host.cast(n, pulled ? thumb((ev.clientX - x0) / z, (ev.clientY - y0) / z, PULL, 0) : undefined);
     };
     bar.addEventListener("pointerdown", (ev) => {
       const cell = (ev.target as HTMLElement).closest<HTMLElement>("[data-slot]");
-      if (!cell || id >= 0) return;
+      if (!cell) return;
+      if (cell.dataset.slot === "L") {
+        if (hit < 0) { hit = ev.pointerId; bar.setPointerCapture(hit); this.host.strike(true); }
+        return;
+      }
+      if (id >= 0 || !cell.dataset.skill) return; // an empty cell: its click opens the list
       slot = cell.dataset.slot!;
-      if (slot !== "L" && !cell.dataset.skill) return; // an empty cell: its click opens the list
       id = ev.pointerId; bar.setPointerCapture(id);
       x0 = ev.clientX; y0 = ev.clientY; pulled = false;
       z = cell.getBoundingClientRect().width / (cell.offsetWidth || 1);
-      if (slot === "L") { this.host.strike(true); return; }
       const s = slot;
       timer = window.setTimeout(() => { if (id >= 0 && !pulled) { end(false); this.spent = true; this.host.choose(s); } }, HOLD_MS);
     });
     bar.addEventListener("pointermove", (ev) => {
-      if (ev.pointerId !== id || slot === "L") return;
+      if (ev.pointerId !== id) return;
       const dx = (ev.clientX - x0) / z, dy = (ev.clientY - y0) / z;
       if (!pulled && Math.hypot(dx, dy) > SLOP) { pulled = true; clearTimeout(timer); }
       if (pulled) this.host.aiming(Number(slot), thumb(dx, dy, PULL, 0));
     });
+    const letGo = () => { if (hit >= 0) { hit = -1; this.host.strike(false); } };
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"] as const) bar.addEventListener(t, (ev) => { if (ev.pointerId === hit) letGo(); });
+    window.addEventListener("blur", letGo);
     bar.addEventListener("pointerup", (ev) => { if (ev.pointerId === id) end(true, ev); });
     for (const t of ["pointercancel", "lostpointercapture"] as const) bar.addEventListener(t, (ev) => { if (ev.pointerId === id) end(false); });
     // the desktop click on a filled cell opens the skill list: here that is a hold
@@ -145,14 +155,15 @@ export class TouchHud {
 
   /** Panels: tap twice, hold for right click, and a tap beside a panel closes it. */
   private bindPanels() {
+    const cellAt = (ev: Event) => (ev.target as Element).closest?.(TWICE) ?? undefined;
+    document.addEventListener("pointerdown", (ev) => this.twice.down(cellAt(ev)), true); // (before touchstart; also a mouse, with ?phone=1)
     let hold = 0, x = 0, y = 0;
     document.addEventListener("touchstart", (ev) => {
       const t = ev.target as Element, p = ev.touches[0];
       clearTimeout(hold); this.spent = false;
       if (!t.closest("[data-tip],[data-tiphead]")) hideTip();
-      const cell = t.closest(TWICE) ?? undefined;
+      const cell = cellAt(ev);
       if (!cell) { hideCard(); const s = document.getElementById("skilltip"); if (s) s.style.display = "none"; }
-      this.twice.down(cell);
       if (!t.closest("#menubtns, #tmenu")) document.body.classList.remove("phone-menu");
       if (t.closest("#game")) {
         if (this.host.panelOpen()) { ev.preventDefault(); ev.stopPropagation(); this.host.closePanels(); }
@@ -161,9 +172,13 @@ export class TouchHud {
       if (t.closest("#hotbar, #tstick, input, textarea")) return;
       x = p.clientX; y = p.clientY;
       hold = window.setTimeout(() => {
+        if (!t.isConnected) return; // the panel was drawn again under the finger: this cell is another item now
         this.spent = true;
+        // a cell that is not open yet: holding reads it, like a tap. Only an open one is dropped
+        if (cell && !this.twice.allow(cell)) { for (const type of ["mouseover", "mouseenter"]) cell.dispatchEvent(new MouseEvent(type, { bubbles: type === "mouseover" })); return; }
         t.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
       }, HOLD_MS);
+      for (const end of ["touchend", "touchcancel"]) t.addEventListener(end, () => clearTimeout(hold), { once: true }); // (a removed element's touch ends on it alone)
     }, { capture: true, passive: false });
     document.addEventListener("touchmove", (ev) => { const p = ev.touches[0]; if (Math.hypot(p.clientX - x, p.clientY - y) > SLOP) clearTimeout(hold); }, { capture: true, passive: true });
     for (const t of ["touchend", "touchcancel"]) document.addEventListener(t, () => clearTimeout(hold), true);
