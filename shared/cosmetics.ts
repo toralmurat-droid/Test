@@ -3,7 +3,8 @@
  * One number in the public synced Player.cosm (shared/questSteps.ts META.cosm), since other clients draw both:
  * bits 0-7 = the title (index in TITLES, 0 = none), bits 8-23 = one bit per trait (TRAITS). Both lists are append-only.
  * Traits come from quests (beast: took the Hide-Mother's bargain, server/questSteps.ts); a trait may bring a talent
- * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7), the rumours (WP6), the bosses (BOSS_TITLES) and the deep dungeons (DUNGEON_TITLES).
+ * (shared/talents.ts TRAIT_TALENTS). Titles come with the Apprentice (WP7), the rumours (WP6), the bosses (BOSS_TITLES), the deep dungeons (DUNGEON_TITLES)
+ * and champion kills (CHAMPION_TITLES).
  */
 import type { MobKind } from "./constants";
 

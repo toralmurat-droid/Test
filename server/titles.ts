@@ -7,6 +7,7 @@ import { setMeta, type StepHero } from "./questSteps";
  * Titles on a hero (shared/cosmetics.ts has the rules): the shown one in Player.cosm (public), the earned ones in the
  * plain Player.titles mask (saved, sent as "title"). Every title award (rumours, the Apprentice, bosses, deep dungeons) goes through `award`,
  * so a new title never covers the one a hero picked.
+ * Champion hunter titles come from a saved count of champions slain (champSlain).
  */
 export type TitleHero = StepHero & { titles?: number; champs?: number };
 
@@ -36,8 +37,8 @@ export function cleanChamps(v: unknown): number {
  */
 export function champSlain(p: TitleHero): string | undefined {
   p.champs = Math.min(CHAMPS_MAX, cleanChamps(p.champs) + 1);
-  const t = CHAMPION_TITLES.find((x) => x.at === p.champs);
-  return t && t.title > 0 && award(p, t.title) ? TITLES[t.title] : undefined;
+  const t = CHAMPION_TITLES.find((x) => x.at <= (p.champs ?? 0) && x.title > 0 && !ownsTitle(p.titles ?? 0, x.title)); // reached, not owned
+  return t && award(p, t.title) ? TITLES[t.title] : undefined;
 }
 
 /** The next champion title still ahead of this hero (for the hero panel), or undefined when all are earned. */

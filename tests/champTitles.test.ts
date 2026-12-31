@@ -36,8 +36,9 @@ test("champSlain: counts, titles at 25 and 100 once, never covers a picked title
   assert.equal(champSlain(p), "Champion Hunter");
   assert.equal(shown(p), hunter.title, "shown: none was");
   assert.deepEqual(titleState(p).next, bane.at, "the next title's count for the panel");
-  p.titles = 0; // lost the bit somehow: a later kill past 25 doesn't award again (only the exact count does)
-  assert.equal(champSlain(p), undefined);
+  assert.equal(champSlain(p), undefined, "owned: not again");
+  p.titles = 0; // lost the bit somehow: the next kill past 25 gives it back
+  assert.equal(champSlain(p), "Champion Hunter");
   while (p.champs < bane.at - 1) champSlain(p);
   assert.equal(champSlain(p), "Championsbane");
   assert.equal(shown(p), hunter.title, "the first title stays shown");
