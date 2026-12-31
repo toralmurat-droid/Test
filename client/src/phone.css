@@ -1,0 +1,95 @@
+/* Phones and tablets (phone.ts sets body.phone; touchHud.ts makes the buttons). Loaded after every other stylesheet;
+   nothing here applies without body.phone. The HUD is about 430 px tall whatever the phone (phoneHudZoom). */
+body.phone { --slot: 56px; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body.phone input, body.phone textarea { user-select: text; -webkit-user-select: text; }
+body.phone #hud kbd, body.phone #menubtns small, body.phone #sptabs small, body.phone #tip kbd { display: none; }
+
+/* ---- the fight, bottom right: the skill bar's cells round the attack button ---- */
+body.phone.orbhud-on #hudbar { inset: 0; transform: none; display: block; z-index: 9; }
+body.phone.orbhud-on #hudbar #hotbar { position: absolute; inset: 0; display: block; pointer-events: none; }
+body.phone #hudbar .hsep, body.phone #hotbar .hsep, body.phone #hotbar [data-slot][hidden] { display: none; }
+body.phone.orbhud-on #hotbar [data-slot] { position: absolute; margin: 0; width: 56px; height: 56px; transform: translate(50%, 50%); pointer-events: auto; touch-action: none; border-radius: 50%; overflow: hidden; }
+body.phone.orbhud-on #hotbar [data-slot] .sicon { width: 40px; height: 40px; }
+body.phone.orbhud-on #hotbar [data-slot]:active { filter: brightness(1.35); }
+body.phone.orbhud-on #hotbar [data-slot="L"] { width: 88px; height: 88px; }
+body.phone.orbhud-on #hotbar [data-slot="L"] img, body.phone.orbhud-on #hotbar [data-slot="L"] .sicon { width: 56px; height: 56px; }
+body.phone #hotbar .slot.empty { opacity: .6; }
+#tdodge, #tmenu { pointer-events: auto; touch-action: none; display: grid; place-items: center; padding: 0; z-index: 9; position: absolute; border-radius: 50%;
+  background: linear-gradient(#2a211a, #120e0b); border: 3px solid #b08a4a; border-color: #e0b25a #5c3f1c #5c3f1c #e0b25a; box-shadow: 0 0 0 2px #1a120b, 0 3px 6px rgba(0,0,0,.7); }
+#tdodge { width: 56px; height: 56px; transform: translate(50%, 50%); }
+#tdodge .pxi { width: 34px; height: 34px; margin: 0; }
+#tdodge:active, #tmenu:active { filter: brightness(1.35); }
+
+/* potions, bottom centre */
+body.phone.orbhud-on #hotbar .potions { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; }
+body.phone.orbhud-on #hotbar .potions .slot { width: 52px; height: 52px; }
+body.phone.orbhud-on #hotbar .slot.charge { position: absolute; left: calc(50% - 118px); bottom: 14px; width: 48px; height: 48px; }
+
+/* ---- the thumbstick, bottom left ---- */
+#tstick { position: absolute; left: 4px; bottom: 4px; width: 176px; height: 176px; pointer-events: auto; touch-action: none; z-index: 8; }
+#tstick i { position: absolute; inset: 26px; border-radius: 50%; border: 3px solid rgba(224,178,90,.45); background: radial-gradient(rgba(18,14,11,.25), rgba(18,14,11,.5)); }
+#tstick b { position: absolute; left: 58px; top: 58px; width: 60px; height: 60px; border-radius: 50%; box-sizing: border-box; border: 3px solid #b08a4a; background: radial-gradient(circle at 40% 35%, #6b4c22, #2a1d10); opacity: .75; }
+#tstick.on i { border-color: rgba(224,178,90,.8); }
+#tstick.on b { opacity: 1; }
+
+/* ---- top left: orbs, level, buffs, group, quest ---- */
+body.phone #orbplate, body.phone #orbhud .garg { display: none; }
+body.phone #orbhud { inset: 0; height: auto; bottom: auto; }
+body.phone #orbhud .orb { top: 4px; bottom: auto; width: 84px; height: 84px; transform: none; pointer-events: none; }
+body.phone #orbhud .orb canvas { width: 84px; height: 84px; }
+body.phone #orbhud .orb.hp { left: 6px; }
+body.phone #orbhud .orb.mp { left: 104px; }
+body.phone #orbhud .orb span { opacity: 1; font-size: 13px; }
+body.phone #orblevel { left: 97px; top: 52px; bottom: auto; width: 36px; height: 36px; }
+body.phone.orbhud-on #xpbar { left: 0; right: 0; bottom: 0; width: auto; transform: none; height: 6px; border-width: 0; }
+body.phone #topleft { top: 96px; left: 8px; max-width: 236px; max-height: calc(100% - 96px - 176px); overflow: hidden; }
+body.phone #topleft > #warplaque, body.phone #topleft > #warnotice { display: none; }
+body.phone #topleft > #statusrow { order: 0; position: static; width: auto; max-width: 236px; flex-wrap: wrap; zoom: .7; }
+body.phone #topleft > #questtracker { order: 4; width: 220px; max-height: 110px; overflow: hidden; pointer-events: auto; zoom: .85; }
+
+/* ---- top right: minimap and menu button ---- */
+body.phone #topright { width: 150px; }
+body.phone #topright > #online, body.phone #topright > #landline, body.phone #topright > #tidebox { display: none; }
+body.phone #topright > #mapbox { zoom: .5; }
+body.phone #topright > #location { font-size: 13px; }
+body.phone #topright > #feed { font-size: 12px; max-height: 52px; overflow: hidden; }
+body.phone #worldbtn { display: none; }
+#tmenu { top: 10px; right: 136px; width: 52px; height: 52px; }
+#tmenu .pxi { width: 30px; height: 30px; margin: 0; }
+body.phone.orbhud-on #hudbar #menubtns { display: none; }
+body.phone.phone-menu.orbhud-on #hudbar #menubtns { position: absolute; top: 70px; right: 136px; display: grid; grid-template-columns: repeat(2, 150px); gap: 6px; padding: 8px; z-index: 20;
+  background: linear-gradient(#211a14, #0e0b09); border: 3px solid #6b4c22; box-shadow: 0 6px 20px rgba(0,0,0,.8); }
+body.phone.orbhud-on #hudbar #menubtns button { width: 150px; height: 48px; font-size: 16px; gap: 8px; justify-content: flex-start; padding: 0 10px; }
+body.phone.orbhud-on #hudbar #menubtns button .pxi { width: 26px; height: 26px; }
+
+/* ---- middle: prompts and banners ---- */
+body.phone #midstack { bottom: 78px; max-width: 380px; }
+body.phone #promptstack > * { pointer-events: auto; min-height: 44px; display: grid; place-items: center; }
+body.phone #promptstack > *:not(.open):not(#lvlnote), body.phone #promptstack > [hidden] { display: none; }
+body.phone #monsterbar { zoom: .62; }
+body.phone #partytoast { top: 70px; }
+
+/* ---- chat: from the menu, at the top so the keyboard does not cover it ---- */
+body.phone.orbhud-on #chat { display: none; top: 6px; bottom: auto; left: 210px; right: 200px; width: auto; height: 44px; font-size: 18px; z-index: 30; }
+body.phone.orbhud-on #chatlog { top: 6px; bottom: auto; left: 210px; width: 330px; max-height: 60px; overflow: hidden; font-size: 13px; }
+body.phone.phone-chat #chat { display: block; }
+body.phone.phone-chat #chatlog { top: 56px; max-height: 120px; }
+body.phone #chattoggle { display: none; }
+
+/* ---- panels take the whole screen; the touch buttons go while one is open ---- */
+body.phone.phone-panel :is(#tstick, #tdodge, #hudbar, #midstack, #topright, #topleft, #orbhud, #orblevel, #chatlog, #monsterbar, #xpbar) { display: none; }
+body.phone.phone-panel #tmenu { top: 6px; right: 6px; z-index: 40; }
+body.phone.orbhud-on #hud :is(#sidepanel, #npcdialog, #tradepanel, #stashpanel, #bountypanel, #partypanel, #warpanel, #questlog, #portalmenu, #ferrymenu, #gamemenu, #musicpanel, #patchnotes, #ideas, #ctrlmenu, #agemenu, #slotpick, #signpanel) {
+  position: absolute; left: 50%; right: auto; top: 6px; bottom: auto; transform: translateX(-50%); margin: 0; max-width: calc(100% - 140px); max-height: calc(100% - 12px); overflow: auto; touch-action: pan-y; overscroll-behavior: contain; z-index: 12; }
+body.phone.orbhud-on #hud #sidepanel { width: calc(100% - 140px); }
+
+/* ---- upright phone ---- */
+#turnphone { display: none; }
+@media (orientation: portrait) {
+  body.phone #turnphone { position: absolute; inset: 0; z-index: 100; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: rgba(14,11,9,.94); color: #e3bf6a; font-size: 22px; text-align: center; }
+  .tp-phone { width: 54px; height: 96px; border: 5px solid #b08a4a; border-radius: 10px; animation: tp-turn 2.4s steps(6) infinite; }
+}
+@keyframes tp-turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+body.phone.orbhud-on #hotbar [data-slot="L"] { display: grid; place-items: center; }
+body.phone.orbhud-on #hotbar [data-slot="L"] > img { position: static; margin: 0; }
+body.phone #topleft > #warfeud { zoom: .7; }

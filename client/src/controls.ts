@@ -1,4 +1,5 @@
 import { controlsList, keyMode, keyModeName, onKeyMode } from "./keymode";
+import { PHONE, PHONE_CONTROLS } from "./phone";
 import { icon as pxIcon } from "./pixelicons";
 
 /**
@@ -23,9 +24,9 @@ export class ControlsPanel {
 
   private render() {
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-    const groups = controlsList(keyMode()).map((g) => `<section><h3>${esc(g.title)}</h3>` +
+    const groups = (PHONE ? PHONE_CONTROLS : controlsList(keyMode())).map((g) => `<section><h3>${esc(g.title)}</h3>` +
       g.rows.map((r) => `<div class="ct-row"><kbd>${esc(r.keys)}</kbd><span>${esc(r.does)}</span></div>`).join("") + `</section>`).join("");
     this.el.innerHTML = `<div class="pt-head"><h2>Controls</h2><button class="pt-close" aria-label="Close">${pxIcon("close")}</button></div>` +
-      `<div class="ct-grid">${groups}</div><p class="pt-note">Keyboard: ${esc(keyModeName())}. Switch it in the menu (Esc).</p>`;
+      `<div class="ct-grid">${groups}</div>${PHONE ? "" : `<p class="pt-note">Keyboard: ${esc(keyModeName())}. Switch it in the menu (Esc).</p>`}`;
   }
 }

@@ -7,6 +7,7 @@
  * - HUD parts that redraw while hovered (the skill bar during cooldowns) keep their tip: it follows whatever is
  *   under the mouse again.
  */
+import { touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 let tip: HTMLDivElement | null = null;
@@ -33,6 +34,9 @@ function tipAt(x: number, y: number): HTMLElement | null {
   return (el?.closest("[data-tip],[data-tiphead]") as HTMLElement | null) ?? null;
 }
 
+/** Phones: a tap somewhere else (there is no mouse to move away). */
+export const hideTip = () => { if (target) hide(); };
+
 function hide() {
   target = null;
   shownKey = "";
@@ -43,8 +47,8 @@ function hide() {
 function render() {
   if (!tip || !target) return;
   const head = target.getAttribute("data-tiphead") ?? "";
-  const body = target.getAttribute("data-tip") ?? "";
-  const hint = target.getAttribute("data-tiphint") ?? "";
+  const body = touchWords(target.getAttribute("data-tip") ?? "");
+  const hint = touchWords(target.getAttribute("data-tiphint") ?? "");
   const key = `${head}\u0001${body}\u0001${hint}`;
   if (!head && !body) { hide(); return; }
   if (key !== shownKey) {

@@ -5,6 +5,7 @@ import { findPath, type Pt } from "./pathfind";
 import { fromIso, isoX, isoY, ISO, isoAnchor } from "./iso";
 import { ART_PX } from "./pixelgrid";
 import { setWorldCursor } from "./cursors";
+import { PHONE } from "./phone";
 
 /**
  * Point-and-click controls.
@@ -58,6 +59,8 @@ type Goal =
 const STOP: InputState = { up: false, down: false, left: false, right: false };
 /** Holding the right button (or Space) asks for the spell this often, ms: Diablo 2 style hold-to-cast. */
 const CAST_REPEAT_MS = 90;
+/** Phone attack button: how far (px) it looks for a foe to walk up to. */
+const STRIKE_SEEK = 6 * TILE;
 
 export class PointerControls {
   private goal?: Goal;
@@ -122,8 +125,8 @@ export class PointerControls {
     // Round trip click -> server swing, smoothed: how far ahead to aim at a walking monster
     if (this.firedAt) { this.rtt = this.rtt * 0.7 + Math.min(600, this.scene.time.now - this.firedAt) * 0.3; this.firedAt = 0; }
     const g = this.goal;
-    if (g?.kind === "stand" && this.held !== 0) this.goal = undefined;
-    if (g?.kind === "enemy" && !g.secondary) { g.fired = true; if (this.held !== 0) { this.goal = undefined; this.path = []; } }
+    if (g?.kind === "stand" && !this.hitting) this.goal = undefined;
+    if (g?.kind === "enemy" && !g.secondary) { g.fired = true; if (!this.hitting) { this.goal = undefined; this.path = []; } }
   }
 
   // ---- picking -------------------------------------------------------------------------------------------
@@ -259,6 +262,61 @@ export class PointerControls {
     return over && !over.dead ? this.aimAt(over, me, true) : this.world(this.scene.input.activePointer);
   }
 
+  // ---- phone buttons (touchHud.ts) -----------------------------------------------------------------------
+
+  private striking = false; // the attack button is held
+  /** The basic attack goes on: left button or attack button held. */
+  private get hitting() { return this.held === 0 || this.striking; }
+  /** World direction the hero last walked in: with no foe about, phone buttons aim that way. */
+  facing: Pt = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+
+  /** The live enemy nearest to the hero within `r` px (its edge counts), or nothing. */
+  private foe(r: number): ClickEnemy | undefined {
+    const me = this.host.me();
+    let best: ClickEnemy | undefined, bd = r;
+    if (me) for (const e of this.host.enemies()) {
+      const d = Math.hypot(e.sx - me.x, e.sy - me.y) - e.body;
+      if (!e.dead && d <= bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+
+  /** `dist` px from the hero in a world direction (default: where it last walked). */
+  ahead(dist: number, dir = this.facing): Pt {
+    const me = this.host.me() ?? { x: 0, y: 0 };
+    return { x: me.x + dir.x * dist, y: me.y + dir.y * dist };
+  }
+
+  /** Where a tapped skill of reach `r` goes: the nearest foe (led like a click on it), else straight ahead. */
+  autoAim(r: number): Pt {
+    const me = this.host.me(), e = this.foe(Math.max(r, TILE * 3));
+    return me && e ? this.aimAt(e, me, true) : this.ahead(Math.min(r, TILE * 3));
+  }
+
+  /** Attack button down / up. Down: walk up to the nearest foe and keep hitting; a quick tap swings once. */
+  strike(on: boolean) {
+    this.striking = on && !this.host.blocked() && !!this.host.me();
+    if (this.striking) { this.stuck = 0; this.firedAt = 0; this.seek(); }
+    else if (this.goal?.kind === "enemy" && this.goal.fired) this.cancel();
+  }
+
+  private seek() {
+    const e = this.foe(Math.max(this.host.reach(false), STRIKE_SEEK));
+    this.path = [];
+    if (e) { this.goal = { kind: "enemy", id: e.id, secondary: false, fired: false }; this.route({ x: e.sx, y: e.sy }); }
+    else this.goal = { kind: "stand" };
+  }
+
+  /** The thumbstick steers while the attack button is held: swing on the move, at the nearest foe in reach. */
+  strikeWalking() {
+    const me = this.host.me(), now = this.scene.time.now;
+    if (!this.striking || !me || now - this.lastAct < 110) return;
+    this.lastAct = now;
+    const e = this.foe(this.host.reach(false));
+    this.host.send("face", e ? this.aimAt(e, me, false) : this.ahead(TILE * 2));
+    this.host.fire(false);
+  }
+
   private down(p: Phaser.Input.Pointer, forced?: number) {
     if (this.host.blocked() || !this.host.me()) return;
     const button = forced ?? p.button;
@@ -320,7 +378,7 @@ export class PointerControls {
     const g = this.scene.add.graphics({ x: w.x, y: w.y });
     g.lineStyle(1, 0xf2c14e, 0.9).strokeEllipse(0, 0, 12, 6);
     g.lineStyle(1, 0x3a2410, 0.6).strokeEllipse(0, 1, 12, 6);
-    g.setDepth(1);
+    g.setDepth(PHONE ? w.y - 30 : 1); // a finger hides the spot it taps: the ring shows above the painted ground
     this.scene.tweens.add({ targets: g, scaleX: 0.3, scaleY: 0.3, alpha: 0, duration: 420, onComplete: () => g.destroy() });
   }
 
@@ -330,6 +388,7 @@ export class PointerControls {
   update(stepMs: number): InputState | undefined {
     this.repick();
     this.drawRing();
+    if (this.striking && !this.goal) this.seek();
     const goal = this.goal;
     if (!goal) return undefined;
     const me = this.host.me();
@@ -365,11 +424,12 @@ export class PointerControls {
     }
 
     if (goal.kind === "stand") {
-      if (now - this.lastAct >= (this.held === 0 ? 110 : 300)) {
+      if (this.striking && this.foe(STRIKE_SEEK)) { this.seek(); return STOP; } // a foe came near
+      if (now - this.lastAct >= (this.hitting ? 110 : 300)) {
         this.lastAct = now;
         // Toward the enemy under the mouse if there is one (aimed like a click on it), else the mouse spot
         const over = this.hovered ? this.host.enemy(this.hovered) : undefined;
-        const aim = over && !over.dead ? this.aimAt(over, me, false) : this.world(pointer);
+        const aim = PHONE ? this.ahead(TILE * 2) : over && !over.dead ? this.aimAt(over, me, false) : this.world(pointer);
         goal.since ??= now;
         this.host.stop();
         this.host.send("face", aim);
@@ -377,7 +437,7 @@ export class PointerControls {
         this.host.fire(false);
       }
       // One click: keep asking until the server swings (it drops attacks while the last one cools down), max 1.5 s
-      if (this.held !== 0 && now - (goal.since ?? now) > 1500) this.goal = undefined;
+      if (!this.hitting && now - (goal.since ?? now) > 1500) this.goal = undefined;
       return STOP;
     }
 
@@ -410,13 +470,13 @@ export class PointerControls {
 
     // An enemy: chase it into reach, then attack (again and again while the button is held)
     let e = this.host.enemy(goal.id);
-    if ((!e || e.dead) && !goal.secondary && this.held === 0) {
+    if ((!e || e.dead) && !goal.secondary && this.hitting) {
       // Still holding after the kill: go on with the next enemy under (or right next to) the mouse
-      const next = this.nearest(this.world(pointer), 40);
+      const next = this.striking ? this.foe(STRIKE_SEEK) : this.nearest(this.world(pointer), 40);
       if (next) { goal.id = next.id; goal.fired = false; goal.tries = 0; e = next; this.route({ x: next.sx, y: next.sy }); }
     }
     if (!e || e.dead) { this.goal = undefined; this.path = []; return STOP; }
-    const holding = this.held === (goal.secondary ? 2 : 0);
+    const holding = goal.secondary ? this.held === 2 : this.hitting;
     const reach = this.host.reach(goal.secondary) + (this.host.edgeReach(goal.secondary) ? e.body : 0);
     // A walking monster: the server swings about half a round trip after we ask, so judge reach where it will be
     // by then, and notice when it is getting away from us.

@@ -2,6 +2,7 @@ import "./gearCompare.css";
 import { plateArt } from "./plateArt";
 import { cardPlace, cardWidth, Compare } from "./gearCompare";
 import { gearName } from "../../shared/gear";
+import { touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 /**
@@ -29,7 +30,7 @@ export function showCard(html: string, anchor: HTMLElement) {
   const c = card(), z = uiScale();
   if (!anchored) document.addEventListener("mousemove", onMove, { passive: true }); // the hovered cell can vanish without a mouseleave (tab switch, panel closed)
   anchored = anchor;
-  c.innerHTML = html;
+  c.innerHTML = touchWords(html, true);
   // measure in screen px, place in the card's own (zoomed) px, like #tip
   const panel = document.getElementById("sidepanel")?.getBoundingClientRect(), a = anchor.getBoundingClientRect();
   const edge = (panel && panel.width ? panel.left : a.left) / z;

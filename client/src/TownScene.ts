@@ -6,12 +6,15 @@ import { quake } from "./camfx";
 import { chargeIcon } from "./chargeIcon";
 import { crossArrival, crossNow, leaving, noteBuild, reconnectSoon, returnToStart, takeCarried, takeCrossNote, takenElsewhere, upgradeAnnounced } from "./reconnect";
 import { AgeCrossPanel } from "./ageCross";
+import { PHONE } from "./phone";
+import { TouchHud } from "./touchHud";
+import { AimGuide } from "./touchAim";
 import { ControlsPanel } from "./controls";
 import { AGE_TAKEN_CLOSE, CROSS_CLOSE, type AgesMsg, type CrossMsg } from "../../shared/ageCross";
 import { Client, getStateCallbacks, Room } from "colyseus.js";
 /** Beast-folk that lurk in the Mawdeep's ambush rooms (their eyes show through the dark). */
 const LURKERS = new Set<string>(["gnawkin", "tuskborn", "silkwretch", "duskwing", "crowseer"]);
-import { BOSS, ELITE, InputState, MERGE, MOBS, type MobKind, URSK, SUNWRIGHT, DESERT_Y0, DESERT_H, actOfTile, MAP_H, MAP_W, regenFromStamina, TICK_RATE, TILE } from "../../shared/constants";
+import { BOSS, dirInput, ELITE, InputState, MERGE, MOBS, type MobKind, URSK, SUNWRIGHT, DESERT_Y0, DESERT_H, actOfTile, MAP_H, MAP_W, regenFromStamina, TICK_RATE, TILE } from "../../shared/constants";
 import { CLASSES, ClassKind, MAX_LEVEL, xpForLevel } from "../../shared/classes";
 import { canPay, shortOf, MANA, manaRegen, maxManaFor, skillCost, unpackMana, usesGauge } from "../../shared/mana";
 import { nextSize, potionAmount, PotionKind, potionName, POTION_SIZES, total, unpackPotions } from "../../shared/potions";
@@ -143,7 +146,7 @@ import { BorderLayer } from "./borders";
 import { FerryLayer, FERRY_NO } from "./ferry";
 import { WAYGATE_RANGE, WAYGATES } from "../../shared/act2";
 import { CROWNWAYS } from "../../shared/crown";
-import { ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, screenDir8, screenOf, setBaseDepth } from "./iso";
+import { fromIso, ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, screenDir8, screenOf, setBaseDepth } from "./iso";
 import { hudOccludes, hudSlot } from "./hudSlots";
 import { setupChatToggle } from "./chatToggle";
 import { SMOOTH } from "./isoflag";
@@ -631,6 +634,7 @@ export class TownScene extends Phaser.Scene {
     onKeyMode(() => { this.heldSlot = -1; this.hotbarHtml = ""; this.keyLabels(); });
     this.keyLabels();
     this.setupHotbar();
+    if (PHONE) this.setupTouch();
     this.useKey = () => {
       if (!this.npcs?.isOpen && this.chests?.interact()) return; // a loot chest right here comes first
       if (!this.npcs?.isOpen && this.dungeon?.nearDoor) { this.room?.send("door", { id: this.dungeon.nearDoor.id }); return; } // a Mawdeep gate
@@ -747,6 +751,7 @@ export class TownScene extends Phaser.Scene {
       { id: "fullscreen", label: "", onClick: () => toggleFullscreen() },
       { id: "quit", label: `${icon("fire")}Save and return to start screen`, onClick: () => void this.saveAndQuit() },
     ]);
+    if (PHONE) for (const id of ["keys", "worldsize"]) this.gameMenu.setHidden(id, true); // no keyboard, and the HUD sizes itself
     this.gameMenu.setHidden("ages", true); // shown once the server says crossing is on ("ages" at join)
     // Keyboard layout setting (client/src/keymode.ts): its entry says which one is on; clicking switches
     const keysLabel = () => this.gameMenu?.setLabel("keys", `${icon("scroll")}Keyboard: ${keyModeName()} <small>click to switch</small>`);
@@ -1977,6 +1982,7 @@ export class TownScene extends Phaser.Scene {
       if (s.field && !s.field.follow) return (s.field.ahead ?? 0) + s.field.r * 0.7;
       return basicReach(p);
     };
+    this.skillReach = (s) => { const p = meEnt()?.state; return p ? skillReach(s, p) : 3 * TILE; };
     this.pointer = new PointerControls(this, {
       me: () => { const e = meEnt(); return e ? { x: e.sprite.x, y: e.sprite.y, sx: e.tx, sy: e.ty, state: e.state } : undefined; },
       enemies: () => {
@@ -2939,6 +2945,34 @@ export class TownScene extends Phaser.Scene {
 
   private pickSlot = -1;
 
+  private touch?: TouchHud;
+  /** Phones (phone.ts): the touch HUD's buttons do what the keys and the mouse do. */
+  private setupTouch() {
+    const guide = new AimGuide(this);
+    const skillAt = (n: number) => { const p = this.entities.get(this.me)?.state, id = p && own(p).slots.at(n); return id ? skillOf(p.cls, id) : undefined; };
+    /** The world point a pull of slot n's button means: as far as pulled for skills placed on a spot, just a direction for the rest. */
+    const aimed = (n: number, a: { x: number; y: number; k: number }) => {
+      const s = skillAt(n)!, w = ISO ? fromIso(a.x, a.y) : a, l = Math.hypot(w.x, w.y) || 1, point = skillTarget(s) === "point";
+      return this.pointer!.ahead(point ? pointRange(s) * a.k : 3 * TILE, { x: w.x / l, y: w.y / l });
+    };
+    this.touch = new TouchHud({
+      strike: (on) => this.pointer?.strike(on),
+      dodge: () => this.keyAction("dodge"),
+      cast: (n, a) => { if (skillAt(n) && this.pointer) this.castSlot(n, a ? aimed(n, a) : this.pointer.autoAim(this.skillReach(skillAt(n)!))); },
+      aiming: (n, a) => {
+        const s = skillAt(n), me = this.entities.get(this.me)?.sprite;
+        if (!a || !s || !me || !this.pointer || skillTarget(s) === "self") { guide.hide(); return; }
+        guide.show(me, aimed(n, a), skillTarget(s) === "point" ? 18 : 8);
+      },
+      choose: (n) => this.openSlotPicker(n === "L" ? LEFT_PICK : Number(n)),
+      panelOpen: () => this.anyMenuOpen(),
+      closePanels: () => { this.closeMenus(); this.minimap?.toggle(false); },
+    });
+  }
+  private panelAt = 0;
+  /** How close to an enemy the hero must be for a skill to reach it (set by setupPointer). */
+  private skillReach: (s: SkillDef) => number = () => 3 * TILE;
+
   /** The skill list for slot `n`: every active skill of the class, learned ones clickable, plus "Empty". */
   private openSlotPicker(n: number) {
     const mine = this.entities.get(this.me)?.state;
@@ -3051,12 +3085,13 @@ export class TownScene extends Phaser.Scene {
   }
 
   /** Skill key 1..0: cast that slot's skill now, aimed at the mouse cursor (self skills just go off). */
-  private castSlot(n: number) {
+  /** `at`: where to aim instead (phone buttons). */
+  private castSlot(n: number, at?: { x: number; y: number }) {
     const mine = this.entities.get(this.me)?.state;
     const id = own(mine).slots.at(n);
     const s = id ? skillOf(mine.cls, id) : undefined;
     if (!s || !this.room || loadingActive()) return;
-    if (skillTarget(s) !== "self") { const aim = this.pointer?.cursorAim(); if (aim) this.room.send("face", aim); }
+    if (skillTarget(s) !== "self") { const aim = at ?? this.pointer?.cursorAim(); if (aim) this.room.send("face", aim); }
     this.room.send("useslot", n);
   }
 
@@ -3193,6 +3228,7 @@ export class TownScene extends Phaser.Scene {
     const all = this.chargeCell(mine, cls, [ls, rs], slots, now) + lcell + `<i class="hsep"></i>` + cells + `<i class="hsep"></i>` + this.potionCells(mine); // potions right of the skill keys (Murat 2026-11-04)
     if (this.hotbarHtml !== all) {
       bar.innerHTML = all; this.hotbarHtml = all;
+      this.touch?.place(bar);
       this.cdEls = this.cdTrack.map((t) => ({ shade: bar.querySelector<HTMLElement>(`[data-cdk="${t.k}"]`), num: bar.querySelector<HTMLElement>(`[data-cnk="${t.k}"]`), pct: -1, sec: -1 }));
       invalidateHud(); // the bar width may have changed
     }
@@ -3617,9 +3653,14 @@ export class TownScene extends Phaser.Scene {
       ? { up: false, down: false, left: false, right: false }
       : wasdWalks() ? isoInput(k.W.isDown || k.UP.isDown, k.S.isDown || k.DOWN.isDown, k.A.isDown || k.LEFT.isDown, k.D.isDown || k.RIGHT.isDown)
       : isoInput(k.UP.isDown, k.DOWN.isDown, k.LEFT.isDown, k.RIGHT.isDown); // spell keys: W/E/R/T cast, the mouse (or arrows) walks
+    const stick = this.touch?.stick;
+    if (stick?.k && !typing) { // the thumbstick: any direction, straight up the screen is up
+      const w = ISO ? fromIso(stick.x, stick.y) : stick;
+      Object.assign(next, dirInput(w.x, w.y));
+    }
     // Point-and-click: the mouse steers until a movement key is pressed
     let want = next;
-    if (next.up || next.down || next.left || next.right) { this.pointer?.cancel(); this.pointer?.drawRing(); this.pointer?.repick(); } // hover follows the scrolling world
+    if (next.up || next.down || next.left || next.right) { this.pointer?.cancel(); this.pointer?.strikeWalking(); this.pointer?.drawRing(); this.pointer?.repick(); } // hover follows the scrolling world
     else want = this.pointer?.update(Math.min(dtMs, 100)) ?? next;
     // A skill key held down keeps casting toward the mouse, like holding a spell in Diablo 2 (the server drops
     // the tries that come before the cooldown or without the mana, so asking often just means no wasted time)
@@ -3628,6 +3669,10 @@ export class TownScene extends Phaser.Scene {
       else if (this.time.now - this.slotCastAt >= CAST_REPEAT_MS) { this.slotCastAt = this.time.now; this.castSlot(this.heldSlot); }
     }
     this.sendInput(want);
+    if (this.touch) {
+      if (want.vx !== undefined && this.pointer) this.pointer.facing = { x: want.vx, y: want.vy! };
+      if (this.time.now - this.panelAt > 100) { this.panelAt = this.time.now; document.body.classList.toggle("phone-panel", this.anyMenuOpen()); } // the buttons make room
+    }
 
     const now = this.time.now, wall = performance.now();
     this.countFps(wall);
