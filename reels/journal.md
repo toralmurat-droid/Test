@@ -336,3 +336,5 @@ POSTED 2026-12-30 17:34: reels/2026-12-30-desert-snow (type: characters) https:/
 - Red Badlands (bright red rock, proven routes from red-badlands x184-194 rows 895-916), vampire vs vultures/rattlers; hook 'the whole world fits in a pocket now' -> 'same address, same hero' -> 'thumbstick to walk, hold to fight' -> 'your party is already out here' -> 'on phones now' + end card; Sand and Steel from 49.6 s; 5 cuts, 11.4 s.
 - Footage is the normal game (HUD hidden), no fake phone UI; text only states what the patch note says.
 - Test: updates type on a big, easy-to-grasp news item (phones) in a bright biome; caption question 'phone or computer?' (one-word answer).
+- Next: Fri 01-01 gameplay or mobs (weekly report 4); Sat 01-02 war report; Sun 01-03 Reckoning result.
+POSTED 2026-12-31 17:24: reels/2026-12-31-pocket-badlands (type: updates) https://www.instagram.com/reel/DhnpjSyK3dv/
