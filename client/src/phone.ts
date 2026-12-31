@@ -81,7 +81,8 @@ export const ARC_SPOTS = RINGS[0].n + RINGS[1].n;
 
 /**
  * The foe a button goes for: the nearest live one within `r` px (its edge counts). Never another hero: a thumb on the
- * attack button must not start a fight with a stranger or lock onto a group mate. Tapping a hero still attacks them.
+ * attack button must not run at a stranger or lock onto a group mate. A stranger's summons do count (they attack too),
+ * and tapping a hero still attacks them.
  */
 export function nearestFoe<E extends { sx: number; sy: number; body: number; dead: boolean; hero?: boolean }>(list: E[], me: { x: number; y: number }, r: number): E | undefined {
   let best: E | undefined, bd = r;

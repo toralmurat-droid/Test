@@ -161,7 +161,7 @@ export class TouchHud {
     document.addEventListener("touchstart", (ev) => {
       const t = ev.target as Element, p = ev.touches[0];
       clearTimeout(hold); this.spent = false;
-      if (!t.closest("[data-tip],[data-tiphead]")) hideTip();
+      if (!t.closest("[data-tip],[data-tiphead]") || t.closest("#hotbar")) hideTip();
       const cell = cellAt(ev);
       if (!cell) { hideCard(); const s = document.getElementById("skilltip"); if (s) s.style.display = "none"; }
       if (!t.closest("#menubtns, #tmenu")) document.body.classList.remove("phone-menu");

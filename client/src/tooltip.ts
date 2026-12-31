@@ -78,6 +78,7 @@ function show(el: HTMLElement) {
       if (!again) { hide(); return; }
       target = again;
     }
+    if (PHONE && !target.getClientRects().length) { hide(); return; } // its panel closed: no mouse leaves it there
     render();
   }, 100);
 }
