@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { icon as pxIcon } from "./pixelicons";
 import { CITIES, cityText } from "../../shared/capitals";
 import { VILLAGES } from "../../shared/villages";
@@ -402,7 +403,7 @@ export function startMusic(lastName: string) {
   const unlock = () => {
     if (!started) { void begin(); return; }
     // Started before any click: the browser wants one to play. The opening song then starts from the top.
-    if (ctx?.state === "suspended" || (audioEl?.paused && TRACKS.find((t) => t.id === playing)?.url)) {
+    if ((ctx && ctx.state !== "running") || (audioEl?.paused && TRACKS.find((t) => t.id === playing)?.url)) {
       if (playing === "hearth" && audioEl && !inWorld) audioEl.currentTime = 0;
       apply(0.5);
     }
@@ -410,6 +411,7 @@ export function startMusic(lastName: string) {
   };
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
+  if (PHONE) window.addEventListener("touchend", () => { if (!started || (ctx && ctx.state !== "running") || (audioEl?.paused && TRACKS.find((t) => t.id === playing)?.url)) unlock(); }, true); // (see sfx.ts)
   document.addEventListener("visibilitychange", () => apply(document.hidden ? FADE_OUT : FADE_IN));
   // The opening song as soon as the game opens, where the browser allows sound without a click
   void begin();
