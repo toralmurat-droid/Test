@@ -103,7 +103,7 @@ import { QuestSteps, setMeta } from "./questSteps";
 import { Tide } from "./tide";
 import { Rumours } from "./rumours";
 import { Apprentice } from "./apprentice";
-import { award, bossTitle, pastQuestTitles, questTitle, titleMsg, titleState } from "./titles";
+import { award, bossTitle, champSlain, cleanChamps, pastQuestTitles, questTitle, titleMsg, titleState } from "./titles";
 import { cleanOwned } from "../shared/cosmetics";
 import { cleanRumour, rumourDay, RUMOURS, type RumourState } from "../shared/rumours";
 import { TIDE } from "../shared/tide";
@@ -1530,7 +1530,7 @@ export class TownRoom extends Room<TownState> {
       bounty: p.bounty, bountyDone: p.bountyDone, feast: { ...p.feast }, rumour: p.rumour && { ...p.rumour },
       // choices made (owner-only me.flags) and cosmetics (public Player.cosm), shared/questSteps.ts META; missing = 0
       flags: metaOf(p, META.flags) || undefined, cosm: metaOf(p, META.cosm) || undefined,
-      titles: p.titles || undefined, mentor: p.mentor && { ...p.mentor, names: [...p.mentor.names] },
+      titles: p.titles || undefined, champs: p.champs || undefined, mentor: p.mentor && { ...p.mentor, names: [...p.mentor.names] },
       ...(p.clan ? { clan: p.clan, clanAt: p.clanAt } : {}), ...(p.renown > 0 ? { renown: p.renown } : {}),
       ...(p.home ? { home: p.home } : {}), ...(p.capPaid > 0 ? { capPaid: p.capPaid } : {}), // the capitals: bound home, ranks paid (server/warCapitals.ts)
       ...(p.writ ? { writ: { ...p.writ } } : {}), ...(p.writN > 0 ? { writDay: p.writDay, writN: p.writN } : {}),
@@ -1608,6 +1608,7 @@ export class TownRoom extends Room<TownState> {
     p.claimDay = Math.max(0, Math.floor(num(s.claimDay))); p.claims = Math.max(0, Math.floor(num(s.claims)));
     setMeta(p, META.flags, num(s.flags)); setMeta(p, META.cosm, num(s.cosm)); // choices (me.flags) and cosmetics (cosm), kept apart from the chains' progress
     p.titles = cleanOwned(s.titles, num(s.cosm)); // titles earned; saves from before the list own the one they show
+    p.champs = cleanChamps(s.champs); // champions slain (server/titles.ts); older saves count from 0
     p.mentor = cleanMentor(s.mentor);
     const sv = s as unknown as Record<string, unknown>;
     // Saves from before the guided first quest count it as done
@@ -5926,6 +5927,7 @@ export class TownRoom extends Room<TownState> {
     const near = a?.party ? this.groupNear(attackerId, m.x, m.y) : [attackerId];
     for (const pid of near) this.grantXp(pid, xp, m);
     if (a && BOSS[m.kind] && !m.tide) for (const pid of near) this.bossSlain(pid, m.kind); // the boss's title (shared/cosmetics.ts BOSS_TITLES)
+    if (a && isChampion(m)) for (const pid of near) this.champCounted(pid); // champion hunter titles (shared/cosmetics.ts CHAMPION_TITLES)
     this.dropLoot(m.kind, m.x, m.y, mobScale(m.level, "gold") * (m.kind === "bandit" ? BANDIT_ROLES[roleOf(m.weapon)].loot : 1) * (isChampion(m) ? CHAMPION.goldMult : 1) * forgedGoldMult(m) * boonGoldMult(a?.clan), m.level); // (the crowned clan's boon: server/warCrown.ts)
     if (isChampion(m)) this.champLoot(m); // a champion: more gold, gear rolls, a potion and a rune
     if (m.forge) { const g = forgedKillDrop(m); if (g) this.dropItem("gear", m.x, m.y, 1, g); } // a forged monster: maybe its clan's forged weapon
@@ -5938,9 +5940,18 @@ export class TownRoom extends Room<TownState> {
     if (p && name) this.titleEarned(pid, p, name);
   }
 
+  /** A champion fell with this hero there: counted, and a champion title it reaches is announced. */
+  private champCounted(pid: string) {
+    const p = this.state.players.get(pid);
+    if (!p) return;
+    const name = champSlain(p);
+    if (name) this.titleEarned(pid, p, name, "Champions slain!");
+    else this.clients.getById(pid)?.send("title", titleState(p)); // the hero panel's count follows
+  }
+
   /** A title new to this hero: announced, saved and offered in the picker. */
-  private titleEarned(pid: string, p: Player, name: string) {
-    this.clients.getById(pid)?.send("title", { ...titleState(p), earned: name });
+  private titleEarned(pid: string, p: Player, name: string, head?: string) {
+    this.clients.getById(pid)?.send("title", { ...titleState(p), earned: name, ...(head ? { head } : {}) });
     saveHero(p.name, p.cls, this.snapshot(p));
   }
 
