@@ -326,3 +326,13 @@ POSTED 2026-12-29 17:29: reels/2026-12-29-crown-night (type: community) https://
 - Take 1 dropped: at x57-59 row 496 clan troopers stand next to the Sand-Dead and the Wizard died twice (respawned in Kel Ashar for the end card). Take 2 keeps to x44-52 and re-sends /max before every shot (local render.ts tweak, env REEL_HEAL=1, not pushed); the Wizard still falls at ~10.6 s, so the video is trimmed to 10.5 s. Wizard is too squishy for long Kharsun fights: max ~2 s per spot.
 - Next: Thu 12-31 updates (death recap / champions patch, skill-based) or gameplay; Sat 01-02 war report; Sun 01-03 Reckoning result.
 POSTED 2026-12-30 17:34: reels/2026-12-30-desert-snow (type: characters) https://www.instagram.com/reel/DhlF3APCi5B/
+
+## STATS 2026-12-31 (17:10 Zurich)
+- desert-snow (characters, Wizard in Kharsun, 24 h): 127 views / 107 reach, avg watch 3.8 s, 1 like: back above the ~115 pool after 4 weak posts.
+- crown-night (community, 48 h): 74 / 70, 3.4 s, 1 like. fen-hands 36 / 4.0 s (flat). Followers 5, 23 posts, 0 comments.
+- Lesson: the bright desert + never-posted class recovered reach (32 -> 73 -> 127): bright biomes lift, grey ones sink. Keep to bright lands (desert, red rock) for the next posts. Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2026-12-31 pocket-badlands (type: updates, patch 386 'Play on your phone', PR #618)
+- Red Badlands (bright red rock, proven routes from red-badlands x184-194 rows 895-916), vampire vs vultures/rattlers; hook 'the whole world fits in a pocket now' -> 'same address, same hero' -> 'thumbstick to walk, hold to fight' -> 'your party is already out here' -> 'on phones now' + end card; Sand and Steel from 49.6 s; 5 cuts, 11.4 s.
+- Footage is the normal game (HUD hidden), no fake phone UI; text only states what the patch note says.
+- Test: updates type on a big, easy-to-grasp news item (phones) in a bright biome; caption question 'phone or computer?' (one-word answer).
