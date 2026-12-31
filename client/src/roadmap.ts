@@ -144,6 +144,7 @@ export const MILESTONES: Milestone[] = [
       { name: "Re-add archived classes one by one", owner: "Gameplay + Art", status: "doing", note: "Songweaver in progress" },
       { name: "Houses and props rework", owner: "Art Director", status: "doing" },
       { name: "Winning player ideas", owner: "Community", status: "doing", note: "Daily idea builder" },
+      { name: "Play on phones: touch controls and a phone layout", owner: "Client & UI", status: "done", note: "Held sideways: thumbstick, attack button, skills that aim themselves or by pulling, panels that fill the screen", pr: 618 },
       { name: "Skills page with filmed clips", owner: "Client + QA", status: "done", pr: 391 },
     ],
   },

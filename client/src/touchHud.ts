@@ -77,7 +77,7 @@ export class TouchHud {
     dodge.style.right = `${s.x}px`; dodge.style.bottom = `${s.y}px`;
     dodge.addEventListener("pointerdown", () => this.host.dodge());
     const body = document.body.classList;
-    add("tmenu", icon("menu"), "Menu").addEventListener("click", () => { if (this.host.panelOpen()) this.host.closePanels(); else body.toggle("phone-menu"); });
+    add("tmenu", icon("menu") + icon("close"), "Menu").addEventListener("click", () => { if (this.host.panelOpen()) this.host.closePanels(); else body.toggle("phone-menu"); });
     const chat = document.createElement("button");
     chat.id = "tchat"; chat.type = "button"; chat.innerHTML = `${icon("chat")}Chat`;
     document.getElementById("menubtns")!.append(chat);
@@ -151,7 +151,7 @@ export class TouchHud {
       clearTimeout(hold); this.spent = false;
       if (!t.closest("[data-tip],[data-tiphead]")) hideTip();
       const cell = t.closest(TWICE) ?? undefined;
-      if (!cell) hideCard();
+      if (!cell) { hideCard(); const s = document.getElementById("skilltip"); if (s) s.style.display = "none"; }
       this.twice.down(cell);
       if (!t.closest("#menubtns, #tmenu")) document.body.classList.remove("phone-menu");
       if (t.closest("#game")) {
@@ -167,6 +167,8 @@ export class TouchHud {
     }, { capture: true, passive: false });
     document.addEventListener("touchmove", (ev) => { const p = ev.touches[0]; if (Math.hypot(p.clientX - x, p.clientY - y) > SLOP) clearTimeout(hold); }, { capture: true, passive: true });
     for (const t of ["touchend", "touchcancel"]) document.addEventListener(t, () => clearTimeout(hold), true);
+    // a finger never "leaves" a cell: what it opened stays until the next touch
+    window.addEventListener("mouseleave", (ev) => { if ((ev.target as Element).matches?.(`${TWICE}, #tree`)) ev.stopImmediatePropagation(); }, true);
     // the browser's own long-press menu: ours above is the only one
     document.addEventListener("contextmenu", (ev) => { if (ev.isTrusted) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
     for (const t of ["mousedown", "mouseup"]) window.addEventListener(t, (ev) => { if (this.spent) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);

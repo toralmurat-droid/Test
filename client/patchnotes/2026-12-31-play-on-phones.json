@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-31",
+  "pr": 618,
+  "title": "Play on your phone",
+  "changes": [
+    "The game now plays on phones and tablets: open the same address, log in with the same hero and hold the phone sideways.",
+    "Walk with the thumbstick or tap the ground; hold the big button to fight the nearest enemy; tap a skill to cast it, or pull it to aim.",
+    "Tap people, chests and signs to use them. In your bag the first tap shows an item, the second uses it, holding drops it.",
+    "Menu, Controls lists every touch. Nothing changes on a computer."
+  ]
+}

@@ -2,7 +2,7 @@ import "./gearCompare.css";
 import { plateArt } from "./plateArt";
 import { cardPlace, cardWidth, Compare } from "./gearCompare";
 import { gearName } from "../../shared/gear";
-import { touchWords } from "./phone";
+import { PHONE, touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 /**
@@ -34,12 +34,13 @@ export function showCard(html: string, anchor: HTMLElement) {
   // measure in screen px, place in the card's own (zoomed) px, like #tip
   const panel = document.getElementById("sidepanel")?.getBoundingClientRect(), a = anchor.getBoundingClientRect();
   const edge = (panel && panel.width ? panel.left : a.left) / z;
-  c.style.width = `${cardWidth(edge, CARD_W)}px`;
+  c.style.width = `${PHONE ? CARD_W : cardWidth(edge, CARD_W)}px`;
   c.hidden = false;
   c.style.visibility = "hidden";
   const w = c.offsetWidth, h = c.offsetHeight;
   const dlg = anchor.closest("#npcdialog")?.getBoundingClientRect(); // a shop row: never cover the dialog (its Buy buttons)
   const p = cardPlace({ top: a.top / z }, edge, w, h, window.innerWidth / z, window.innerHeight / z, 8, dlg ? dlg.right / z + 8 : 4);
+  if (PHONE) p.left = (a.left + a.width / 2 > window.innerWidth / 2 ? 8 : window.innerWidth / z - w - 8); // the panel fills the screen: the side the finger is not on
   c.style.left = `${p.left}px`;
   c.style.top = `${p.top}px`;
   c.style.visibility = "";

@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { BoardView, IDEA, IdeaView, STATUS_TEXT, waitText } from "../../shared/ideas";
 
 /**
@@ -37,7 +38,7 @@ export class IdeaBoard {
       </div>
       <div id="idealist"></div>
       <p class="help">Every hour the idea with the best score wins (at least ${IDEA.winMinVoters} voters and +${IDEA.winMinScore}).
-        Chat works too: /idea your idea, /up 12, /down 12 · I or Esc to close</p>`;
+        Chat works too: /idea your idea, /up 12, /down 12${PHONE ? "" : " · I or Esc to close"}</p>`;
     document.getElementById("hud")!.appendChild(el);
     this.el = el;
     const $ = <T extends HTMLElement>(id: string) => el.querySelector<T>("#" + id)!;

@@ -357,7 +357,7 @@ function launch(name: string, password: string, newGame: boolean, back = false) 
     scale: { mode: Phaser.Scale.RESIZE, ...worldCanvasSize() },
     // phones: two thumbs and a tap at once, and touches on the HUD never reach the world. The usual renderer instead of
     // Phaser's one-texture phone one, which needs about 20 times the draw calls here (docs/optimisation-plan.md, C6)
-    ...(PHONE ? { input: { windowEvents: false, activePointers: 3 }, render: { autoMobilePipeline: false, maxTextures: 8 } } : {}),
+    ...(PHONE ? { input: { windowEvents: false, activePointers: 3 }, render: { autoMobilePipeline: false, maxTextures: 8 }, disablePreFX: true, disablePostFX: true } : {}),
     scene: [new TownScene({ name, password, color, cls, newGame })],
   })));
   void fontsReady.then(() => perfHud()); // `?perf=1` perf readout; does nothing without the flag

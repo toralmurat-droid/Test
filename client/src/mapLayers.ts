@@ -3,6 +3,7 @@
  * or hide certain elements"). Each kind of mark on the zone map and the minimap belongs to one layer; the legend lists
  * them with a drawn sample of their line or icon, and a click hides or shows the layer. Remembered per browser.
  */
+import { PHONE } from "./phone";
 import { ROAD_STYLE } from "./columnArt";
 
 export type MapLayer = "quests" | "people" | "ways" | "boards" | "lands" | "war" | "names" | "heroes" | "exits";
@@ -60,11 +61,14 @@ const ROWS: Row[] = [
 
 const KEY = "maplayers";
 const off = new Set<MapLayer>();
-let open = true;
+let open = !PHONE;
+if (PHONE) off.add("exits"); // a phone has no room beside the map: both start folded away
 try {
-  const s = JSON.parse(localStorage.getItem(KEY) ?? "{}") as { off?: string[]; open?: boolean };
+  const kept = localStorage.getItem(KEY);
+  if (kept) off.clear();
+  const s = JSON.parse(kept ?? "{}") as { off?: string[]; open?: boolean };
   for (const k of s.off ?? []) if (ROWS.some((r) => r.key === k)) off.add(k as MapLayer);
-  if (s.open === false) open = false;
+  if (s.open !== undefined) open = s.open;
 } catch { /* no storage: everything shown */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ off: [...off], open })); } catch { /* ignore */ } };
 

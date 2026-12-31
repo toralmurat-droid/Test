@@ -574,7 +574,8 @@ export class TownScene extends Phaser.Scene {
     const zq = Number(new URLSearchParams(location.search).get("zoom"));
     cam.setZoom(zq > 0 && zq <= 6 ? zq : 3);
     cam.roundPixels = !SMOOTH;
-    if (SMOOTH && cam.postFX) {
+    if (SMOOTH && PHONE) { this.grade = new Phaser.Display.ColorMatrix(); this.setGrade(1); addPixelGrid(cam, this.grade); } // one pass for all three below
+    else if (SMOOTH && cam.postFX) {
       // Moody grade for the painted world (the HUD is HTML, so it is not affected): muted colours, deeper contrast,
       // a dark vignette around the edges
       // Gloomy and dark (Murat 2026-11-07: "too cute"): colour drained, darker overall, heavy vignette
@@ -2983,14 +2984,14 @@ export class TownScene extends Phaser.Scene {
     const opts = activeSkills(cls).map((a) => {
       const learned = skillLearned(cls, own(mine).talents, a.id);
       const at = slots.indexOf(a.id);
-      const where = !learned ? `${icon("lock")}learn it in the tree (${actionKey("tree")}), Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? `now on key ${slotKey(at)}` : "not on a key yet"
+      const where = !learned ? `${icon("lock")}learn it in the tree (${actionKey("tree")}), Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? (PHONE ? "on another button" : `now on key ${slotKey(at)}`) : PHONE ? "not on a button yet" : "not on a key yet"
       const need = a.needs ? ` · needs ${NEED_TEXT[a.needs]}` : "";
       return `<button class="opt${learned ? "" : " locked"}${at === n ? " cur" : ""}" data-pick="${a.id}" data-tiphead="${a.name}" data-tip="${tipEsc(a.desc)}">` +
         `${iconImg(a.id, "picon")}<span><b>${a.name}</b><small>${where}${need}</small></span></button>`;
     }).join("");
-    const empty = `<button class="opt clear" data-pick=""><span class="picon none">${icon("close")}</span><span><b>Empty</b><small>clear key ${slotKey(n)}</small></span></button>`;
+    const empty = `<button class="opt clear" data-pick=""><span class="picon none">${icon("close")}</span><span><b>Empty</b><small>${PHONE ? "clear this button" : `clear key ${slotKey(n)}`}</small></span></button>`;
     const pick = document.getElementById("slotpick")!;
-    pick.innerHTML = `<div class="ph">Key ${slotKey(n)}: choose a skill</div><div class="plist">${opts}${slots[n] ? empty : ""}</div>`;
+    pick.innerHTML = `<div class="ph">${PHONE ? "Choose" : `Key ${slotKey(n)}: choose`} a skill</div><div class="plist">${opts}${slots[n] ? empty : ""}</div>`;
     this.pickSlot = n;
     pick.hidden = false;
     // Sit just above the clicked slot
@@ -3595,7 +3596,7 @@ export class TownScene extends Phaser.Scene {
     cam.fadeIn(c.ms, c.r, c.g, c.b);
   }
   /** The camera's colour grade (SMOOTH only): Oakvale drained and gloomy; the desert (Act 2) keeps a little more of its warm colour; the moors (Act 3) go cool grey; the badlands (Act 4) are warm, dusty and harsh (high contrast, red cast); the sinkholes (Act 5) are damp, earthy and dim (green-brown cast). */
-  private grade?: Phaser.FX.ColorMatrix;
+  private grade?: Phaser.Display.ColorMatrix;
   private gradeAct?: 1 | 2 | 3 | 4 | 5 | 6;
   private setGrade(act: 1 | 2 | 3 | 4 | 5 | 6) {
     if (!this.grade || this.gradeAct === act) return;

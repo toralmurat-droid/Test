@@ -17,7 +17,7 @@ export const PHONE: boolean = typeof window !== "undefined" && typeof matchMedia
 /** Mouse words in hints, for a finger. `twice`: on item cards the first tap has already opened the card. */
 export function touchWords(s: string, twice = false, on = PHONE): string {
   if (!on) return s;
-  return s.replace(/Right-click/g, "Hold").replace(/right-click/g, "hold")
+  return s.replace(/ or [A-Z] to /g, " to ").replace(/Right-click/g, "Hold").replace(/right-click/g, "hold")
     .replace(/Click/g, twice ? "Tap again" : "Tap").replace(/\bclick\b/g, twice ? "tap again" : "tap");
 }
 

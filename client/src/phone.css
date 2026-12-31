@@ -93,3 +93,39 @@ body.phone.orbhud-on #hud #sidepanel { width: calc(100% - 140px); }
 body.phone.orbhud-on #hotbar [data-slot="L"] { display: grid; place-items: center; }
 body.phone.orbhud-on #hotbar [data-slot="L"] > img { position: static; margin: 0; }
 body.phone #topleft > #warfeud { zoom: .7; }
+/* keys in the text of panels: only the phone's own Controls list shows its "keys" */
+body.phone #hud #ctrlmenu kbd { display: inline; }
+body.phone #gamemenu small { display: none; }
+/* the menu button closes panels */
+body.phone #tmenu .pxi + .pxi, body.phone.phone-panel #tmenu .pxi:first-child { display: none; }
+body.phone.phone-panel #tmenu .pxi + .pxi { display: block; }
+/* a thumb's size for the small buttons of the panels */
+body.phone.orbhud-on #hud :is(.gtools button, #statreset, #treereset, .ql-tab, .ql-map, .ql-close, .pt-close, #ideatabs button, #herofoot button) { min-height: 36px; min-width: 36px; }
+body.phone.orbhud-on #hud .statplus { width: 40px; height: 40px; }
+body.phone.orbhud-on #hud #sptabs button { min-height: 44px; }
+body.phone #slotpick .plist { max-height: 330px; touch-action: pan-y; }
+body.phone #slotpick .opt { min-height: 48px; }
+/* world map: the map itself gets the room */
+body.phone #worldmap :is(.wm-here, .wm-touch, .wm-keys, .wm-keys-war) { display: none; }
+body.phone #worldmap .wm-hint button { min-height: 34px; }
+body.phone #worldmap :is(.wm-lg-head, .wm-lg-row) { min-height: 30px; }
+/* talking: a wide sheet; with a shop or stash the bag sits beside it */
+body.phone.orbhud-on #hud #npcdialog { width: 600px; }
+body.phone.orbhud-on #hud:has(#npcdialog.open):has(#sidepanel:not([hidden])) #npcdialog { left: 6px; transform: none; width: 390px; }
+body.phone.orbhud-on #hud:has(#npcdialog.open) #sidepanel { left: 402px; transform: none; width: calc(100% - 402px - 66px); }
+body.phone.orbhud-on #hud:has(#npcdialog.open) #sidepanel #gearleft { display: none; }
+body.phone.orbhud-on #hud:has(#npcdialog.open) #sidepanel #sptabs button { font-size: 14px; }
+/* stash and trade: the two sides next to each other, item details always in view */
+body.phone.orbhud-on #hud :is(#stashpanel, #tradepanel):not([hidden]) { width: calc(100% - 140px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-content: start; }
+body.phone :is(#stashpanel, #tradepanel) > * { grid-column: 1 / -1; }
+body.phone :is(#stashpanel, #tradepanel) > .help { display: none; }
+body.phone :is(#stashpanel, #tradepanel) .tcell { aspect-ratio: auto; height: 46px; }
+body.phone #stashpanel > h3 { grid-column: 1; grid-row: 2; font-size: 15px; }
+body.phone #stashpanel > .tstash { grid-column: 1; grid-row: 3; }
+body.phone #stashpanel > .tstash + h3 { grid-column: 2; }
+body.phone #stashpanel > .tbag { grid-column: 2; grid-row: 3; }
+body.phone #tradepanel > .tcols { grid-column: 1; grid-row: 2 / span 2; }
+body.phone #tradepanel > h3 { grid-column: 2; grid-row: 2; font-size: 15px; }
+body.phone #tradepanel > .tbag { grid-column: 2; grid-row: 3; }
+body.phone :is(#stashpanel, #tradepanel) .tinfo { position: sticky; bottom: 0; background: #14100c; }
+body.phone :is(#stashpanel, #tradepanel) .tinfo:empty { display: none; }
