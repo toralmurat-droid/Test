@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { onWorldScale, uiScale } from "./worldscale";
 
 /**
@@ -34,7 +35,7 @@ export function barScale(k: number, dpr: number): number {
 
 /** Sets `--barzoom` (the extra CSS zoom of the bottom bar on top of the HUD zoom). Runs on size and window changes. */
 export function applyBarScale() {
-  const k = uiScale(), z = barScale(k, window.devicePixelRatio || 1) / k;
+  const k = uiScale(), z = PHONE ? 1 : barScale(k, window.devicePixelRatio || 1) / k;
   const v = String(Math.round(z * 1000) / 1000);
   if (document.documentElement.style.getPropertyValue("--barzoom") !== v) document.documentElement.style.setProperty("--barzoom", v);
 }

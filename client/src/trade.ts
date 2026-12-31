@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { songItemHtml } from "./songItems";
 import { slotName } from "./songTables";
 import Phaser from "phaser";
@@ -38,6 +39,8 @@ function itemHtml(id: string, state: any): string {
     + `${r ? `<span style="color:${itemColor(id)}">${RARITY_NAMES[r]}</span> ` : ""}${TIER_NAMES[d.tier]} ${slotName(d.slot, undefined, id)}<br>`
     + `${itemText(id) || "No bonus"}${songItemHtml(id, state?.cls) ? `<br>${songItemHtml(id, state?.cls)}` : ""}${aff ? `<br>${aff}` : ""}${runeHtml(id) ? `<br>${runeHtml(id)}` : ""}${who ? `<br>${who}` : why ? `<br><span class="gbad">${why}</span>` : ""}`;
 }
+
+const CLICK = PHONE ? "tap twice" : "click";
 
 /** One item cell (icon, rarity border, level), or an empty one. */
 /** `kept`: the bound items this hero must keep (shared/gear.ts keepsBoundOf); only cells that would part with an item pass it. */
@@ -176,7 +179,7 @@ export class TradeUI {
     );
 
     // My bag: click to offer / take back
-    const bt = Object.assign(document.createElement("h3"), { textContent: `Your bag (click to offer) · ${own(me).gold} gold` });
+    const bt = Object.assign(document.createElement("h3"), { textContent: `Your bag (${CLICK} to offer) · ${own(me).gold} gold` });
     const bg = document.createElement("div");
     bg.className = "tgrid tbag";
     const keep = keepsBoundOf(me.cls, [me.weapon, me.shield], bag), offered = this.picked.map((k) => bag[k]).filter(Boolean);
@@ -283,11 +286,11 @@ export class StashUI {
     const info = Object.assign(document.createElement("p"), { className: "tinfo" });
     const h = Object.assign(document.createElement("h2"), { textContent: "Stash" });
     const sub = Object.assign(document.createElement("p"), { className: "help", textContent: "Shared by all your heroes. Items and gold here are safe." });
-    const t1 = Object.assign(document.createElement("h3"), { textContent: `Stash ${this.items.length}/${STASH_SIZE} · ${this.gold} gold (click to take)` });
+    const t1 = Object.assign(document.createElement("h3"), { textContent: `Stash ${this.items.length}/${STASH_SIZE} · ${this.gold} gold (${CLICK} to take)` });
     const g1 = document.createElement("div");
     g1.className = "tgrid tstash";
     for (let i = 0; i < STASH_SIZE; i++) g1.appendChild(cell(this.scene, this.items[i], info, st, () => this.send("stashtake", { i })));
-    const t2 = Object.assign(document.createElement("h3"), { textContent: `Bag ${bag.length}/${BAG_SIZE} · ${own(st).gold} gold (click to store)` });
+    const t2 = Object.assign(document.createElement("h3"), { textContent: `Bag ${bag.length}/${BAG_SIZE} · ${own(st).gold} gold (${CLICK} to store)` });
     const g2 = document.createElement("div");
     g2.className = "tgrid tbag";
     for (let i = 0; i < BAG_SIZE; i++) g2.appendChild(cell(this.scene, bag[i], info, st, () => this.send("stashput", { i }), false, keepsBoundOf(st.cls, [st.weapon, st.shield], bag)));

@@ -16,6 +16,7 @@ import {
   NEED_TEXT,
 } from "../../shared/skills";
 import { damageText, scaleText, skillDamage } from "../../shared/skillInfo";
+import { touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 /**
@@ -129,7 +130,7 @@ export class TalentMenu {
   private showTip() {
     const id = this.hover;
     const tile = id ? this.el.querySelector(`[data-talent="${id}"]`) as HTMLElement | null : null;
-    const html = id ? this.detailHtml(id) : "";
+    const html = id ? touchWords(this.detailHtml(id), true) : "";
     if (!tile || !html || !this.open) { this.hideTip(); return; }
     if (!this.tip) {
       this.tip = document.createElement("div");

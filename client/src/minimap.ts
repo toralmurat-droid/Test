@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { uiScale } from "./worldscale";
 import { decodeFog, encodeFog, loadFog } from "./fogmigrate";
 import { BADLANDS_H, BADLANDS_Y0, DESERT_H, DESERT_Y0, CROWN_H, CROWN_Y0, CITIES_Y0, CITIES_H, inBadlandsBand, inCitiesBand, inCrownBand, inDeepRow, inMoorsBand, inSinkholesBand, SINKHOLES_H, SINKHOLES_Y0, MOORS_Y0, MOORS_H, MAP_H, MAP_W, TILE, UNDER_END, WORLD_H } from "../../shared/constants";
@@ -81,7 +82,7 @@ const PF = '"Pixelify Sans", monospace';
 const REVEAL = 9; // tiles around the player that become discovered
 const FADE = 3; // soft edge of the discovered area, in tiles
 const FOG = "#15151d";
-const MAP_SIZE = 0.82; // world map frame: share of the screen's width and height it may take
+const MAP_SIZE = PHONE ? 0.98 : 0.82; // world map frame: share of the screen's width and height it may take
 const MAX_ZOOM = 32; // world map: most canvas pixels per tile when zoomed in
 const PAN_SPEED = 700; // world map: canvas pixels per second while I/J/K/L are held
 const ZOOM_SPEED = 2.2; // world map: zoom factor per second while + / - are held

@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { getStateCallbacks } from "colyseus.js";
 /**
  * Sound effects, all made in code with WebAudio (no sound files).
@@ -88,6 +89,8 @@ export function initSfx(playerName: string) {
   };
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
+  // iPhones only count a lifted finger as a tap, and stop the sound again when the screen locks
+  if (PHONE) window.addEventListener("touchend", () => { if (ctx && ctx.state !== "running") ctx.resume().catch(() => {}); }, true);
   document.addEventListener("visibilitychange", () => applyGain(0.4));
 }
 

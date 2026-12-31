@@ -10,7 +10,10 @@
  * size closest to window height / 1000 px, so small or high-DPI-scaled screens zoom out and big ones zoom in.
  * Bigger sizes draw fewer pixels per frame (faster), smaller ones more.
  * Picked from the dropdown in the game menu (Esc), remembered in the browser.
+ *
+ * Phones (phone.ts): the world is always Auto and the HUD has its own zoom, or its buttons would be too small to touch.
  */
+import { PHONE, phoneHudZoom } from "./phone";
 
 const STORE = "worldscale";
 export const SCREEN_SIZES = [0.5, 2 / 3, 0.75, 0.8, 0.9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
@@ -48,9 +51,9 @@ function autoScale(): number {
 
 export const pct = (k: number) => `${Math.round(k * 100)}%`;
 /** The size in use now. */
-export const worldScale = () => (setting === "auto" ? autoScale() : setting);
-/** Zoom of the HUD and overlays (same as the world). */
-export const uiScale = worldScale;
+export const worldScale = () => (setting === "auto" || PHONE ? autoScale() : setting);
+/** Zoom of the HUD and overlays (same as the world, except on phones). */
+export const uiScale = () => (PHONE ? phoneHudZoom(window.innerWidth, window.innerHeight) : worldScale());
 export const worldScaleSetting = () => setting;
 export const worldScaleName = () => (setting === "auto" ? `Auto (${pct(autoScale())})` : pct(setting));
 
@@ -63,7 +66,7 @@ export function worldCanvasSize() {
 let last = "";
 function layout() {
   const k = worldScale();
-  document.documentElement.style.setProperty("--uiscale", String(k));
+  document.documentElement.style.setProperty("--uiscale", String(uiScale()));
   const box = document.getElementById("game");
   if (box) {
     const { width, height } = worldCanvasSize();
@@ -73,7 +76,7 @@ function layout() {
     box.style.setProperty("--worldscale", String(k));
   }
   if (game) { game.scale.getParentBounds(); game.scale.refresh(); }
-  const now = `${setting}|${k}`;
+  const now = `${setting}|${k}|${uiScale()}`;
   if (now !== last) { last = now; for (const f of listeners) f(); }
 }
 

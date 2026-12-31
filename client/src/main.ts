@@ -26,6 +26,17 @@ import { attachWorldScale, initWorldScale, worldCanvasSize } from "./worldscale"
 import { perfHud } from "./perfHud";
 import "./hudSlots.css"; // HUD places and the slot text style: after every other stylesheet
 import "./chatToggle.css";
+import "./phone.css"; // phones only (body.phone): after everything it lays out again
+import { PHONE, touchWords } from "./phone";
+import { phoneFullscreen } from "./fullscreen";
+
+if (PHONE) {
+  document.body.classList.add("phone");
+  // no zoom on double taps and text boxes; the on-screen keyboard covers the game instead of squeezing it
+  document.querySelector('meta[name="viewport"]')!.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-visual");
+  for (const el of document.querySelectorAll(".fs-hint, .gearhelp")) el.textContent = touchWords(el.textContent!.replace(", or use the arrow keys", ""));
+  document.getElementById("play")!.addEventListener("click", phoneFullscreen);
+}
 
 const COLORS = [0xe74c3c, 0x3498db, 0x2ecc71, 0xf1c40f, 0x9b59b6, 0xe67e22, 0x1abc9c, 0xecf0f1];
 let color = COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -344,6 +355,9 @@ function launch(name: string, password: string, newGame: boolean, back = false) 
     antialias: SMOOTH,
     backgroundColor: "#1b1b24",
     scale: { mode: Phaser.Scale.RESIZE, ...worldCanvasSize() },
+    // phones: two thumbs and a tap at once, and touches on the HUD never reach the world. The usual renderer instead of
+    // Phaser's one-texture phone one, which needs about 20 times the draw calls here (docs/optimisation-plan.md, C6)
+    ...(PHONE ? { input: { windowEvents: false, activePointers: 3 }, render: { autoMobilePipeline: false, maxTextures: 8, antialiasGL: false }, disablePreFX: true, disablePostFX: true } : {}),
     scene: [new TownScene({ name, password, color, cls, newGame })],
   })));
   void fontsReady.then(() => perfHud()); // `?perf=1` perf readout; does nothing without the flag

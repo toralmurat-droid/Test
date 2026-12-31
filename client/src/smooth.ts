@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import { pixelize } from "./pixelize";
 import Phaser from "phaser";
 
@@ -6,7 +7,7 @@ import Phaser from "phaser";
  * to the GPU it is first enlarged 4x with the EPX / Scale2x rule (twice), which rounds stair-step edges into smooth
  * diagonals and curves, and then drawn with linear filtering. Frame coordinates stay the same, so nothing else changes.
  */
-const MAX_AREA = 512 * 512; // bigger canvases (tilesets, baked chunks) are only filtered, not enlarged
+const MAX_AREA = PHONE ? 0 : 512 * 512; // (phones: nothing is enlarged) bigger canvases (tilesets, baked chunks) are only filtered, not enlarged
 const SKIP = /^(sg_|tiles_iso|__|hd_|dg_dark)/;
 
 function scale2x(src: Uint32Array, w: number, h: number): Uint32Array {
@@ -112,6 +113,7 @@ const PIXEL_STYLE = /^(up_|rw_|stk_|crop_|ds_)/;
 
 export function hiResTexture(scene: Phaser.Scene, key: string, w: number, h: number, frames: number, scale: number, draw: (ctx: CanvasRenderingContext2D, f: number) => void) {
   if (scene.textures.exists(key)) return;
+  if (PHONE) scale = Math.min(scale, 2); // the world shows 1.5 texels per px: 4x only fills a phone's memory (it closes the page past about 1 GB)
   const hi = document.createElement("canvas");
   hi.width = w * frames * scale; hi.height = h * scale;
   const ctx = hi.getContext("2d")!;
@@ -139,8 +141,19 @@ export const hiCanvas = (key: string) => HI.get(key);
 /** Forgets a hiResTexture's big canvas (call when its texture is removed). */
 export const dropHiRes = (key: string) => HI.delete(key);
 
+/** Phones: a painted canvas at most twice the size the game uses. */
+function fitPhone(hi: HTMLCanvasElement, w: number): HTMLCanvasElement {
+  if (hi.width <= w * 2) return hi;
+  const c = document.createElement("canvas"), k = w * 2 / hi.width;
+  c.width = w * 2; c.height = Math.round(hi.height * k);
+  c.getContext("2d")!.drawImage(hi, 0, 0, c.width, c.height);
+  hi.width = hi.height = 0; // iPhones cap the memory of all canvases together: give this one back now
+  return c;
+}
+
 /** Replaces what the GPU shows for an already loaded texture with a hand-painted high-res canvas (same layout). */
 export function overrideTexture(scene: Phaser.Scene, key: string, hi: HTMLCanvasElement) {
+  if (PHONE) hi = fitPhone(hi, scene.textures.get(key).source[0].width);
   HI.set(key, hi);
   const src = scene.textures.get(key).source[0] as any;
   if (src?.renderer?.gl && src.glTexture) src.renderer.updateCanvasTexture(hi, src.glTexture, src.flipY);

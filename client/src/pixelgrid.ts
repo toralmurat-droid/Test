@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { PHONE } from "./phone";
 
 /**
  * One shared pixel grid for the whole world (heroes, monsters, ground, buildings, props, effects): the camera image
@@ -20,16 +21,48 @@ void main() {
   gl_FragColor = col;
 }`;
 
+/**
+ * Phones: colour grade, vignette and pixel grid in one full-screen pass (three on desktop, each with its own
+ * screen-sized buffers). Same maths and order as Phaser's ColorMatrix and Vignette effects.
+ */
+const PHONE_FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float; // 16-bit positions miss half a pixel on a phone's wide canvas: uneven dots
+#else
+precision mediump float;
+#endif
+uniform sampler2D uMainSampler;
+uniform vec2 uResolution;
+uniform float uSize;
+uniform float uLevels;
+uniform float uGrade[20];
+varying vec2 outTexCoord;
+void main() {
+  vec2 at = (floor(outTexCoord * uResolution / uSize) + 0.5) * uSize / uResolution;
+  vec4 c = texture2D(uMainSampler, at);
+  vec3 col = vec3(
+    uGrade[0] * c.r + uGrade[1] * c.g + uGrade[2] * c.b + uGrade[3] + uGrade[4],
+    uGrade[5] * c.r + uGrade[6] * c.g + uGrade[7] * c.b + uGrade[8] + uGrade[9],
+    uGrade[10] * c.r + uGrade[11] * c.g + uGrade[12] * c.b + uGrade[13] + uGrade[14]);
+  float d = length(at - 0.5), v = 1.0;
+  if (d <= 0.82) { v = sin(d / 0.82 * 3.14 * 0.55); v = v * v * v; }
+  // Phaser's vignette fades to transparent, so the page (#1b1b24, style.css) shows at the edges: the same colour here
+  gl_FragColor = vec4(floor(clamp(col, 0.0, 1.0) * (1.0 - v) * uLevels + 0.5) / uLevels + vec3(0.106, 0.106, 0.141) * v, 1.0);
+}`;
+
 export class PixelGridFX extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
   size = 3;
   levels = 28;
   constructor(game: Phaser.Game) {
-    super({ game, name: "PixelGridFX", fragShader: FRAG });
+    super({ game, name: "PixelGridFX", fragShader: PHONE ? PHONE_FRAG : FRAG });
   }
+  /** Phones: the colour grade (TownScene.setGrade). */
+  grade?: Phaser.Display.ColorMatrix;
   onPreRender() {
     this.set1f("uSize", this.size);
     this.set1f("uLevels", this.levels);
     this.set2f("uResolution", this.renderer.width, this.renderer.height);
+    if (this.grade) this.set1fv("uGrade", this.grade.getData());
   }
 }
 
@@ -42,12 +75,13 @@ export const ART_PX = (() => {
   return q > 0 && q <= 4 ? q : 2 / 3;
 })();
 
-export function addPixelGrid(cam: Phaser.Cameras.Scene2D.Camera) {
+export function addPixelGrid(cam: Phaser.Cameras.Scene2D.Camera, grade?: Phaser.Display.ColorMatrix) {
   const r = cam.scene.game.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
   if (!r.pipelines) return;
   if (!r.pipelines.postPipelineClasses.has("PixelGridFX")) r.pipelines.addPostPipeline("PixelGridFX", PixelGridFX);
   cam.setPostPipeline("PixelGridFX");
   const fx = cam.getPostPipeline("PixelGridFX") as PixelGridFX;
+  fx.grade = grade;
   // Text in the world (names, damage numbers, quest marks) is drawn by a second camera without the grid, so it stays
   // readable; that camera follows the main one exactly.
   const scene = cam.scene, ui = scene.cameras.add(0, 0, cam.width, cam.height).setName("worldText");

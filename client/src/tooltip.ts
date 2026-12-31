@@ -7,6 +7,7 @@
  * - HUD parts that redraw while hovered (the skill bar during cooldowns) keep their tip: it follows whatever is
  *   under the mouse again.
  */
+import { PHONE, touchWords } from "./phone";
 import { uiScale } from "./worldscale";
 
 let tip: HTMLDivElement | null = null;
@@ -33,6 +34,9 @@ function tipAt(x: number, y: number): HTMLElement | null {
   return (el?.closest("[data-tip],[data-tiphead]") as HTMLElement | null) ?? null;
 }
 
+/** Phones: a tap somewhere else (there is no mouse to move away). */
+export const hideTip = () => { if (target) hide(); };
+
 function hide() {
   target = null;
   shownKey = "";
@@ -43,8 +47,8 @@ function hide() {
 function render() {
   if (!tip || !target) return;
   const head = target.getAttribute("data-tiphead") ?? "";
-  const body = target.getAttribute("data-tip") ?? "";
-  const hint = target.getAttribute("data-tiphint") ?? "";
+  const body = touchWords(target.getAttribute("data-tip") ?? "");
+  const hint = touchWords(target.getAttribute("data-tiphint") ?? "");
   const key = `${head}\u0001${body}\u0001${hint}`;
   if (!head && !body) { hide(); return; }
   if (key !== shownKey) {
@@ -74,6 +78,7 @@ function show(el: HTMLElement) {
       if (!again) { hide(); return; }
       target = again;
     }
+    if (PHONE && !target.getClientRects().length) { hide(); return; } // its panel closed: no mouse leaves it there
     render();
   }, 100);
 }
@@ -95,10 +100,11 @@ export function installTooltips() {
 
   document.addEventListener("mouseover", (e) => {
     const el = (e.target as Element | null)?.closest?.("[data-tip],[data-tiphead]") as HTMLElement | null;
+    if (PHONE && el?.closest("#hotbar, #menubtns, #sptabs, #mapbox")) return; // pressed to act, not to read
     if (el) { if (el !== target) show(el); } else if (target) hide();
   }, true);
   document.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true, capture: true });
-  document.addEventListener("mousedown", () => { if (target) hide(); }, true);
+  document.addEventListener("mousedown", () => { if (target && !PHONE) hide(); }, true); // (a tap opens the tip and presses at once: touchHud.ts closes it)
   document.addEventListener("mouseleave", hide);
   window.addEventListener("blur", hide);
 }

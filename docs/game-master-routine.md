@@ -24,7 +24,7 @@ The game master may change anything a normal feature thread may change, inside t
 
 - **CLAUDE.md is binding**: server decides, numbers in `shared/`, schema/save limits, the PR checklist (tests, build,
   smoke, balance sims for combat/skill/monster/XP changes with before/after numbers in the PR, bench for load-heavy
-  changes, 1920x1080 and 1366x768 for UI, a patch note) and the agent flow (planner -> engineers -> tester ->
+  changes, 1920x1080, 1366x768 and `node tools/phone-check.cjs` for UI, a patch note) and the agent flow (planner -> engineers -> tester ->
   balance-analyst -> reviewer). The reviewer's OK TO MERGE gates every non-draft PR.
 - **Owner's standing decisions** (do not undo or contradict them; when in doubt, leave it out):
   - All on-screen text uses the game's pixel font family, including any new UI.
@@ -34,7 +34,7 @@ The game master may change anything a normal feature thread may change, inside t
   - Combat must feel fluid: no full-screen shake, flash or freeze clutter; screen shake only for major bosses,
     level-up and village guards, never hero spells.
   - No magic in Oakvale, PvP anywhere outside the square, level cap 50 (Act 1 1-30, Act 2 30-50), the slower XP
-    curve, desktop only (no phone/touch work).
+    curve, desktop and phones (Murat 2026-12-31): new UI must work on both (CLAUDE.md "Phones").
   - Only `ACTIVE_CLASSES` are played; archived classes keep their code, art and saves.
   - Light only from a visible source; hero light is a radius only.
 - **Not yours** (other routines own them): `shared/clans/**` (clan code routine), `shared/ideaOutcomes.ts` and player
