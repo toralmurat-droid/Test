@@ -2984,7 +2984,7 @@ export class TownScene extends Phaser.Scene {
     const opts = activeSkills(cls).map((a) => {
       const learned = skillLearned(cls, own(mine).talents, a.id);
       const at = slots.indexOf(a.id);
-      const where = !learned ? `${icon("lock")}learn it in the tree (${actionKey("tree")}), Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? (PHONE ? "on another button" : `now on key ${slotKey(at)}`) : PHONE ? "not on a button yet" : "not on a key yet"
+      const where = !learned ? `${icon("lock")}learn it in the tree${PHONE ? "" : ` (${actionKey("tree")})`}, Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? (PHONE ? "on another button" : `now on key ${slotKey(at)}`) : PHONE ? "not on a button yet" : "not on a key yet"
       const need = a.needs ? ` · needs ${NEED_TEXT[a.needs]}` : "";
       return `<button class="opt${learned ? "" : " locked"}${at === n ? " cur" : ""}" data-pick="${a.id}" data-tiphead="${a.name}" data-tip="${tipEsc(a.desc)}">` +
         `${iconImg(a.id, "picon")}<span><b>${a.name}</b><small>${where}${need}</small></span></button>`;

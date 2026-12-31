@@ -1,13 +1,13 @@
 // Plays the built game in emulated phones held sideways and fails when the phone HUD (client/src/touchHud.ts, phone.css)
 // breaks: something off screen, a button too small for a thumb, a control that does nothing, a page error.
-//   npm run build && node tools/phone-check.cjs [folder for screenshots]
+//   npm run build && node tools/phone-check.cjs [folder for screenshots] ["iPad (gen 7) landscape" ...more Playwright devices]
 // Takes about a minute (the devices run side by side). It can't judge frame rate or how it feels: that needs a real phone.
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
 
 const PORT = Number(process.env.PORT ?? 2691), OUT = process.argv[2] ?? fs.mkdtempSync(path.join(os.tmpdir(), "phone-check-"));
-const DEVICES = ["iPhone 13 landscape", "Galaxy S9+ landscape", "iPad (gen 7) landscape"];
+const DEVICES = ["iPhone 13 landscape", "Galaxy S9+ landscape"].concat(process.argv.slice(3)); // the controls are tried on the first, the layout on all
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "phone-srv-"));
@@ -31,7 +31,9 @@ const measure = () => {
   return bad;
 };
 
-async function play(browser, name) {
+async function play(name, controls) {
+  // a browser each: two games on one software renderer run it out of memory
+  const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
   const bad = [], tag = name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
   const ctx = await browser.newContext({ ...devices[name], deviceScaleFactor: 1 }), page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   page.on("pageerror", (e) => bad.push(`page error: ${e.message}`));
@@ -49,7 +51,7 @@ async function play(browser, name) {
   await page.waitForSelector("#hud:not([hidden])", { timeout: 60000 });
   await page.waitForFunction(() => document.querySelector('#hotbar [data-slot="L"]') && window.__game.scene.scenes[0].room, null, { timeout: 60000 }); await wait(5000);
   await look("play");
-  // the thumbstick walks, letting go stops
+  if (controls) { // the thumbstick walks, letting go stops
   const a = await pos(), s = await mid("#tstick");
   await touch("touchStart", [s]); await touch("touchMove", [[s[0], s[1] + 60]]); await wait(2500); await touch("touchEnd", []);
   const b = await pos();
@@ -60,6 +62,9 @@ async function play(browser, name) {
   const l = await mid('#hotbar [data-slot="L"]');
   await touch("touchStart", [l]); await wait(1500); await touch("touchEnd", []);
   if (!((await page.evaluate(() => window.__asked.attack ?? 0)) > 1)) bad.push("holding the attack button does not attack");
+  }
+  // from here on only the HUD matters: no need to paint the world (slow without a graphics card)
+  await page.evaluate(() => { for (const c of window.__game.scene.scenes[0].cameras.cameras) c.setVisible(false); });
   // the menu and its panels
   await tap("#tmenu"); await look("menu");
   for (const [btn, panel] of [["#herobtn", "#hero"], ["#bagbtn", "#gear"], ["#treebtn", "#tree"], ["#questbtn", "#questlog"], ["#partybtn", "#partypanel"], ["#gamemenubtn", "#gamemenu"]]) {
@@ -69,15 +74,13 @@ async function play(browser, name) {
     await look(panel.slice(1)); await tap("#tmenu");
     if (await mid(panel)) bad.push(`${panel} does not close`);
   }
-  await ctx.close();
+  await browser.close();
   return bad;
 }
 
 (async () => {
   for (let i = 0; ; i++) { try { if ((await fetch(`http://localhost:${PORT}/health`)).ok) break; } catch { /* not up yet */ } if (i > 100) throw new Error("the server did not start (run npm run build first)"); await wait(200); }
-  const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
-  const all = await Promise.all(DEVICES.map((d) => play(browser, d).then((bad) => [d, bad], (e) => [d, [`stopped: ${e.message.split("\n")[0]}`]])));
-  await browser.close();
+  const all = await Promise.all(DEVICES.map((d, i) => play(d, i === 0).then((bad) => [d, bad], (e) => [d, [`stopped: ${e.message.split("\n")[0]}`]])));
   let n = 0;
   for (const [d, bad] of all) { n += bad.length; console.log(bad.length ? `FAIL ${d}\n  ${[...new Set(bad)].join("\n  ")}` : `ok   ${d}`); }
   console.log(`screenshots: ${OUT}`);

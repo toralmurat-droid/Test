@@ -129,3 +129,7 @@ body.phone #tradepanel > h3 { grid-column: 2; grid-row: 2; font-size: 15px; }
 body.phone #tradepanel > .tbag { grid-column: 2; grid-row: 3; }
 body.phone :is(#stashpanel, #tradepanel) .tinfo { position: sticky; bottom: 0; background: #14100c; }
 body.phone :is(#stashpanel, #tradepanel) .tinfo:empty { display: none; }
+body.phone #slotpick .opt { flex: none; }
+/* the Summoner's golems: beside the orbs */
+body.phone.orbhud-on #grimoire { top: 8px; bottom: auto; left: 296px; right: auto; zoom: .68; }
+body.phone.phone-panel #grimoire { display: none; }
