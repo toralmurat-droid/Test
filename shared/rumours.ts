@@ -230,6 +230,8 @@ function spotFor(z: SpawnZone, r: () => number, taken: Pt[], around?: { at: Pt; 
       tx = around.at.x / TILE + Math.cos(a) * d; ty = around.at.y / TILE + Math.sin(a) * d;
     } else { tx = z.x + 2 + r() * (z.w - 4); ty = z.y + 2 + r() * (z.h - 4); }
     const s = spotNear(tx, ty);
+    // (around: the snap to open ground may not carry it past the ring's outer edge plus a tile)
+    if (around && Math.hypot(s.x - around.at.x, s.y - around.at.y) > (around.ring[1] + 1) * TILE) continue;
     if (rumourGround(z, s.x, s.y) && clear(s, around || k >= 100 ? 2 * TILE : apart)) return s;
   }
   // a crowded zone: the first open tile from a seeded start, row by row
