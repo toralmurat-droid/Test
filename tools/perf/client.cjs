@@ -4,6 +4,7 @@
 //   npm run build && NODE_PATH=$(npm root -g) node tools/perf/client.cjs [width=1920] [height=1080|phone] [outDir]
 //   `phone` as first arg (or width) uses Playwright's "Pixel 7" device.   CPUPROFILE=1: also write a fight CPU profile to outDir.
 // Playwright is installed globally here, not in package.json, hence NODE_PATH. PORT=n picks the port (default 2641).
+// QUERY=time=night adds ?time=night to the game address (compare day and night lighting).
 // Prints ONE compact JSON object; with outDir the full detail (top textures, object kinds, screenshots) goes there.
 // NOTE: headless Chromium draws in software. Counts (objects, draw calls, textures, MB) are exact, but millisecond
 // figures do NOT transfer to a real machine and say nothing about GPU cost. Use `?perf=1` on the real PC for that.
@@ -49,7 +50,7 @@ async function main() {
       for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const f of ["drawArrays", "drawElements"]) { const o = P[f]; P[f] = function () { window.__dc++; return o.apply(this, arguments); }; }
     });
     const t0 = Date.now();
-    await page.goto(`http://localhost:${PORT}/`);
+    await page.goto(`http://localhost:${PORT}/${process.env.QUERY ? "?" + process.env.QUERY : ""}`); // QUERY=time=night: force the clock
     await page.waitForSelector("#name");
     const msToLoginForm = Date.now() - t0;
     await wait(500);
