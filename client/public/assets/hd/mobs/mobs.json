@@ -860,7 +860,9 @@
   "w": 30,
   "h": 22,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_mistwraith": {
   "w": 28,
@@ -941,19 +943,25 @@
   "w": 34,
   "h": 24,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_vulture": {
   "w": 36,
   "h": 34,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_rattler": {
   "w": 32,
   "h": 22,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_delver": {
   "w": 24,
@@ -1074,13 +1082,17 @@
   "w": 34,
   "h": 24,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_crowncrow": {
   "w": 36,
   "h": 34,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_war_warden": {
   "w": 36,
@@ -1260,7 +1272,9 @@
   "w": 36,
   "h": 30,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_nightraider_vharn": {
   "w": 64,
@@ -3166,7 +3180,9 @@
   "w": 32,
   "h": 22,
   "scale": 1.5,
-  "frames": 12
+  "frames": 30,
+  "run": 12,
+  "gait": true
  },
  "mob_skeleton_champ": {
   "w": 20,

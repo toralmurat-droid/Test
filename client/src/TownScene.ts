@@ -218,7 +218,7 @@ function blobPartsLayout(id: string, parts: string[]): BlobPart[] {
 interface Entity {
   windAt?: number; leaning?: boolean; fell?: boolean; // monster attack lunge and death fall (mobMotion.ts)
   swAt?: number; swV?: number; swEnd?: number; // monster swings: first swing frame of its sheet (-1 none), the blow being shown
-  runAt?: number; runKey?: string; runPh?: number; // monster run: first run frame of its sheet (-1 none), for which texture, cycle phase 0..1
+  runAt?: number; runKey?: string; runPh?: number; gait?: boolean; // monster run: first run frame of its sheet (-1 none), for which texture, cycle phase 0..1
   running?: boolean; runX?: number; runY?: number; runT?: number; runV?: number; // hero run cycle: run or walk now, last sprite sample, smoothed speed
   wall?: boolean; troopRole?: string; // a courtyard archer standing on a live Hold wall tile (drawn raised); its role mark, read once
   merged?: number; // blobs fused into this monster (MERGE)
@@ -2600,7 +2600,7 @@ export class TownScene extends Phaser.Scene {
     if (e.runKey !== key) {
       e.runKey = key;
       const meta = this.cache.json.get("hd_mobs")?.[key.split("__")[0]]; // forged recolours (key__forgeId) copy the base sheet
-      e.runAt = meta?.run ?? -1; e.swAt = meta?.swing ?? -1;
+      e.runAt = meta?.run ?? -1; e.swAt = meta?.swing ?? -1; e.gait = !!meta?.gait;
       if (e.sprite.texture.frameTotal <= (e.runAt ?? 0) + 3 * MOB_RUN_FRAMES) e.runAt = -1;
       if (e.sprite.texture.frameTotal <= (e.swAt ?? 0) + 3 * MOB_SWING_FRAMES) e.swAt = -1;
     }
@@ -3848,10 +3848,11 @@ export class TownScene extends Phaser.Scene {
         else if (swf >= 0) e.sprite.setFrame(swf);
         else if (attackFrames && !p.dead && p.winding) e.sprite.setFrame(ATTACK_BASE[dir]);
         else if (attackFrames && !p.dead && now < (e.strikeUntil ?? 0)) e.sprite.setFrame(ATTACK_BASE[dir] + 1);
-        else if (moving && e.mob && !p.dead && this.mobRunAt(e) >= 0 && (e.running = runSpeed(e, dtMs, now) > (e.running ? RUN_OFF : RUN_ON))) {
-          // a humanoid monster with a run cycle (mobs.json run): 6 frames per facing, stepped at its real speed (a slow amble keeps the old step)
+        else if (moving && e.mob && !p.dead && this.mobRunAt(e) >= 0 && (e.running = runSpeed(e, dtMs, now) > (e.running ? RUN_OFF : RUN_ON) || !!e.gait)) {
+          // a monster with a run cycle (mobs.json run): 6 frames per facing, stepped at its real speed (a humanoid's slow
+          // amble keeps the old step; a beast's cycle (mobs.json gait) is its walk too, slowed down)
           const spd = e.runV!;
-          e.runPh = ((e.runPh ?? 0) + (dtMs / 1000) * 3 * Math.min(1.6, Math.max(0.5, spd / RUN_DESIGN_SPEED))) % 1;
+          e.runPh = ((e.runPh ?? 0) + (dtMs / 1000) * 3 * Math.min(1.6, Math.max(e.gait ? 0.3 : 0.5, spd / RUN_DESIGN_SPEED))) % 1;
           e.sprite.setFrame(e.runAt! + RUN_DIR[dir] * MOB_RUN_FRAMES + Math.floor(e.runPh * MOB_RUN_FRAMES));
         } else e.sprite.setFrame(FRAME_BASE[dir] + step);
         if (e.mob && p.job >= 0) { const wf = this.siege.update(id, e, p, now, moving); if (wf !== undefined) e.sprite.setFrame(wf); } // siege works

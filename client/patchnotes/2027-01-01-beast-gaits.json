@@ -1,0 +1,7 @@
+{
+  "date": "2027-01-01",
+  "title": "Beasts that really run",
+  "changes": [
+    "War hounds, gild hounds, bone hounds, scorpions, rattlers, crawlers, vultures and crown crows now move with a full six-frame walk cycle in every direction instead of a two-frame shuffle: legs trot in pairs, wings beat, snakes ripple, and the pace follows their real speed."
+  ]
+}

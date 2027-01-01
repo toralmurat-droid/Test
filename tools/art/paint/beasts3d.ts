@@ -17,6 +17,18 @@ export function scaleModel(m: Model, S: number): Model {
 }
 
 export type Pose = "stand" | "step" | "wind" | "strike";
+/**
+ * Gait phase 0..1 while the sheet's walk cycle is drawn (mobs.ts sets it around a model call), else undefined.
+ * The models read their stride through stride()/lifted(): the old "step" frame is stride 1, a cycle swings -1..1.
+ */
+let GAIT: number | undefined;
+export function withGait<T>(ph: number, f: () => T): T { GAIT = ph; try { return f(); } finally { GAIT = undefined; } }
+/** Signed stride: 1 on the old step frame, 0 standing, sin of the phase in a walk cycle. */
+const stride = (pose: Pose) => GAIT !== undefined ? Math.sin(GAIT * Math.PI * 2) : pose === "step" ? 1 : 0;
+/** How far the leg pair `ph` (1 or 0) is off the ground: the pair swinging forward lifts. */
+const lifted = (s: number, ph: number) => Math.max(0, ph ? s : -s);
+/** Up-down bob of a body in a cycle: lowest while the legs pass under it. */
+const bobOf = () => GAIT !== undefined ? Math.abs(Math.cos(GAIT * Math.PI * 2)) : 0;
 const v = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const fur = (c: number, g = 0.3) => mat(c, { lo: 0.36, hi: 1.3, grain: g });
 const boneM = (c = 0xd6ceb4) => mat(c, { lo: 0.36, hi: 1.22, grain: 0.18, spec: 0.12 });
@@ -27,7 +39,8 @@ export function hound(pal: HoundPalette, pose: Pose, f: number, o: { lean?: bool
   const P: Prim[] = [], step = pose === "step", wind = pose === "wind", strike = pose === "strike";
   const F = fur(pal.fur), D = fur(pal.furD), Lm = fur(pal.furL, 0.2), iron = mat(pal.iron, { spec: 0.8, lo: 0.3, hi: 1.3, grain: 0.15 });
   const stud = mat(pal.stud, { spec: 1, lo: 0.4, hi: 1.3 }), paint = mat(pal.paint, { lo: 0.4, hi: 1.25, grain: 0.15 });
-  const k = o.lean ? 0.88 : 1, kw = (o.lean ? 1.15 : 1.32) * k, bz = 8.6 * (o.lean ? 1.05 : 1) - (wind ? 1.1 : 0), bx = strike ? 2.2 : wind ? -1.4 : 0;
+  const sg = stride(pose);
+  const k = o.lean ? 0.88 : 1, kw = (o.lean ? 1.15 : 1.32) * k, bz = 8.6 * (o.lean ? 1.05 : 1) - (wind ? 1.1 : 0) + bobOf() * 0.5, bx = strike ? 2.2 : wind ? -1.4 : 0;
   const at = (x: number, y: number, z: number): V3 => [bx + x, y, z + (wind ? -x * 0.05 : strike ? x * 0.04 : 0)];
   // body: haunch, barrel, deep chest, pale underside, dark mane along the back
   P.push(ell(at(-5.4, 0, bz + 0.3), [4.4, 3.5 * kw, 4.2], F, { k: 1.6 }));
@@ -58,8 +71,8 @@ export function hound(pal: HoundPalette, pose: Pose, f: number, o: { lean?: bool
   // legs: trot in diagonal pairs on the step frame
   const legs = [{ x: 5.0, s: 1, front: true, ph: 0 }, { x: 5.0, s: -1, front: true, ph: 1 }, { x: -5.4, s: 1, front: false, ph: 1 }, { x: -5.4, s: -1, front: false, ph: 0 }];
   for (const L of legs) {
-    const swing = step ? (L.ph ? 1.8 : -1.6) : wind ? (L.front ? -0.8 : 1.2) : strike ? (L.front ? 2.4 : -2.0) : 0;
-    const lift = step && L.ph ? 1.4 : 0;
+    const swing = sg ? (L.ph ? 1.8 : -1.6) * sg : wind ? (L.front ? -0.8 : 1.2) : strike ? (L.front ? 2.4 : -2.0) : 0;
+    const lift = 1.4 * lifted(sg, L.ph);
     const hip = at(L.x, L.s * 2.6 * kw, bz - 1.2), paw: V3 = [hip[0] + swing + (L.front ? 0.6 : -0.4), L.s * 3.1 * kw, 0.75 + lift];
     const knee: V3 = L.front ? [(hip[0] + paw[0]) / 2 - 0.3, L.s * 3.0 * kw, (hip[2] + paw[2]) / 2 + 0.2] : [(hip[0] + paw[0]) / 2 - 1.6, L.s * 3.0 * kw, (hip[2] + paw[2]) / 2 + 1.2];
     P.push(cap(hip, knee, L.front ? 2.0 : 2.5, 1.2, F, { k: 1.0 }));
@@ -67,7 +80,7 @@ export function hound(pal: HoundPalette, pose: Pose, f: number, o: { lean?: bool
     P.push(ell(v(paw, [0.6, 0, -0.05]), [1.35, 1.0, 0.7], D, { k: 0.4 }));
   }
   // tail: a thick brush held low
-  const tw = step ? 0.8 : -0.4;
+  const tw = GAIT !== undefined ? 0.2 + 0.6 * sg : step ? 0.8 : -0.4;
   P.push(...chain([at(-9.0, 0, bz + 1.4), at(-12.0, tw, bz + 0.4), at(-13.4, tw * 1.5, bz - 2.2)], 1.5, 0.9, F));
   const eyes = [-1, 1].map((s) => ({ p: v(hd, [2.3, s * 1.3 * k, 0.75]) as V3, col: pal.eye }));
   return { prims: P, eyes, shadow: { x: bx, y: 0, rx: 13, ry: 5.2, a: 0.42 } };
@@ -105,7 +118,7 @@ export function boneHound(pose: Pose, f: number): Model {
   for (let k = 0; k < 3; k++) P.push(cone(v(hd, [2.4 + k * 0.6, 0.5 - k * 0.5, -0.8]), v(hd, [2.5 + k * 0.6, 0.5 - k * 0.5, -1.6]), 0.22, mat(0xf0ead8, { lo: 0.6, hi: 1.1, n: 3 })));
   const legs = [{ x: 4.2, s: 1, front: true, ph: 0 }, { x: 4.2, s: -1, front: true, ph: 1 }, { x: -5.4, s: 1, front: false, ph: 1 }, { x: -5.4, s: -1, front: false, ph: 0 }];
   for (const L of legs) {
-    const swing = step ? (L.ph ? 1.6 : -1.4) : wind ? (L.front ? -0.8 : 1.0) : strike ? (L.front ? 2.2 : -1.8) : 0, lift = step && L.ph ? 1.3 : 0;
+    const sg = stride(pose), swing = sg ? (L.ph ? 1.6 : -1.4) * sg : wind ? (L.front ? -0.8 : 1.0) : strike ? (L.front ? 2.2 : -1.8) : 0, lift = 1.3 * lifted(sg, L.ph);
     const hip = at(L.x, L.s * 2.5, bz - 0.6), paw: V3 = [hip[0] + swing, L.s * 3.0, 0.5 + lift];
     const knee: V3 = L.front ? [(hip[0] + paw[0]) / 2 - 0.3, L.s * 2.9, (hip[2] + paw[2]) / 2 + 0.2] : [(hip[0] + paw[0]) / 2 - 1.4, L.s * 2.9, (hip[2] + paw[2]) / 2 + 1.0];
     P.push(cap(hip, knee, 0.7, 0.55, B, { k: 0.2 }), sphere(knee, 0.75, B, { k: 0.2 }), cap(knee, paw, 0.45, 0.38, B, { k: 0.2 }), ell(v(paw, [0.5, 0, 0]), [1.0, 0.7, 0.4], B, { k: 0.2 }));
@@ -121,7 +134,7 @@ export function bird(pal: BirdPalette, pose: Pose, f: number, o: { bald?: boolea
   const P: Prim[] = [], step = pose === "step", wind = pose === "wind", strike = pose === "strike";
   const PL = fur(pal.plume, 0.25), PLL = fur(pal.plumeL, 0.25), ruff = fur(pal.ruff, 0.35), skin = mat(pal.skin, { lo: 0.4, hi: 1.3, grain: 0.15 });
   const beak = mat(pal.beak, { spec: 0.6, lo: 0.4, hi: 1.25 }), talon = mat(pal.talon, { lo: 0.4, hi: 1.3 });
-  const z0 = 14 + (step ? 1.2 : 0) + (wind ? 2 : 0) - (strike ? 2.5 : 0), bx = strike ? 2.5 : wind ? -1 : 0;
+  const z0 = 14 + (GAIT !== undefined ? 1.2 * (0.5 + 0.5 * Math.sin(GAIT * Math.PI * 2 - 1)) : step ? 1.2 : 0) + (wind ? 2 : 0) - (strike ? 2.5 : 0), bx = strike ? 2.5 : wind ? -1 : 0;
   const tilt = strike ? 0.5 : wind ? -0.25 : 0.12;
   const at = (x: number, y: number, z: number): V3 => [bx + x * Math.cos(tilt), y, z0 + z - x * Math.sin(tilt)];
   P.push(ell(at(0, 0, 0), [5.2, 3.4, 3.4], PL, { k: 1.2, pitch: -tilt }));
@@ -134,7 +147,7 @@ export function bird(pal: BirdPalette, pose: Pose, f: number, o: { bald?: boolea
   P.push(cap(v(hd, [1.0, 0, 0]), v(hd, [2.4, 0, -0.2]), 0.75, 0.55, beak, { k: 0.3 }), cap(v(hd, [2.4, 0, -0.2]), tip, 0.55, 0.15, beak, { k: 0.2 }));
   if (wind || strike) P.push(cap(v(hd, [1.1, 0, -0.7]), v(hd, [2.3, 0, -1.4]), 0.4, 0.25, beak, { k: 0.1 }));
   // wings: broad ragged sails of feathers, beating per frame (down on the step, up and back on the wind-up)
-  const flap = wind ? 0.9 : strike ? -0.5 : step ? -0.25 : 0.35 + Math.sin(f * 1.3) * 0.15;
+  const flap = GAIT !== undefined ? 0.35 - 0.6 * (0.5 + 0.5 * Math.sin(GAIT * Math.PI * 2)) : wind ? 0.9 : strike ? -0.5 : step ? -0.25 : 0.35 + Math.sin(f * 1.3) * 0.15;
   for (const s of [-1, 1]) {
     const root = at(0.6, s * 2.6, 1.4), dir: V3 = [-0.15, s * Math.cos(flap), Math.sin(flap)];
     const n = 6;
@@ -165,14 +178,14 @@ export function rattler(pose: Pose, f: number): Model {
   const rattle = mat(0xc8b48a, { lo: 0.4, hi: 1.25, grain: 0.1 });
   // the coil: a spiral of fat rings on the ground
   const pts: V3[] = [];
-  for (let i = 0; i <= 22; i++) { const t = i / 22, a = -0.6 + t * Math.PI * 3.1 + (step ? 0.2 : 0), r = 7.4 - t * 4.0; pts.push([-1.6 + Math.cos(a) * r, Math.sin(a) * r, 2.0 + t * 1.6]); }
+  for (let i = 0; i <= 22; i++) { const t = i / 22, a = -0.6 + t * Math.PI * 3.1 + (GAIT !== undefined ? 0.2 * Math.sin(GAIT * Math.PI * 2 + t * 6) : step ? 0.2 : 0), r = 7.4 - t * 4.0; pts.push([-1.6 + Math.cos(a) * r, Math.sin(a) * r, 2.0 + t * 1.6]); }
   for (let i = 1; i < pts.length; i++) {
     P.push(cap(pts[i - 1], pts[i], 2.4 - i * 0.025, 2.4 - i * 0.025, scale, { k: 0.4 }));
     if (i % 2 === 0) P.push(ell(v(pts[i], [0, 0, 1.9]), [1.2, 1.2, 0.5], dia, { k: 0.2, yaw: Math.PI / 4 }));
   }
   // the neck rears up out of the coil, S-curved back on the wind-up, thrown forward on the strike
   const last = pts[pts.length - 1];
-  const rear = wind ? [-1.0, 11.5] : strike ? [6.5, 7.0] : [1.4, 10.4 + (step ? 0.6 : 0)];
+  const rear = wind ? [-1.0, 11.5] : strike ? [6.5, 7.0] : [1.4, 10.4 + 0.6 * (GAIT !== undefined ? 0.5 + 0.5 * Math.sin(GAIT * Math.PI * 2) : step ? 1 : 0)];
   const neck: V3[] = [last, v(last, [1.8, 0, 2.4]), [rear[0] * 0.6 + 1, 0, rear[1] - 2], [rear[0] + 2, 0, rear[1]]];
   for (let i = 1; i < neck.length; i++) P.push(cap(neck[i - 1], neck[i], 2.2 - i * 0.2, 2.2 - (i + 1) * 0.2, scale, { k: 0.5 }));
   P.push(ell(v(neck[2], [0.9, 0, -0.4]), [0.6, 1.0, 1.8], belly, { k: 0.4 }));
@@ -206,8 +219,8 @@ export function scorpion(pose: Pose, f: number): Model {
   P.push(ell(at(-1.6, 0, bz - 0.9), [4.6, 2.6, 0.8], DK, { k: 0.5 }));
   // eight legs, four a side, alternating on the step
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
-    const hip = at(2.0 - i * 1.8, s * 2.6, bz - 0.3), ph = (i + (s > 0 ? 0 : 1)) % 2 ? 1 : -1, sw = step ? ph * 0.9 : 0;
-    const knee = at(2.6 - i * 2.2 + sw, s * 5.6, bz + 1.5), foot = at(3.0 - i * 2.6 + sw * 1.4, s * 7.2, 0.25 + (step && ph > 0 ? 0.8 : 0));
+    const hip = at(2.0 - i * 1.8, s * 2.6, bz - 0.3), ph = (i + (s > 0 ? 0 : 1)) % 2 ? 1 : -1, sg = stride(pose), sw = ph * 0.9 * sg;
+    const knee = at(2.6 - i * 2.2 + sw, s * 5.6, bz + 1.5), foot = at(3.0 - i * 2.6 + sw * 1.4, s * 7.2, 0.25 + 0.8 * lifted(sg, ph > 0 ? 1 : 0));
     P.push(cap(hip, knee, 0.55, 0.42, DK, { k: 0.2 }), cap(knee, foot, 0.42, 0.18, DK, { k: 0.15 }));
   }
   // pincers on long arms, opening on the wind-up, snapping on the strike
@@ -295,7 +308,7 @@ export function crawler(pose: Pose, f: number): Model {
   for (const s of [-1, 1]) P.push({ ...sphere(v(hd, [1.7, s * 0.85, 0.1]), 0.75, dark, { k: 0.3 }), cut: true });
   // arms: one reaching forward to claw the ground, the other pulling back, swapping on the step
   for (const s of [-1, 1]) {
-    const reach = (step ? (s > 0 ? 1 : -1) : 0) * 2.4 + (strike ? 3.5 : wind ? -1 : 0) + (s > 0 ? 0.8 : -0.8);
+    const reach = stride(pose) * (s > 0 ? 1 : -1) * 2.4 + (strike ? 3.5 : wind ? -1 : 0) + (s > 0 ? 0.8 : -0.8);
     const sh = at(2.4, s * 2.6, 4.6 + rise), hand: V3 = at(6.5 + reach, s * 4.0, 0.6 + (strike && s > 0 ? 3 : 0));
     const el: V3 = [(sh[0] + hand[0]) / 2 - 0.6, s * 4.6, Math.max(sh[2], hand[2]) + 1.6];
     P.push(cap(sh, el, 0.6, 0.5, B, { k: 0.2 }), sphere(el, 0.7, B, { k: 0.2 }), cap(el, hand, 0.5, 0.4, B, { k: 0.2 }));

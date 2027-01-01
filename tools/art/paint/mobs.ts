@@ -10,7 +10,7 @@ import { raider } from "./raiders3d";
 import { HOUND_H, HOUND_W, WRAITH_H, WRAITH_W } from "./moors";
 import { RATTLER_H, RATTLER_W, VULTURE_H, VULTURE_PAL, VULTURE_W, WARHOUND_H, WARHOUND_PAL, WARHOUND_W } from "./badlands";
 import { CROWNCROW_PAL, GILDHOUND_PAL } from "./crown";
-import { bird, boneHound, crawler, hound, mistWraith, rattler, scorpion, sinkworm, type Pose } from "./beasts3d";
+import { bird, boneHound, crawler, hound, mistWraith, rattler, scorpion, sinkworm, type Pose, withGait } from "./beasts3d";
 import { SINKWORM_H, SINKWORM_W } from "./sinkholes";
 import { WISP_FOOT, WISP_H, WISP_W, type WispElement } from "./wisps";
 import { renderMob, SIN, YAW, type MobFrame, type Model } from "./mob3d";
@@ -57,8 +57,19 @@ const SWING_MOVES: Record<string, (undefined | "a2" | "a3" | "a4")[]> = {
 };
 /** Facing and pose of sheet frame f. */
 /** A beast built in 3D (beasts3d.ts): `oy` is the client origin row, where its feet stand. */
-function beast3D(key: string, w: number, h: number, oy: number, model: (pose: Pose, f: number) => Model): Sheet {
-  return { key, w, h, draw: () => {}, pix: (f) => { const { dir, pose } = frameOf(f); return renderMob(model(pose, f), YAW[dir as "down" | "up" | "right"], w, h, oy, TX); } };
+/**
+ * `gait`: the beast also gets a walk cycle after the 12 frames (6 per facing: down, up, right; mobs.json `run` +
+ * `gait`), played whenever it moves instead of the old two-frame step.
+ */
+function beast3D(key: string, w: number, h: number, oy: number, model: (pose: Pose, f: number) => Model, gait = false): Sheet {
+  const dirs = ["down", "up", "right"] as const;
+  return {
+    key, w, h, draw: () => {}, ...(gait ? { frames: FRAMES + RUN_FRAMES * 3, run: FRAMES, gait: true } : {}),
+    pix: (f) => {
+      if (f >= FRAMES) { const k = f - FRAMES, dir = dirs[Math.floor(k / RUN_FRAMES)]; return withGait((k % RUN_FRAMES) / RUN_FRAMES, () => renderMob(model("step", f), YAW[dir], w, h, oy, TX)); }
+      const { dir, pose } = frameOf(f); return renderMob(model(pose, f), YAW[dir as "down" | "up" | "right"], w, h, oy, TX);
+    },
+  };
 }
 
 function frameOf(f: number): { dir: Dir; pose: "stand" | "step" | "wind" | "strike" } {
@@ -67,7 +78,7 @@ function frameOf(f: number): { dir: Dir; pose: "stand" | "step" | "wind" | "stri
   return { dir: (["down", "up", "right"] as Dir[])[k >> 1], pose: k % 2 ? "strike" : "wind" };
 }
 
-interface Sheet { key: string; w: number; h: number; draw: (c: C2, f: number) => void; frames?: number; hands?: number[][]; pix?: (f: number) => MobFrame; run?: number; swing?: number }
+interface Sheet { key: string; w: number; h: number; draw: (c: C2, f: number) => void; frames?: number; hands?: number[][]; pix?: (f: number) => MobFrame; run?: number; swing?: number; gait?: boolean }
 
 /**
  * Bone Demon's Bone Harvest (client TownScene demonRip): 9 more frames after the 12, 3 per facing (down, up, right):
@@ -326,7 +337,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
     humanoid("mob_sunwright", "sunwright", 44, 48, 42 / 48, 1.25), // Act 2's final boss, drawn big like the Hollow King
     // Act 3, the Grey Barrow Moors (look.ts wight..barrowking)
     humanoid("mob_wight", "wight", 24, 30, 27.5 / 30, 0.9),
-    beast3D("mob_bonehound", HOUND_W, HOUND_H, 19, (pose, f) => boneHound(pose, f)),
+    beast3D("mob_bonehound", HOUND_W, HOUND_H, 19, (pose, f) => boneHound(pose, f), true),
     beast3D("mob_mistwraith", WRAITH_W, WRAITH_H, 35, (pose, f) => mistWraith(pose, f)),
     humanoid("mob_boghag", "boghag", 26, 32, 31.2 / 32, 0.93),
     humanoid("mob_legionary", "legionary", 32, 32, 29.5 / 32, 0.95),
@@ -338,9 +349,9 @@ export function buildMobs(out: string, ONLY?: string[]) {
     humanoid("mob_firebrand", "firebrand", 24, 32, 31.2 / 32, 0.93),
     humanoid("mob_redcaptain", "redcaptain", 30, 34, 32 / 34, 1.0),
     humanoid("mob_rourke", "rourke", 40, 44, 40 / 44, 1.2),
-    beast3D("mob_warhound", WARHOUND_W, WARHOUND_H, 21, (pose, f) => hound(WARHOUND_PAL, pose, f)),
-    beast3D("mob_vulture", VULTURE_W, VULTURE_H, 31, (pose, f) => bird(VULTURE_PAL, pose, f, { bald: true })),
-    beast3D("mob_rattler", RATTLER_W, RATTLER_H, 19, (pose, f) => rattler(pose, f)),
+    beast3D("mob_warhound", WARHOUND_W, WARHOUND_H, 21, (pose, f) => hound(WARHOUND_PAL, pose, f), true),
+    beast3D("mob_vulture", VULTURE_W, VULTURE_H, 31, (pose, f) => bird(VULTURE_PAL, pose, f, { bald: true }), true),
+    beast3D("mob_rattler", RATTLER_W, RATTLER_H, 19, (pose, f) => rattler(pose, f), true),
     // Act 5, the Mawdeep Sinkholes: the Hide-Kin (look.ts delver..mawfather) and the Gullet Worm (sinkholes.ts)
     humanoid("mob_delver", "delver", 24, 30, 27.5 / 30, 0.88),
     humanoid("mob_cackler", "cackler", 22, 30, 27.5 / 30, 0.86),
@@ -359,8 +370,8 @@ export function buildMobs(out: string, ONLY?: string[]) {
     humanoid("mob_pretender", "pretender", 24, 32, 30 / 32, 0.9),
     humanoid("mob_thronewarden", "thronewarden", 36, 40, 37.5 / 40, 1.15),
     humanoid("mob_rivenking", "rivenking", 46, 50, 46 / 50, 1.3),
-    beast3D("mob_gildhound", WARHOUND_W, WARHOUND_H, 21, (pose, f) => hound(GILDHOUND_PAL, pose, f, { lean: true })),
-    beast3D("mob_crowncrow", VULTURE_W, VULTURE_H, 31, (pose, f) => bird(CROWNCROW_PAL, pose, f)),
+    beast3D("mob_gildhound", WARHOUND_W, WARHOUND_H, 21, (pose, f) => hound(GILDHOUND_PAL, pose, f, { lean: true }), true),
+    beast3D("mob_crowncrow", VULTURE_W, VULTURE_H, 31, (pose, f) => bird(CROWNCROW_PAL, pose, f), true),
     // the clan war's soldiers (warLooks.ts): 36 px wide so the fallen body fits; officers are taller
     ...WAR_SOLDIERS.map((k) => k.endsWith("_cap") || k.endsWith("_chief") || k.endsWith("_adept") ? humanoid(`mob_${k}`, k, 36, 34, 32 / 34, 0.95, false, 0, true) : humanoid(`mob_${k}`, k, 36, 32, 30 / 32, 0.9, false, 0, true)),
     // the clan war's riders (warRiders.ts): 48 x 48, the soldiers' 14-frame layout
@@ -373,7 +384,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
     ...WAR_WORKS.map((k) => ({ key: `mob_${k.key}`, w: k.w, h: k.h, frames: WORK_FRAMES, draw: () => {}, pix: (f: number) => siegeFrame(workModel(k.kind, k.clan, f), k.w, k.h, k.oy, TX) })),
     // the Hide-Kin tunnel mouth (warTunnel.ts): 80x44 frames, the same 14-frame layout
     ...WAR_TUNNELS.map((k) => ({ key: `mob_${k}`, w: TUNNEL_W, h: TUNNEL_H, frames: TUNNEL_FRAMES, draw: () => {}, pix: (f: number) => siegeFrame({ m: tunnelModel(f), dir: "down" }, TUNNEL_W, TUNNEL_H, G, TX) })),
-    beast3D("mob_scorpion", 36, 30, 27, (pose, f) => scorpion(pose, f)),
+    beast3D("mob_scorpion", 36, 30, 27, (pose, f) => scorpion(pose, f), true),
     // the Night Raiders (raiders.ts): one sheet for each of the Seven
     ...RAIDERS.map((R) => beast3D(`mob_nightraider_${R.key}`, RAIDER_W, RAIDER_H, RAIDER_G, (pose, f) => raider(R, pose, f))),
     // champion details (shared/champions.ts): one small painted sheet per affix, laid over the monster by the client
@@ -381,7 +392,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
     // wearing 1-4 harvested skeletons (look.ts demon1..4)
     ...[1, 2, 3, 4].map((n) => humanoid(`mob_demon${n}`, `demon${n}`, 28, 34, 33 / 34, 1.0, true)),
     // drawn on a 24x16 layout, 1.35x up into a 32x22 frame (about as long as a skeleton is tall)
-    beast3D("mob_crawler", 32, 22, 20, (pose, f) => crawler(pose, f)),
+    beast3D("mob_crawler", 32, 22, 20, (pose, f) => crawler(pose, f), true),
   ];
   // humanoid champions: the same sheet with their champion weapon (look.ts CHAMP_WEAPONS)
   for (const k of Object.keys(CHAMP_WEAPONS)) {
@@ -423,7 +434,7 @@ export function buildMobs(out: string, ONLY?: string[]) {
     }
     oc.putImageData(sheet, 0, 0);
     writeFileSync(`${out}/${s.key}.webp`, cv.encodeSync("webp", 100));
-    meta[s.key] = { w: s.w, h: s.h, scale: TX, frames: NF, ...(s.hands ? { hands: s.hands } : {}), ...(s.run !== undefined ? { run: s.run } : {}), ...(s.swing !== undefined ? { swing: s.swing } : {}) };
+    meta[s.key] = { w: s.w, h: s.h, scale: TX, frames: NF, ...(s.hands ? { hands: s.hands } : {}), ...(s.run !== undefined ? { run: s.run } : {}), ...(s.swing !== undefined ? { swing: s.swing } : {}), ...(s.gait ? { gait: true } : {}) };
   }
   // Only some sheets rebuilt (ONLY): keep the others' entries
   let all = meta;
