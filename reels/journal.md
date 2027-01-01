@@ -359,3 +359,4 @@ POSTED 2026-12-31 17:24: reels/2026-12-31-pocket-badlands (type: updates) https:
 - Test: mobs + bright, never-shown biome (the brightness lesson) + New Year caption hook; caption question 'solo or with a party?'.
 - Next: Sat 01-02 war report (one live battle + 2 short lines); Sun 01-03 Reckoning result (Crown, Sat 19:00 Zurich).
 
+POSTED 2027-01-01 17:19: reels/2027-01-01-glass-stings (type: mobs) https://www.instagram.com/reel/DhqNxc1ioXO/
