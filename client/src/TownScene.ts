@@ -3834,6 +3834,7 @@ export class TownScene extends Phaser.Scene {
       } else if (e.statusTint) { e.sprite.clearTint(); e.statusTint = false; }
       this.shadows.sync(id, e, now); // its shadow, and its lift in a leap (before the gear copies the sprite)
       e.gear?.sync(e.sprite, p);
+      this.shadows.rim(id, e.sprite); // firelight on the side facing a lamp, at night (above body and gear)
       if (e.gear) this.gearFx.tick(e, dtMs, moving);
       if (e.hero) { // the beast trait (took the Hide-Mother's bargain): hide-bound mantle, only for heroes that carry it
         const on = !p.dead && hasTrait(metaOf(p as any, META.cosm), "beast");

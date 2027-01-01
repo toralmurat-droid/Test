@@ -1,0 +1,8 @@
+{
+  "date": "2027-01-01",
+  "title": "Nights lit by fire",
+  "changes": [
+    "Fires, lanterns, lit windows and torches now cast real pools of light at night: inside them you see true, warm colours, and the dark beyond stays dark.",
+    "Heroes and monsters standing near a flame are lit on the side facing it, and their shadow falls away from the fire."
+  ]
+}
