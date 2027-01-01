@@ -1,5 +1,14 @@
 # Promotion journal
 
+## WEEKLY REPORT Fri 2027-01-01 (week 4, 7 posts)
+- Posts (views / avg watch / likes / shares, 01-01 17:10 Zurich): saltmere-falls (war report, Sat) 50 / 3.5 s / 1 / 0; pit-teeth (gameplay, Sinkholes, Sun) 101 / 3.7 s / 1 / 0;
+  fen-hands (mobs, Moors, Mon) 36 / 4.0 s / 1 / 0; crown-night (community, Crown, Tue) 74 / 3.4 s / 1 / 0; desert-snow (characters, Wizard, Wed) 129 / 3.8 s / 2 / 0;
+  pocket-badlands (updates, phones, Thu, 24 h) 129 / 4.7 s / 1 / 0; glass-stings (mobs, Glasswind Flats, Fri, just posted).
+- Followers: 5 (+1 this week). 0 comments on all 24 posts. Week total ~520 views (week 3: ~870).
+- Best: pocket-badlands (4.7 s watch = tied best since lute-fight, big plain news + bright red rock) and desert-snow (129). Worst: fen-hands (36, grey Moors) and saltmere-falls (50, war report).
+- Pattern: brightness decides reach: the two bright posts (desert, red rock) got 129 each, the grey/brown lands (Moors, Sinkholes, Crown) 36-101. War reports are the weakest format 2 weeks running.
+- Next tests: (1) stay in bright lands (Glasswind Flats today, Saffron Dunes, Palmshade Oasis); (2) shrink the Saturday war report to one live battle + 2 short lines; (3) still to try: a 12:00 post and a seamless loop; (4) cadence check 2027-01-17 as planned (week 4 averaged ~88 views/post, under the 120 bar so far).
+
 ## WEEKLY REPORT Fri 2026-12-25 (week 3, 7 posts)
 - Posts (views / avg watch / likes / shares, 12-25 17:09 Zurich): war-report (Sat) 115 / 2.6 s / 1 / 0; vote #1 giant-battle (Sun eve) 116 / 3.9 s / 3 / 1 (0 votes);
   outlaw-run (gameplay, Mon) 116 / 3.5 s / 1 / 0; sphinx-drop (mobs, Tue) 113 / 3.4 s / 2 / 0; clan-muster (updates, Wed) 116 / 2.3 s / 2 / 0;
@@ -338,3 +347,15 @@ POSTED 2026-12-30 17:34: reels/2026-12-30-desert-snow (type: characters) https:/
 - Test: updates type on a big, easy-to-grasp news item (phones) in a bright biome; caption question 'phone or computer?' (one-word answer).
 - Next: Fri 01-01 gameplay or mobs (weekly report 4); Sat 01-02 war report; Sun 01-03 Reckoning result.
 POSTED 2026-12-31 17:24: reels/2026-12-31-pocket-badlands (type: updates) https://www.instagram.com/reel/DhnpjSyK3dv/
+
+## STATS 2027-01-01 (17:10 Zurich)
+- pocket-badlands (updates, phones, 24 h): 129 views / 103 reach, avg watch 4.7 s (tied best since lute-fight), 1 like.
+- desert-snow (characters, 48 h): 129 / 110, 3.8 s, 2 likes. crown-night 74 / 3.4 s, fen-hands 36. Followers 5, 24 posts, 0 comments.
+- Lesson: an easy-to-grasp news item in a bright biome held viewers longest this week; updates type (best 146 before) is back in the running. Bright lands keep ~130, grey ones sink. Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2027-01-01 glass-stings (type: mobs, first time the Glasswind Flats are on camera)
+- The Glasswind Flats (bright baked clay, day; packs at (100,440), (140,460), (164,444), (174,472); troopers at x116-122 rows 449-456, avoid): vampire vs scorpion packs + Dustriders; hook 'the scorpions here hunt in packs' -> 'Dustriders ride beside them' -> 'one sting, then the whole pack' -> 'nobody hunts the flats alone' -> end card; Sand and Steel from 49.6 s; 5 cuts, 11.4 s. One take, hero alive all reel.
+- Spot notes: the flats are open (solid only at (95,439), (98,439), (107,443), (141,455), (162,436), (158,446), (162,464), (166,466), (157,468), (170,469)); each probe spot had 12-20 scorpions/Dustriders within 11 tiles. Good reusable bright fight location.
+- Test: mobs + bright, never-shown biome (the brightness lesson) + New Year caption hook; caption question 'solo or with a party?'.
+- Next: Sat 01-02 war report (one live battle + 2 short lines); Sun 01-03 Reckoning result (Crown, Sat 19:00 Zurich).
+

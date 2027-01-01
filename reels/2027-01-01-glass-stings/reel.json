@@ -1,0 +1,163 @@
+{
+ "caption": "first hunt of 2027: the Glasswind Flats, just past the waygate into the Sunscar. the scorpions come in packs and the Dustriders ride right beside them, so a party clears it a lot faster than one hero alone \ud83e\udd82\n\nsolo or with a party?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #pixelgame #desert #scorpion",
+ "music": "sand-and-steel.mp3",
+ "musicStart": 49.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    102,
+    441
+   ],
+   "route": [
+    [
+     98,
+     442
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_tide",
+     "at": 150,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "the scorpions here\nhunt in packs"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "route": [
+    [
+     98,
+     444
+    ],
+    [
+     96,
+     446
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_bats",
+     "at": 200,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1200,
+     "aim": "mob"
+    }
+   ],
+   "text": "Dustriders\nride beside them"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    144,
+    462
+   ],
+   "route": [
+    [
+     140,
+     460
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_lance",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1400,
+     "aim": "mob"
+    }
+   ],
+   "text": "one sting,\nthen the whole pack"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    164,
+    444
+   ],
+   "route": [
+    [
+     166,
+     440
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "v_bats",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "nobody hunts\nthe flats alone"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    174,
+    472
+   ],
+   "route": [
+    [
+     170,
+     472
+    ]
+   ],
+   "ms": 2600,
+   "casts": [
+    {
+     "id": "v_rend",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1300,
+     "aim": "mob"
+    }
+   ],
+   "text": "Glasswind Flats\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}
