@@ -1,0 +1,8 @@
+{
+  "date": "2027-01-01",
+  "pr": 621,
+  "title": "Lighter on your graphics card",
+  "changes": [
+    "Heroes, townsfolk and worn gear now take about a third less graphics memory, with no change in how they look. This makes room for the lighting upgrades coming next."
+  ]
+}
