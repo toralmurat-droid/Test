@@ -13,11 +13,19 @@ uniform vec2 uResolution;
 uniform float uSize;
 uniform float uLevels;
 varying vec2 outTexCoord;
+uniform vec3 uShadow;
+uniform vec3 uHigh;
+// Split toning (the land's mood): a tint in the darks and another in the lights, faded in by brightness, so a land
+// gets its colour without more saturation
+vec3 tone(vec3 c) {
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  return c + mix(uShadow, uHigh, smoothstep(0.12, 0.62, l)) * (1.0 - abs(l - 0.45));
+}
 void main() {
   vec2 px = outTexCoord * uResolution;
   vec2 c = (floor(px / uSize) + 0.5) * uSize;
   vec4 col = texture2D(uMainSampler, c / uResolution);
-  col.rgb = floor(col.rgb * uLevels + 0.5) / uLevels;
+  col.rgb = floor(clamp(tone(col.rgb), 0.0, 1.0) * uLevels + 0.5) / uLevels;
   gl_FragColor = col;
 }`;
 
@@ -37,6 +45,14 @@ uniform float uSize;
 uniform float uLevels;
 uniform float uGrade[20];
 varying vec2 outTexCoord;
+uniform vec3 uShadow;
+uniform vec3 uHigh;
+// Split toning (the land's mood): a tint in the darks and another in the lights, faded in by brightness, so a land
+// gets its colour without more saturation
+vec3 tone(vec3 c) {
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  return c + mix(uShadow, uHigh, smoothstep(0.12, 0.62, l)) * (1.0 - abs(l - 0.45));
+}
 void main() {
   vec2 at = (floor(outTexCoord * uResolution / uSize) + 0.5) * uSize / uResolution;
   vec4 c = texture2D(uMainSampler, at);
@@ -47,7 +63,7 @@ void main() {
   float d = length(at - 0.5), v = 1.0;
   if (d <= 0.82) { v = sin(d / 0.82 * 3.14 * 0.55); v = v * v * v; }
   // Phaser's vignette fades to transparent, so the page (#1b1b24, style.css) shows at the edges: the same colour here
-  gl_FragColor = vec4(floor(clamp(col, 0.0, 1.0) * (1.0 - v) * uLevels + 0.5) / uLevels + vec3(0.106, 0.106, 0.141) * v, 1.0);
+  gl_FragColor = vec4(floor(clamp(tone(clamp(col, 0.0, 1.0)), 0.0, 1.0) * (1.0 - v) * uLevels + 0.5) / uLevels + vec3(0.106, 0.106, 0.141) * v, 1.0);
 }`;
 
 export class PixelGridFX extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
@@ -58,11 +74,16 @@ export class PixelGridFX extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline 
   }
   /** Phones: the colour grade (TownScene.setGrade). */
   grade?: Phaser.Display.ColorMatrix;
+  /** Split-tone tints (added to darks / lights, about -0.05..0.06 per channel), set per land by TownScene. */
+  shadow: [number, number, number] = [0, 0, 0];
+  high: [number, number, number] = [0, 0, 0];
   onPreRender() {
     this.set1f("uSize", this.size);
     this.set1f("uLevels", this.levels);
     this.set2f("uResolution", this.renderer.width, this.renderer.height);
     if (this.grade) this.set1fv("uGrade", this.grade.getData());
+    this.set3f("uShadow", this.shadow[0], this.shadow[1], this.shadow[2]);
+    this.set3f("uHigh", this.high[0], this.high[1], this.high[2]);
   }
 }
 
@@ -75,9 +96,9 @@ export const ART_PX = (() => {
   return q > 0 && q <= 4 ? q : 2 / 3;
 })();
 
-export function addPixelGrid(cam: Phaser.Cameras.Scene2D.Camera, grade?: Phaser.Display.ColorMatrix) {
+export function addPixelGrid(cam: Phaser.Cameras.Scene2D.Camera, grade?: Phaser.Display.ColorMatrix): PixelGridFX | undefined {
   const r = cam.scene.game.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
-  if (!r.pipelines) return;
+  if (!r.pipelines) return undefined;
   if (!r.pipelines.postPipelineClasses.has("PixelGridFX")) r.pipelines.addPostPipeline("PixelGridFX", PixelGridFX);
   cam.setPostPipeline("PixelGridFX");
   const fx = cam.getPostPipeline("PixelGridFX") as PixelGridFX;
@@ -108,4 +129,5 @@ export function addPixelGrid(cam: Phaser.Cameras.Scene2D.Camera, grade?: Phaser.
   };
   for (const o of scene.children.list) pick(o);
   scene.events.on(Phaser.Scenes.Events.PRE_RENDER, sync);
+  return fx;
 }
