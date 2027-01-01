@@ -3975,6 +3975,7 @@ export class TownScene extends Phaser.Scene {
     this.ferry?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near || !!this.portals?.near);
     this.waygates?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near);
     this.borders?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, meEnt ? actOfTile(Math.floor(meEnt.sprite.x / TILE), Math.floor(meEnt.sprite.y / TILE)) : 1, dtMs, this.time.now / 1000);
+    if (this.portals && meEnt) this.portals.level = (meEnt.state?.level as number | undefined) ?? 1;
     this.portals?.update(meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near || !!this.shrine?.near);
     if (this.minimap) { this.minimap.war = this.warLast; this.minimap.woken = this.portals?.wokenIds(); this.updateLandLine(meEnt?.state); this.minimap.clan = this.warStd?.clan || undefined; this.minimap.sacked = this.sack?.sacked; this.minimap.towns = this.warTowns2; this.minimap.lines = this.warCols; this.minimap.battles = this.warBattle; } // the war table layer (warTable.ts) and the war overlays (warMap.ts)
     if (this.minimap && this.npcs) this.minimap.markers = [...this.npcs.markers, ...(this.portals?.markers() ?? []), ...(this.bounty?.markers() ?? []), ...(this.dungeon?.markers() ?? []), ...(this.waygates?.markers() ?? []), ...this.roadMarks, ...(this.qcarry?.markers() ?? []), ...(this.tide?.markers() ?? [])];

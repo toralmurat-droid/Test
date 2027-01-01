@@ -112,6 +112,7 @@
 #portalmenu button.pt-row:hover:not([disabled]), #ferrymenu button.pt-row:hover:not([disabled]) , #agemenu button.pt-row:hover:not([disabled]) { background: rgba(216,74,18,.45); border-color: #f2761c; }
 #portalmenu button.pt-row[disabled], #ferrymenu button.pt-row[disabled] , #agemenu button.pt-row[disabled] { opacity: .5; cursor: default; }
 #portalmenu .pt-row span, #ferrymenu .pt-row span , #agemenu .pt-row span { font-weight: normal; color: #ffa22e; }
+#portalmenu .pt-row .pt-lv { margin-left: auto; font-style: normal; font-size: 13px; white-space: nowrap; }
 #portalmenu .pt-row.here, #ferrymenu .pt-row.here , #agemenu .pt-row.here { background: none; border-style: dashed; color: #c8b88a; }
 #portalmenu .pt-row.here span, #ferrymenu .pt-row.here span , #agemenu .pt-row.here span { color: #c8b88a; }
 #portalmenu .pt-note, #ferrymenu .pt-note , #agemenu .pt-note { margin: 6px 0 0; color: #c8b88a; }
