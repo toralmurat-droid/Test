@@ -205,6 +205,35 @@ const COB_COOL = ["#33353a", "#4a4d52", "#62646a", "#7b7d82", "#95969a"].map(hx)
 const VOID = [16, 13, 15];
 const COB_LINE = hx("#1b1714"), JOINT = ["#241c15", "#3a2e22", "#4f4030"].map(hx), MOSSG = ["#2a3a1a", "#3e5424", "#566e30"].map(hx);
 
+/**
+ * A grass tuft covering screen point (sx, sy), if any: > 0 is a blade (its light, 0.5 at the root .. 1.5 at a lit
+ * tip), -1 its contact shadow, 0 none. Tufts sit on a jittered screen grid (7 x 5 px); taller grass has more and
+ * higher ones, worn earth none. Blades stand up in screen space, so they read as standing in the iso view.
+ */
+function tuft(sx: number, sy: number, tall: number, dark: number, bare: number): number {
+  if (bare > 0.4) return 0;
+  const CW = 7, CH = 5, gx = Math.floor(sx / CW), gy = Math.floor(sy / CH);
+  let shade = 0;
+  const i0 = sx - gx * CW < CW / 2 ? -1 : 0; // a tuft reaches ~4 px sideways: only the two nearest columns can cover sx
+  for (let j = 1; j >= 0; j--) for (let i = i0; i <= i0 + 1; i++) { // nearer (lower) tufts first: they stand in front
+    const cx = gx + i, cy = gy + j, h = hash2(cx, cy, 41);
+    if (h > 0.1 + 0.26 * tall + 0.08 * dark) continue;
+    const bx = (cx + 0.15 + 0.7 * hash2(cx, cy, 42)) * CW, by = (cy + 0.2 + 0.6 * hash2(cx, cy, 43)) * CH;
+    const H = 2.2 + 2.6 * tall + 1.6 * hash2(cx, cy, 44), lean = (hash2(cx, cy, 45) - 0.5) * 0.9;
+    const up = by - sy;
+    if (up >= -0.6 && up < 0.3) { const u = (sx - bx - 0.9) / 2.6, v = (sy - by - 0.1) / 0.75; if (u * u + v * v < 1) shade = -1; }
+    if (up < 0 || up > H) continue;
+    const n = 3 + Math.floor(hash2(cx, cy, 46) * 3);
+    for (let b = 0; b < n; b++) {
+      const hb = H * (0.6 + 0.4 * hash2(cx + b * 7, cy, 47)), t = up / hb;
+      if (t > 1) continue;
+      const spread = (b - (n - 1) / 2) * 0.75, x = bx + spread * (1 + t * 0.8) + lean * up;
+      if (Math.abs(sx - x) < 0.5 * (1 - t) + 0.22) return 0.45 + t * 0.6 + (spread < 0 ? 0.2 : 0);
+    }
+  }
+  return shade;
+}
+
 function material(t: number, wx: number, wy: number, sx: number, sy: number, depth: number, now: number): number {
   if (DESERT && t !== WATER && t !== BRIDGE) return desertMaterial(t, wx, wy, sx, sy);
   if (MOORS && t !== WATER && t !== BRIDGE) return moorsMaterial(t, wx, wy, sx, sy);
@@ -264,6 +293,11 @@ function material(t: number, wx: number, wy: number, sx: number, sy: number, dep
           else if (d2 < (rr + 0.5) * (rr + 0.5) && dx + dy > 0) { r *= 0.7; g *= 0.7; b *= 0.7; }
         }
       }
+      // standing tufts: a few blades drawn upright in screen space, dark at the root, lit at the tips from the upper
+      // left like the 3D-built heroes, with a short contact shadow to the lower right (reads as height, not a stain)
+      const tf = tuft(sx, sy, tl, dk, bare);
+      if (tf > 0) { const k2 = tf; r = r * 0.6 + 36 * k2; g = g * 0.6 + 46 * k2; b = b * 0.6 + 26 * k2; }
+      else if (tf < 0) { r *= 0.72; g *= 0.72; b *= 0.74; }
       const f = hash2(Math.floor(sx * 1.5), Math.floor(sy * 1.5), 9);
       if (f > 0.99) { r += 26; g += 26; b += 8; }
       if (G_FLOW > 0.3 && f < 0.012 * G_FLOW) { // a few wilted flowers, muted
