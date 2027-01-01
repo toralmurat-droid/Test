@@ -15,8 +15,8 @@ const PURSE_SHARE = 0.75;
 /*
  * The Redfang Chief, 2026-12-29, v3:
  * The clan that counters us builds palisades and waits behind them for robbers. When their land tops the list and
- * somebody else's purse is nearly as fat, the lads go for the other purse first, unless the Wardens hold the most
- * land: then even their stakes must be pulled down. Robbers who climb the stakes for nothing end up on them.
+ * somebody else's purse is nearly as fat, the lads go for the other purse first, unless the Wardens are the biggest
+ * of our foes: then even their stakes must be pulled down. Robbers who climb the stakes for nothing end up on them.
  */
 function council(b: CouncilBriefing): CouncilOrders {
   const o = avoidCounter(b, kit.scriptedCouncil(b));
@@ -35,7 +35,7 @@ function council(b: CouncilBriefing): CouncilOrders {
 
 /**
  * The first target held by the clan that counters Redfang gives way to the best other-held target worth PURSE_SHARE of
- * it, unless that clan holds the most land (or is the briefing's leader).
+ * it, unless that clan holds the most land among Redfang's foes (or is the briefing's leader).
  */
 function avoidCounter(b: CouncilBriefing, o: CouncilOrders): CouncilOrders {
   const first = b.targets.find((t) => t.id === o.targets[0]);
@@ -49,7 +49,9 @@ function avoidCounter(b: CouncilBriefing, o: CouncilOrders): CouncilOrders {
   if (!purse) return o;
   const targets = [purse.id, ...o.targets.filter((x) => x !== purse.id)].slice(0, kit.limits.maxTargets);
   const rationale = ("Raid doctrine: " + purse.name + " first; " + first.name + " sits behind the stakes of those who counter us.").slice(0, kit.limits.rationaleMax);
-  return { ...o, targets, rationale };
+  // the march line must name where the knives really go, not the doctrine's first pick
+  const proclamation = ("Out on the road, lads. " + purse.name + " is waiting to be robbed.").slice(0, kit.limits.proclamationMax);
+  return { ...o, targets, rationale, proclamation };
 }
 
 export const plugin: ClanPlugin = {
