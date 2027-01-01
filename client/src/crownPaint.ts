@@ -59,6 +59,8 @@ export interface GroundKit {
   fbm: (x: number, y: number, s: number) => number;
   vn: (x: number, y: number, s: number) => number;
   hash2: (x: number, y: number, s: number) => number;
+  /** Ramp level shift of a standing grass tuft at this screen pixel (groundPaint.ts tuftLv), 0 where there is none. */
+  tuftLv?: (sx: number, sy: number, tall: number) => number;
 }
 const rp = (a: RGB[]) => a as unknown as number[][];
 
@@ -109,7 +111,7 @@ export function paintCrownGround(kind: "marble" | "paving" | "dust" | "grass", w
     default: {
       const tuft = k.hash2(Math.floor(wx * 1.2), Math.floor(wy * 1.2), 914);
       const gold = k.vn(wx / 40, wy / 40, 915) > 0.6 ? 1.2 : 0; // seeded to dead gold in drifts
-      k.ramp(rp(WILDGRASS), 2.3 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + gold + (tuft > 0.94 ? 1 : tuft < 0.05 ? -0.8 : 0) + (wet > 0.7 ? -0.6 : 0), sx, sy);
+      k.ramp(rp(WILDGRASS), 2.3 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + gold + (tuft > 0.94 ? 1 : tuft < 0.05 ? -0.8 : 0) + (wet > 0.7 ? -0.6 : 0) + (k.tuftLv?.(sx, sy, 0.5 + 0.4 * m) ?? 0), sx, sy);
       return 0.45;
     }
   }
