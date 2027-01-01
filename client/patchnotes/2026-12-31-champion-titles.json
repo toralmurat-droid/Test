@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-31",
+  "patch": 385,
+  "pr": 617,
+  "title": "Champion hunter titles",
+  "changes": [
+    "Every champion monster you slay now counts, for you and for group mates fighting close by.",
+    "Slay 25 champions to earn the title Champion Hunter, and 100 for Championsbane.",
+    "The hero panel (C) shows how many champions you have slain and how many the next title needs."
+  ]
+}

@@ -1,6 +1,7 @@
 import { ISO, SMOOTH } from "./isoflag";
 import { isoAnchor, isoScreen } from "./iso";
 import { staticObj } from "./staticChunks";
+import { LightMap } from "./lightmap";
 import Phaser from "phaser";
 import { ART_K as K, MAP_H, MAP_W, TILE } from "../../shared/constants";
 import { AREAS, EMPTY, GROUND, OBJECTS, T, VILLAGE } from "../../shared/map";
@@ -573,6 +574,8 @@ interface Duck { s: Phaser.GameObjects.Sprite; tx: number; ty: number; wait: num
 
 export class Details {
   private night!: Phaser.GameObjects.Rectangle;
+  /** Iso view: the night drawn as a light map (pools of light from every glow) in place of the flat tint. */
+  lightMap?: LightMap;
   private dusk!: Phaser.GameObjects.Rectangle;
   private lights: { img: Phaser.GameObjects.Image; base: number; flicker: number }[] = [];
   private windows!: Phaser.GameObjects.Graphics;
@@ -801,6 +804,7 @@ export class Details {
   private lighting() {
     // Night: multiply the world by a cool blue. Dusk: a warm orange wash. Lights are additive on top.
     this.night = this.scene.add.rectangle(0, 0, W, H, 0x2a3870).setOrigin(0, 0).setDepth(27000).setBlendMode(Phaser.BlendModes.MULTIPLY).setAlpha(0);
+    if (ISO) this.lightMap = new LightMap(this.scene); // the dark with real pools of light (lightmap.ts)
     this.dusk = this.scene.add.rectangle(0, 0, W, H, 0xff8a3a).setOrigin(0, 0).setDepth(27001).setAlpha(0);
     // Lit windows: warm panes baked once, faded in at night
     this.windows = this.scene.add.graphics().setDepth(27200).setAlpha(0);
@@ -824,7 +828,8 @@ export class Details {
     this.darkNow = dark;
     // a lit torch at night: the dark around it is drawn as an overlay with a hole (dungeon.ts), so the tint goes lighter
     const torchNight = !!this.hero?.torch && !this.underground;
-    this.night.setAlpha(dark * (torchNight ? 0.6 : 0.85));
+    const nightA = dark * (torchNight ? 0.6 : 0.85);
+    if (this.lightMap) { if (this.night.alpha) this.night.setAlpha(0); this.lightMap.set(nightA); } else this.night.setAlpha(nightA);
     this.dusk.setAlpha(warm * 0.12);
     this.windows.setAlpha(Math.min(1, dark * 1.2) * 0.9);
     const cam = this.scene.cameras.main.worldView;

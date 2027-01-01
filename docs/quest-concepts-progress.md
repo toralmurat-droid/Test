@@ -16,7 +16,7 @@ All seven work packages are done: server, client, text and tests for all 11 conc
 | WP7 Apprentice | #9 | done |
 
 Open for a later session: titles are only earned from Rumours and the Apprentice; a hold-wave monster broadcasts a
-`blobmerge` with `merged: 1` (cosmetic); party members can farm a rumour ambusher about as fast as grinding; the
+`blobmerge` with `merged: 1` (cosmetic); a party farm on a rumour ambusher was fixed in PR #613 (a nearby mate's kill now ends its owner's step); the
 Apprentice's party credit covers every own boss, main story included (decision 9).
 
 ## Baseline (commit a4ebcf1, before any change)

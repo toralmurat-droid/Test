@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Desktop browsers only (mouse and keyboard); phones and tablets are not supported.
+Desktop browsers (mouse and keyboard), and phones and tablets held sideways (thumbstick, attack and skill buttons; tap to walk, talk and use).
 
 Open http://localhost:5173 in two browser tabs to see the multiplayer. The game server runs on port 2567.
 

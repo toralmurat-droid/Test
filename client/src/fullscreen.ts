@@ -18,6 +18,13 @@ export function toggleFullscreen() {
   } catch { /* refused by the browser */ }
 }
 
+/** Phones: full screen and sideways as the game starts, where the browser allows it (Android; iPhones only from the home screen). */
+export function phoneFullscreen() {
+  if (isFullscreen() || !doc.fullscreenEnabled) return;
+  const turn = () => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> } | undefined)?.lock?.("landscape").catch(() => {});
+  document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(turn, () => {});
+}
+
 export function onFullscreen(cb: () => void) {
   document.addEventListener("fullscreenchange", cb);
   document.addEventListener("webkitfullscreenchange", cb);

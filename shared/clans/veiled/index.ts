@@ -9,7 +9,33 @@ import { CLAN_PLUGIN_API, kit, type ClanPlugin, type CouncilBriefing, type Counc
  */
 const OWN_REGION_SHARE = 0.6;
 
+/*
+ * The Veiled Oracle, 2027-01-01, v3:
+ * A circle that breaks cannot widen. When a foe's siege on our land is already set or lands within the hour, and no
+ * rite of ours on the first target lands sooner, the Circle holds: we keep our targets but guard our own ground.
+ * The chant names the land that is threatened, so our children know where to stand.
+ */
+const HOLD_TICKS = 6;
+
 function council(b: CouncilBriefing): CouncilOrders {
+  const o = chooseTargets(b);
+  // the nearest foe siege on Circle land (then the lowest id)
+  let threat: { id: number; name: string; inTicks: number } | undefined;
+  for (const sg of b.sieges) {
+    if (sg.owner !== b.clan || sg.by === b.clan || sg.inTicks > HOLD_TICKS) continue;
+    if (!threat || sg.inTicks < threat.inTicks || (sg.inTicks === threat.inTicks && sg.id < threat.id)) threat = { id: sg.id, name: sg.name, inTicks: sg.inTicks };
+  }
+  if (!threat || o.stance === "defend") return o;
+  const firstId = o.targets[0];
+  const first = firstId === undefined ? undefined : b.targets.find((t) => t.id === firstId);
+  if (first && first.siege && first.siege.by === b.clan && first.siege.inTicks <= threat.inTicks) return o;
+  const rationale = ("Ritual doctrine: a foe siege at " + threat.name + " in " + threat.inTicks + " ticks. The circle holds before it widens.").slice(0, kit.limits.rationaleMax);
+  const proclamation = ("Chant louder. " + threat.name + " must not fall.").slice(0, kit.limits.proclamationMax);
+  return { ...o, stance: "defend", proclamation, rationale };
+}
+
+/** v2: the first target moves into a region the Circle already holds when one is favoured enough. */
+function chooseTargets(b: CouncilBriefing): CouncilOrders {
   const o = kit.scriptedCouncil(b);
   if (o.targets.length === 0) return o;
   const first = b.targets.find((t) => t.id === o.targets[0]);
@@ -34,6 +60,6 @@ function council(b: CouncilBriefing): CouncilOrders {
 export const plugin: ClanPlugin = {
   api: CLAN_PLUGIN_API,
   clan: "veiled",
-  version: "2",
+  version: "3",
   council,
 };

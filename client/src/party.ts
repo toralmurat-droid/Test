@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import "./party.css";
 import { PARTY } from "../../shared/party";
 import { TRADE } from "../../shared/trade";
@@ -121,7 +122,7 @@ export class PartyUI {
         + ` <span class="pbtns">${p.party || full ? "" : `<button data-inv="${esc(id)}">Invite</button>`}`
         + `${d <= TRADE.range ? ` <button data-trade="${esc(id)}">Trade</button>` : ""}</span></li>`).join("")}</ul>`
       : `<p class="help">${nearbyEmptyMessage(group.filter(([id, p]) => id !== myId && Math.hypot(p.x - mine.x, p.y - mine.y) <= NEAR_PX).length)}</p>`;
-    html += `<p class="help">Max ${PARTY.maxSize} heroes · /leave in chat · P or Esc to close <button data-act="close">Close</button></p>`;
+    html += `<p class="help">Max ${PARTY.maxSize} heroes · /leave in chat${PHONE ? "" : " · P or Esc to close"} <button data-act="close">Close</button></p>`;
     if (html !== this.lastHtml) { this.panel.innerHTML = html; this.lastHtml = html; }
   }
 }

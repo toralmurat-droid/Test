@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import Phaser from "phaser";
 import { BOARD_RANGE, BOARDS, bountyTitle, type Bounty, type BountyState } from "../../shared/bounty";
 import { BOARD_FOOT, boardTexture } from "./bountyArt";
@@ -104,7 +105,7 @@ export class BountyUI {
       body = `<p class="bt-help">Pick one hunt. Monsters of the level shown or higher count, anywhere.</p>` +
         this.offers.map((o, i) => this.row(o, `<button data-take="${i}">Take</button>`)).join("");
     } else body = `<p class="bt-help">No bounties for a hero of your level here. Come back later.</p>`;
-    this.el.innerHTML = `<h2>${this.near?.name ?? "Bounty Board"}</h2>${body}${this.writSection()}<p class="help">E or Esc to close</p>`;
+    this.el.innerHTML = `<h2>${this.near?.name ?? "Bounty Board"}</h2>${body}${this.writSection()}${PHONE ? "" : `<p class="help">E or Esc to close</p>`}`;
     this.el.querySelectorAll<HTMLButtonElement>("[data-take]").forEach((b) => b.onclick = () => this.send("bounty", { take: Number(b.dataset.take) }));
     this.el.querySelector<HTMLButtonElement>("[data-drop]")?.addEventListener("click", () => this.send("bounty", { drop: true }));
     this.el.querySelectorAll<HTMLButtonElement>("[data-wtake]").forEach((b) => b.onclick = () => this.send("writ", { take: Number(b.dataset.wtake) }));

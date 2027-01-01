@@ -10,7 +10,7 @@ import { ELEMENTS, ELEMENT_NAMES } from "../../shared/elements";
 import { nativeFamily, weaponFamily } from "../../shared/weapons";
 import { STAT_NAMES, StatKind } from "../../shared/powers";
 import { potionAmount, potionName, potionStacks, POTION_STACK, unpackPotions } from "../../shared/potions";
-import { ART_K, CHAR_FRAME, HD_CHARS } from "./artAssets";
+import { ART_K, CHAR_FRAME, HD_CHARS, packSheet } from "./artAssets";
 import { itemTexture, potionTex } from "./textures";
 import { uselessItem } from "../../shared/heroSheet";
 import { sheetHero, wornOf } from "./sidepanel";
@@ -104,6 +104,7 @@ function ensureGear(scene: Phaser.Scene, hero: string, id: string, done?: () => 
   scene.load.spritesheet(key, `assets/hd/gear/${hero}_${baseId(id)}.webp`, { frameWidth: CHAR_FRAME, frameHeight: CHAR_FRAME });
   scene.load.once(`filecomplete-spritesheet-${key}`, () => {
     pending.delete(key);
+    packSheet(scene, key); // only the cells the animations use: about 30% less graphics memory
     scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); // pixel art: keep texels crisp
     done?.();
   });

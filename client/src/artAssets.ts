@@ -50,13 +50,59 @@ export function preloadArt(scene: Phaser.Scene, ownClass?: string) {
   scene.load.json("props_meta", `${BASE}/objects/props.json`);
 }
 
+/**
+ * Animations townsfolk and other NPCs never play: their sheets keep only the rest (about a third of the cells), and a
+ * dropped animation plays its stand-in instead, so every `${npc}_${anim}` key still exists.
+ */
+const NPC_STAND_IN: Record<string, string> = {
+  attack2: "attack", attack3: "attack", attack4: "attack", attack5: "attack", swing1: "attack", swing2: "attack", swing3: "attack", swing4: "attack",
+  run: "walk", walk2: "walk", dodge: "idle", jump: "idle", block: "idle", hit2: "hit", ko2: "ko",
+};
+const isNpcSheet = (name: string) => (NPC_NAMES as readonly string[]).includes(name);
+const animBase = (key: string) => key.slice(0, key.lastIndexOf("_"));
+
+/** The sheet cells an animation of the layout uses, in order (NPC sheets: only what their animations keep). */
+function keptFrames(meta: any, npc: boolean): number[] {
+  const used = new Set<number>();
+  for (const [anim, a] of Object.entries<any>(meta.animations)) if (!npc || !NPC_STAND_IN[animBase(anim)]) for (const f of a.frames) used.add(f);
+  return [...used].sort((a, b) => a - b);
+}
+
+/**
+ * Graphics memory: a painted sheet has 960 cells (8 x 120 of 48 px, 8.85 MB on the GPU), but its animations use 675
+ * (NPCs about 320). This redraws the loaded sheet with only those cells, packed, and re-adds it as `key` with each
+ * frame keeping its old number, so animations, gear overlays (same numbers), forged recolours and pixel reads work
+ * unchanged. Sheets in another layout (skill moves, the old `?pixel=1` art) are left alone.
+ */
+export function packSheet(scene: Phaser.Scene, key: string, npc = false) {
+  if (!HD_CHARS || !scene.textures.exists(key)) return;
+  const meta = scene.cache.json.get("characters_meta");
+  const tex = scene.textures.get(key), F = CHAR_FRAME;
+  if (!meta || tex.frameTotal - 1 !== (meta.columns ?? 8) * 120 || tex.get(0)?.cutWidth !== F) return;
+  const keep = keptFrames(meta, npc), cols = Math.floor(tex.source[0].width / F);
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * F; canvas.height = Math.ceil(keep.length / cols) * F;
+  const ctx = canvas.getContext("2d")!, img = tex.getSourceImage() as CanvasImageSource;
+  keep.forEach((n, i) => { const f = tex.get(n); ctx.drawImage(img, f.cutX, f.cutY, F, F, (i % cols) * F, Math.floor(i / cols) * F, F, F); });
+  scene.textures.remove(key);
+  const out = scene.textures.addCanvas(key, canvas);
+  if (!out) return;
+  keep.forEach((n, i) => out.add(n, 0, (i % cols) * F, Math.floor(i / cols) * F, F, F));
+  out.setFilter(Phaser.Textures.FilterMode.NEAREST);
+}
+
 /** Pixel art on the world's texel grid: NEAREST sampling (the game is antialiased otherwise), and the sheet's animations `${name}_${anim}`. */
 function registerCharSheet(scene: Phaser.Scene, name: string) {
-  if (HD_CHARS) scene.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  const npc = isNpcSheet(name);
+  if (HD_CHARS) { packSheet(scene, name, npc); scene.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST); }
   const meta = scene.cache.json.get("characters_meta");
+  const packedNpc = npc && HD_CHARS && !scene.textures.get(name).has(meta.animations.attack2_down?.frames?.[0]);
   for (const [anim, a] of Object.entries<any>(meta.animations)) {
     const key = `${name}_${anim}`;
-    if (!scene.anims.exists(key)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(name, { frames: a.frames }), frameRate: a.fps, repeat: a.loop ? -1 : 0 });
+    if (scene.anims.exists(key)) continue;
+    const sub = packedNpc ? NPC_STAND_IN[animBase(anim)] : undefined;
+    const src = sub ? meta.animations[`${sub}${anim.slice(anim.lastIndexOf("_"))}`] ?? a : a;
+    scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(name, { frames: src.frames }), frameRate: src.fps, repeat: src.loop ? -1 : 0 });
   }
 }
 

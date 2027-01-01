@@ -3,6 +3,7 @@
 // and the painted ground around it is done, then it fades out. The "Game is upgrading!" notice
 // (reconnect.ts) sits above it, and the first quest banner waits for it to be gone (afterLoading).
 import { paintBonfire } from "./bonfireArt";
+import { PHONE } from "./phone";
 import { showPlayerCount } from "./playerCount";
 
 export const FRAMES = 8, FW = 96, FH = 112; // bonfire art is 48x56 design units, drawn at 2 cells per unit
@@ -15,7 +16,16 @@ let timer = 0;
 let shown = 0;
 let waiting: (() => void)[] = [];
 
-const TIPS = [
+const TIPS = PHONE ? [
+  "Watch the wind-up of big enemies and roll away with the boot button.",
+  "Hold the big button to walk up to the nearest enemy and keep hitting it.",
+  "Tap a skill to cast it at the nearest enemy, or pull it to aim and let go.",
+  "Hold a skill button to put another skill there.",
+  "Tap villagers, chests, shrines and portal stones to use them.",
+  "In your bag the first tap shows an item, the second one uses it.",
+  "Quest givers have a mark over their heads. Your quest log is in the menu.",
+  "Zones get harder the further you go from Oakvale.",
+] : [
   "Watch the wind-up of big enemies and roll away with F.",
   "Hold Shift and left-click to attack where you stand, toward the mouse.",
   "Left-click the ground to walk there. Hold the button to keep walking.",

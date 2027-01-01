@@ -4,6 +4,8 @@ import { icon as pxIcon } from "./pixelicons";
 import { ART_K as K } from "../../shared/constants";
 import { PORTAL_COMBAT_MS, PORTAL_LANDS, PORTAL_RANGE, PORTALS, portalById, portalLand, type Portal } from "../../shared/portals";
 import { dropPortalTexture, portalTexture, PORTAL_FOOT } from "./portalArt";
+import { portalLevels } from "../../shared/portalLevels";
+import { levelTone, TONE_COLOR } from "./monsterInfo";
 
 /** ?look=... (map viewing aid): paint every stone up front, so a parked camera sees them. */
 const PORTAL_LOOK = new URLSearchParams(location.search).has("look");
@@ -30,6 +32,8 @@ export class PortalLayer {
   private shut = new Set<string>(); // lands folded shut in the travel list (each opening starts with only the land we stand in open)
   private hurtAt = 0;
   near = false;
+  /** The hero's level, so each destination's monster levels can be coloured like a name plate (TownScene sets it). */
+  level = 1;
 
   constructor(private scene: Phaser.Scene, private send: (type: string, msg?: unknown) => void) {
     PORTALS.forEach((p, v) => {
@@ -125,7 +129,7 @@ export class PortalLayer {
       const open = !this.shut.has(l.key);
       const rows = !open ? "" : list.map((p) => p.id === here?.id
         ? `<div class="pt-row here">${p.name}<span>You are here</span></div>`
-        : `<button class="pt-row" data-to="${p.id}"${fight ? " disabled" : ""}>${p.name}<span>Travel</span></button>`).join("");
+        : `<button class="pt-row" data-to="${p.id}"${fight ? " disabled" : ""}>${p.name}${this.levelTag(p)}<span>Travel</span></button>`).join("");
       return `<div class="pt-land"><button class="pt-landhead${open ? " open" : ""}" data-land="${l.key}">${l.name}<span>${list.length}/${l.portals.length}</span></button>${rows}</div>`;
     }).join("");
     const lone = found < 2 ? `<p class="pt-note">Find more portal stones out in the wilds to travel between them.</p>` : "";
@@ -133,10 +137,18 @@ export class PortalLayer {
     this.menu.innerHTML = `<div class="pt-head"><h2>Portal stones</h2><button class="pt-close" aria-label="Close">${pxIcon("close")}</button></div><div class="pt-lands">${groups}</div>${lone}${why}`;
   }
 
-  /** Map markers for the woken stones. */
+  /** "Lv a-b" of the monsters around a stone, coloured by how they compare to the hero (grey easy ... red deadly). */
+  private levelTag(p: Portal) {
+    const lv = portalLevels(p);
+    if (!lv) return "";
+    const [lo, hi] = lv;
+    return `<em class="pt-lv" style="color:${TONE_COLOR[levelTone(lo, this.level)]}">Lv ${lo === hi ? lo : `${lo}-${hi}`}</em>`;
+  }
+
   /** The stones this hero has woken (the maps route over them). */
   wokenIds(): ReadonlySet<string> { return this.found; }
 
+  /** Map markers for the woken stones. */
   markers(): MapMarker[] {
     return PORTALS.filter((p) => this.found.has(p.id)).map((p) => ({ x: p.x, y: p.y, glyph: "◆", color: MAP_KEY.stone, label: p.name, layer: "ways" as const }));
   }

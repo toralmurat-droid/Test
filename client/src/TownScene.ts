@@ -6,12 +6,16 @@ import { quake } from "./camfx";
 import { chargeIcon } from "./chargeIcon";
 import { crossArrival, crossNow, leaving, noteBuild, reconnectSoon, returnToStart, takeCarried, takeCrossNote, takenElsewhere, upgradeAnnounced } from "./reconnect";
 import { AgeCrossPanel } from "./ageCross";
+import { PHONE } from "./phone";
+import { closeSongbook, songbookOpen } from "./songbookReader";
+import { TouchHud } from "./touchHud";
+import { AimGuide } from "./touchAim";
 import { ControlsPanel } from "./controls";
 import { AGE_TAKEN_CLOSE, CROSS_CLOSE, type AgesMsg, type CrossMsg } from "../../shared/ageCross";
 import { Client, getStateCallbacks, Room } from "colyseus.js";
 /** Beast-folk that lurk in the Mawdeep's ambush rooms (their eyes show through the dark). */
 const LURKERS = new Set<string>(["gnawkin", "tuskborn", "silkwretch", "duskwing", "crowseer"]);
-import { BOSS, ELITE, InputState, MERGE, MOBS, type MobKind, URSK, SUNWRIGHT, DESERT_Y0, DESERT_H, actOfTile, MAP_H, MAP_W, regenFromStamina, TICK_RATE, TILE } from "../../shared/constants";
+import { BOSS, dirInput, ELITE, InputState, MERGE, MOBS, type MobKind, URSK, SUNWRIGHT, DESERT_Y0, DESERT_H, actOfTile, MAP_H, MAP_W, regenFromStamina, TICK_RATE, TILE } from "../../shared/constants";
 import { CLASSES, ClassKind, MAX_LEVEL, xpForLevel } from "../../shared/classes";
 import { canPay, shortOf, MANA, manaRegen, maxManaFor, skillCost, unpackMana, usesGauge } from "../../shared/mana";
 import { nextSize, potionAmount, PotionKind, potionName, POTION_SIZES, total, unpackPotions } from "../../shared/potions";
@@ -100,7 +104,7 @@ import { BATTLE } from "../../shared/war/battles";
 import { CLAN_KEYS } from "../../shared/war/clans";
 import { WarRoadFx } from "./warRoads";
 import type { WarView } from "../../shared/war/view";
-import { ART_K, CHAR_GROW, CHAR_SCALE, CHARACTERS, CHAR_ORIGIN, CharacterName, createArtAnims, ensureCharSheet, HD_CHARS, playCharAnim, preloadArt } from "./artAssets";
+import { ART_K, CHAR_GROW, CHAR_SCALE, CHARACTERS, CHAR_ORIGIN, CharacterName, createArtAnims, ensureCharSheet, HD_CHARS, NPC_NAMES, playCharAnim, preloadArt } from "./artAssets";
 import { Ambient } from "./ambient";
 import { Details, dayPhase, dayTime } from "./details";
 import { CastShadows } from "./castShadows";
@@ -115,6 +119,7 @@ type ClickSide = "left" | "right";
 const costWords = (s: { cost?: number; mana?: number; blood?: number }) => [s.mana ? `${s.mana} mana` : "", s.cost ? `${s.cost} heat` : "", s.blood ? `${s.blood}% HP` : ""].filter(Boolean).join(" · ") || "free";
 import { GearFx } from "./gearfx";
 import { Element, ELEMENT_COLORS } from "../../shared/elements";
+import { fillRecap } from "./deathRecap";
 import { forgeVersion, setForgeSender, takeForged } from "./forgePack";
 import { forgedIconTexture, forgedMobTexture } from "./forgeArt";
 import { artId } from "./forgeArt";
@@ -142,11 +147,11 @@ import { BorderLayer } from "./borders";
 import { FerryLayer, FERRY_NO } from "./ferry";
 import { WAYGATE_RANGE, WAYGATES } from "../../shared/act2";
 import { CROWNWAYS } from "../../shared/crown";
-import { ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, screenDir8, screenOf, setBaseDepth } from "./iso";
+import { fromIso, ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, screenDir8, screenOf, setBaseDepth } from "./iso";
 import { hudOccludes, hudSlot } from "./hudSlots";
 import { setupChatToggle } from "./chatToggle";
 import { SMOOTH } from "./isoflag";
-import { addPixelGrid } from "./pixelgrid";
+import { addPixelGrid, PixelGridFX } from "./pixelgrid";
 import { paintSmoothProps } from "./smoothProps";
 import { ChestLayer } from "./chests";
 import { ShrineLayer } from "./shrine";
@@ -386,6 +391,19 @@ const tipEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").r
 /** While a skill key, the right mouse button or Space is held, the spell is asked for this often (ms). */
 const CAST_REPEAT_MS = 90;
 
+/**
+ * Each land's split tone (cosmetic, pixelgrid.ts): a tint added in the darks, then one in the lights, per act.
+ * Moody, not saturated: cool shadows under warm light, as painters and the genre's classics grade their regions.
+ */
+const LAND_TONE: Record<1 | 2 | 3 | 4 | 5 | 6, number[]> = {
+  1: [-0.012, 0.004, 0.03, 0.035, 0.018, -0.02], // Oakvale: blue-green dusk in the shadows, a faint candle warmth in the light
+  2: [0.012, -0.008, 0.035, 0.06, 0.03, -0.035], // desert: violet shade, sun-bleached gold highlights
+  3: [-0.02, 0.0, 0.04, 0.0, 0.012, 0.025], // moors: cold fog both ways
+  4: [0.015, -0.015, 0.02, 0.06, 0.02, -0.04], // badlands: dusty plum shade, burning rust light
+  5: [-0.012, 0.022, 0.0, 0.03, 0.028, -0.02], // sinkholes: green damp in the dark, sickly yellow light
+  6: [-0.01, -0.005, 0.03, 0.05, 0.035, -0.01], // Crown: cold stone shade, regal gold light
+};
+
 export class TownScene extends Phaser.Scene {
   private room!: Room;
   /** The monsters near the hero (the server only sends those), see mobFeed.ts. */
@@ -477,6 +495,9 @@ export class TownScene extends Phaser.Scene {
   private heroSigL = "";
   /** Titles this hero may pick (TITLES indices, server "title"). */
   private titlesOwned: number[] = [];
+  /** Champions slain and the count of the next champion title (server "title"), for the hero panel's footer. */
+  private champs = 0;
+  private champsNext = 0;
   private levelFrom?: number; // level before the level-ups the player hasn't looked at yet
   private clearedTimer?: number;
   private gearMenu?: GearMenu;
@@ -548,7 +569,7 @@ export class TownScene extends Phaser.Scene {
       map.createBlankLayer("objects", tiles)!.putTilesAt(displayGrid(Ambient.objectLayerData()), 0, 0).setDepth(-1);
     }
     this.ambient = new Ambient(this); // trees, shadows, smoke, wildlife… (cosmetic only)
-    this.shadows = new CastShadows(this, () => !!this.details?.underground);
+    this.shadows = new CastShadows(this, () => !!this.details?.underground, new Set<string>(NPC_NAMES));
     this.details = new Details(this); // roof shading, ground detail, ducks, lanterns, day/night
     this.details.onDarkness((d) => this.ambient?.setDarkness(d));
     addWorldProps(this, (x, y, lift, dx) => this.details?.addLight(x, y, 0xffb347, 2.2, 0.75, 0.08, lift, dx), // spear racks, pennants, dummies, lantern poles...
@@ -567,7 +588,8 @@ export class TownScene extends Phaser.Scene {
     const zq = Number(new URLSearchParams(location.search).get("zoom"));
     cam.setZoom(zq > 0 && zq <= 6 ? zq : 3);
     cam.roundPixels = !SMOOTH;
-    if (SMOOTH && cam.postFX) {
+    if (SMOOTH && PHONE) { this.grade = new Phaser.Display.ColorMatrix(); this.gridFx = addPixelGrid(cam, this.grade); this.setGrade(1); } // one pass for all three below
+    else if (SMOOTH && cam.postFX) {
       // Moody grade for the painted world (the HUD is HTML, so it is not affected): muted colours, deeper contrast,
       // a dark vignette around the edges
       // Gloomy and dark (Murat 2026-11-07: "too cute"): colour drained, darker overall, heavy vignette
@@ -575,7 +597,8 @@ export class TownScene extends Phaser.Scene {
       this.grade = cm;
       this.setGrade(1);
       cam.postFX.addVignette(0.5, 0.5, 0.82, 0.55);
-      addPixelGrid(cam); // one pixel density for everything in the world
+      this.gridFx = addPixelGrid(cam); // one pixel density for everything in the world
+      this.setGrade(1, true);
     }
     if (ISO) this.iso = new IsoView(this);
 
@@ -627,6 +650,7 @@ export class TownScene extends Phaser.Scene {
     onKeyMode(() => { this.heldSlot = -1; this.hotbarHtml = ""; this.keyLabels(); });
     this.keyLabels();
     this.setupHotbar();
+    if (PHONE) this.setupTouch();
     this.useKey = () => {
       if (!this.npcs?.isOpen && this.chests?.interact()) return; // a loot chest right here comes first
       if (!this.npcs?.isOpen && this.dungeon?.nearDoor) { this.room?.send("door", { id: this.dungeon.nearDoor.id }); return; } // a Mawdeep gate
@@ -743,6 +767,7 @@ export class TownScene extends Phaser.Scene {
       { id: "fullscreen", label: "", onClick: () => toggleFullscreen() },
       { id: "quit", label: `${icon("fire")}Save and return to start screen`, onClick: () => void this.saveAndQuit() },
     ]);
+    if (PHONE) for (const id of ["keys", "worldsize"]) this.gameMenu.setHidden(id, true); // no keyboard, and the HUD sizes itself
     this.gameMenu.setHidden("ages", true); // shown once the server says crossing is on ("ages" at join)
     // Keyboard layout setting (client/src/keymode.ts): its entry says which one is on; clicking switches
     const keysLabel = () => this.gameMenu?.setLabel("keys", `${icon("scroll")}Keyboard: ${keyModeName()} <small>click to switch</small>`);
@@ -833,9 +858,10 @@ export class TownScene extends Phaser.Scene {
     this.room.onMessage("questuse", ({ id }) => this.npcs?.objects.burst(id));
     this.room.onMessage("rumour", (m) => this.npcs?.rumours.onMessage(m)); // Mags' tavern rumours (client/src/rumours.ts)
     this.room.onMessage("mentor", (m) => this.npcs?.onMentor(m)); // Hale's mentoring (client/src/npcs.ts)
-    this.room.onMessage("title", (m: { i?: number; owned?: number[]; earned?: string }) => { // owned titles for the picker in the hero panel
+    this.room.onMessage("title", (m: { i?: number; owned?: number[]; earned?: string; head?: string; champs?: number; next?: number }) => { // owned titles for the picker in the hero panel
       if (Array.isArray(m?.owned)) this.titlesOwned = m.owned.filter((i) => Number.isInteger(i) && i > 0 && i < TITLES.length);
-      if (typeof m?.earned === "string") this.npcs?.onTitleEarned(m.earned); // a boss's title (shared/cosmetics.ts BOSS_TITLES)
+      if (typeof m?.champs === "number") { this.champs = m.champs; this.champsNext = typeof m.next === "number" ? m.next : 0; } // champions slain (CHAMPION_TITLES)
+      if (typeof m?.earned === "string") this.npcs?.onTitleEarned(m.earned, typeof m.head === "string" ? m.head : undefined); // a boss's or champion title (shared/cosmetics.ts)
       this.heroSig = ""; this.heroSigL = "";
     });
     this.room.send("title", {}); // fetch the owned titles once
@@ -1117,7 +1143,7 @@ export class TownScene extends Phaser.Scene {
       }
       if (kind === "gear") {
         this.floatText(x, y - 6, `+${name}`, itemColor(gear), PIXEL_FONT);
-        this.feed(`Found ${name}! Press G to equip`);
+        this.feed(`Found ${name}! ${PHONE ? "Open your bag" : "Press G"} to equip`);
         return;
       }
       const meS = this.entities.get(this.me)?.sprite;
@@ -1625,7 +1651,7 @@ export class TownScene extends Phaser.Scene {
         // Don't pop the menu up mid-fight: show a small notice, the player opens it with C
         this.levelFrom = Math.min(this.levelFrom ?? Infinity, from ?? level - 1);
         const note = document.getElementById("lvlnote")!;
-        note.textContent = `⬆ Level ${level}! Press ${actionKey("hero")} to assign your stat points`;
+        note.textContent = `⬆ Level ${level}! ${PHONE ? "Tap here" : `Press ${actionKey("hero")}`} to assign your stat points`;
         note.hidden = false; this.noteAt = performance.now();
       }
     });
@@ -1687,9 +1713,10 @@ export class TownScene extends Phaser.Scene {
       } else if (e) this.floatText(e.sprite.x, e.sprite.y - 22, on ? "Outlaw!" : "Pardoned", on ? "#ff5252" : "#d8f0c0", PIXEL_FONT);
     });
     // Our hero died: "You died - killed by <monster or player>" with a respawn countdown
-    this.room.onMessage("died", ({ by, ms }) => {
+    this.room.onMessage("died", ({ by, ms, recap }) => {
       const el = document.getElementById("death")!;
       el.querySelector(".by")!.textContent = `Killed by ${by}`;
+      fillRecap(el.querySelector(".recap")!, recap);
       const back = el.querySelector(".back")!;
       // Wall clock (not the scene clock, which can jump when the tab was in the background)
       const until = Date.now() + (ms ?? 2500);
@@ -1947,7 +1974,7 @@ export class TownScene extends Phaser.Scene {
       const [vx, vy] = velocity(e);
       return {
         id, x: e.sprite.x, y: e.sprite.y, sx: e.tx ?? e.sprite.x, sy: e.ty ?? e.sprite.y, vx, vy,
-        h: e.top || 20, body: e.mob ? mobBody(e.state.kind) : 0, dead: !!e.state.dead, sprite: e.sprite,
+        h: e.top || 20, body: e.mob ? mobBody(e.state.kind) : 0, dead: !!e.state.dead, hero: !e.mob, sprite: e.sprite,
       };
     };
     const secondarySkill = () => {
@@ -1971,6 +1998,7 @@ export class TownScene extends Phaser.Scene {
       if (s.field && !s.field.follow) return (s.field.ahead ?? 0) + s.field.r * 0.7;
       return basicReach(p);
     };
+    this.skillReach = (s) => { const p = meEnt()?.state; return p ? skillReach(s, p) : 3 * TILE; };
     this.pointer = new PointerControls(this, {
       me: () => { const e = meEnt(); return e ? { x: e.sprite.x, y: e.sprite.y, sx: e.tx, sy: e.ty, state: e.state } : undefined; },
       enemies: () => {
@@ -2853,7 +2881,7 @@ export class TownScene extends Phaser.Scene {
       attackWords: `${WEAPON_TYPE_NAMES[wp.type]}: ${ATTACK_WORDS[wp.type]}`, hitsPerSec: 1000 / wp.attackCooldownMs, poise: heroPoise(cls, lvl),
       hpRegenRest: rest[1], hpRegenFight: rest[0],
       gauge: usesGauge(cls), manaRegen: manaRegen(st, false, talentBonus(cls, o.talents, "mana")), manaRestMult: MANA.restMult, mana: mp.mana, maxMana: mp.maxMana,
-      kills: o.kills, gold: o.gold, devoured: feastLines(feastOf()), titlesHtml: this.titlePickerHtml(mine), reactions: reactionHelp(),
+      kills: o.kills, champs: this.champs, champsNext: this.champsNext, gold: o.gold, devoured: feastLines(feastOf()), titlesHtml: this.titlePickerHtml(mine), reactions: reactionHelp(),
     });
     if (!leftSame) {
       document.getElementById("herotitle")!.innerHTML = parts.title;
@@ -2933,6 +2961,34 @@ export class TownScene extends Phaser.Scene {
 
   private pickSlot = -1;
 
+  private touch?: TouchHud;
+  /** Phones (phone.ts): the touch HUD's buttons do what the keys and the mouse do. */
+  private setupTouch() {
+    const guide = new AimGuide(this);
+    const skillAt = (n: number) => { const p = this.entities.get(this.me)?.state, id = p && own(p).slots.at(n); return id ? skillOf(p.cls, id) : undefined; };
+    /** The world point a pull of slot n's button means: as far as pulled for skills placed on a spot, just a direction for the rest. */
+    const aimed = (n: number, a: { x: number; y: number; k: number }) => {
+      const s = skillAt(n)!, w = ISO ? fromIso(a.x, a.y) : a, l = Math.hypot(w.x, w.y) || 1, point = skillTarget(s) === "point";
+      return this.pointer!.ahead(point ? pointRange(s) * a.k : 3 * TILE, { x: w.x / l, y: w.y / l });
+    };
+    this.touch = new TouchHud({
+      strike: (on) => this.pointer?.strike(on),
+      dodge: () => this.keyAction("dodge"),
+      cast: (n, a) => { if (skillAt(n) && this.pointer) this.castSlot(n, a ? aimed(n, a) : this.pointer.autoAim(this.skillReach(skillAt(n)!))); },
+      aiming: (n, a) => {
+        const s = skillAt(n), me = this.entities.get(this.me)?.sprite;
+        if (!a || !s || !me || !this.pointer || skillTarget(s) === "self") { guide.hide(); return; }
+        guide.show(me, aimed(n, a), skillTarget(s) === "point" ? 18 : 8);
+      },
+      choose: (n) => this.openSlotPicker(n === "L" ? LEFT_PICK : Number(n)),
+      panelOpen: () => this.anyMenuOpen() || songbookOpen(),
+      closePanels: () => { this.closeMenus(); this.minimap?.toggle(false); closeSongbook(); },
+    });
+  }
+  private panelAt = 0;
+  /** How close to an enemy the hero must be for a skill to reach it (set by setupPointer). */
+  private skillReach: (s: SkillDef) => number = () => 3 * TILE;
+
   /** The skill list for slot `n`: every active skill of the class, learned ones clickable, plus "Empty". */
   private openSlotPicker(n: number) {
     const mine = this.entities.get(this.me)?.state;
@@ -2943,20 +2999,21 @@ export class TownScene extends Phaser.Scene {
     const opts = activeSkills(cls).map((a) => {
       const learned = skillLearned(cls, own(mine).talents, a.id);
       const at = slots.indexOf(a.id);
-      const where = !learned ? `${icon("lock")}learn it in the tree (${actionKey("tree")}), Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? `now on key ${slotKey(at)}` : "not on a key yet"
+      const where = !learned ? `${icon("lock")}learn it in the tree${PHONE ? "" : ` (${actionKey("tree")})`}, Lv ${a.req}` : at === n ? "in this slot" : at >= 0 ? (PHONE ? "on another button" : `now on key ${slotKey(at)}`) : PHONE ? "not on a button yet" : "not on a key yet"
       const need = a.needs ? ` · needs ${NEED_TEXT[a.needs]}` : "";
       return `<button class="opt${learned ? "" : " locked"}${at === n ? " cur" : ""}" data-pick="${a.id}" data-tiphead="${a.name}" data-tip="${tipEsc(a.desc)}">` +
         `${iconImg(a.id, "picon")}<span><b>${a.name}</b><small>${where}${need}</small></span></button>`;
     }).join("");
-    const empty = `<button class="opt clear" data-pick=""><span class="picon none">${icon("close")}</span><span><b>Empty</b><small>clear key ${slotKey(n)}</small></span></button>`;
+    const empty = `<button class="opt clear" data-pick=""><span class="picon none">${icon("close")}</span><span><b>Empty</b><small>${PHONE ? "clear this button" : `clear key ${slotKey(n)}`}</small></span></button>`;
     const pick = document.getElementById("slotpick")!;
-    pick.innerHTML = `<div class="ph">Key ${slotKey(n)}: choose a skill</div><div class="plist">${opts}${slots[n] ? empty : ""}</div>`;
+    pick.innerHTML = `<div class="ph">${PHONE ? "Choose" : `Key ${slotKey(n)}: choose`} a skill</div><div class="plist">${opts}${slots[n] ? empty : ""}</div>`;
     this.pickSlot = n;
     pick.hidden = false;
     // Sit just above the clicked slot
     const cell = document.querySelector(`#hotbar [data-slot="${n}"]`) as HTMLElement | null;
     const hud = document.getElementById("hud")!.getBoundingClientRect();
     if (cell) {
+      if (PHONE) return; // phone.css puts the list in the middle
       const r = cell.getBoundingClientRect(), z = uiScale(); // screen px -> the zoomed HUD's px
       const w = pick.offsetWidth;
       pick.style.left = `${Math.max(8, Math.min(hud.width / z - w - 8, (r.left - hud.left + r.width / 2) / z - w / 2))}px`;
@@ -2984,6 +3041,7 @@ export class TownScene extends Phaser.Scene {
     const cell = document.querySelector(`#hotbar [data-slot="${side === "left" ? "L" : "R"}"]`) as HTMLElement | null;
     const hud = document.getElementById("hud")!.getBoundingClientRect();
     if (cell) {
+      if (PHONE) return; // phone.css puts the list in the middle
       const r = cell.getBoundingClientRect(), z = uiScale(); // screen px -> the zoomed HUD's px
       pick.style.left = `${Math.max(8, Math.min(hud.width / z - pick.offsetWidth - 8, (r.left - hud.left) / z))}px`;
       pick.style.bottom = `${(hud.bottom - r.top) / z + 6}px`;
@@ -3045,12 +3103,13 @@ export class TownScene extends Phaser.Scene {
   }
 
   /** Skill key 1..0: cast that slot's skill now, aimed at the mouse cursor (self skills just go off). */
-  private castSlot(n: number) {
+  /** `at`: where to aim instead (phone buttons). */
+  private castSlot(n: number, at?: { x: number; y: number }) {
     const mine = this.entities.get(this.me)?.state;
     const id = own(mine).slots.at(n);
     const s = id ? skillOf(mine.cls, id) : undefined;
     if (!s || !this.room || loadingActive()) return;
-    if (skillTarget(s) !== "self") { const aim = this.pointer?.cursorAim(); if (aim) this.room.send("face", aim); }
+    if (skillTarget(s) !== "self") { const aim = at ?? this.pointer?.cursorAim(); if (aim) this.room.send("face", aim); }
     this.room.send("useslot", n);
   }
 
@@ -3187,6 +3246,7 @@ export class TownScene extends Phaser.Scene {
     const all = this.chargeCell(mine, cls, [ls, rs], slots, now) + lcell + `<i class="hsep"></i>` + cells + `<i class="hsep"></i>` + this.potionCells(mine); // potions right of the skill keys (Murat 2026-11-04)
     if (this.hotbarHtml !== all) {
       bar.innerHTML = all; this.hotbarHtml = all;
+      this.touch?.place(bar);
       this.cdEls = this.cdTrack.map((t) => ({ shade: bar.querySelector<HTMLElement>(`[data-cdk="${t.k}"]`), num: bar.querySelector<HTMLElement>(`[data-cnk="${t.k}"]`), pct: -1, sec: -1 }));
       invalidateHud(); // the bar width may have changed
     }
@@ -3553,25 +3613,51 @@ export class TownScene extends Phaser.Scene {
     cam.fadeIn(c.ms, c.r, c.g, c.b);
   }
   /** The camera's colour grade (SMOOTH only): Oakvale drained and gloomy; the desert (Act 2) keeps a little more of its warm colour; the moors (Act 3) go cool grey; the badlands (Act 4) are warm, dusty and harsh (high contrast, red cast); the sinkholes (Act 5) are damp, earthy and dim (green-brown cast). */
-  private grade?: Phaser.FX.ColorMatrix;
+  private grade?: Phaser.Display.ColorMatrix;
   private gradeAct?: 1 | 2 | 3 | 4 | 5 | 6;
-  private setGrade(act: 1 | 2 | 3 | 4 | 5 | 6) {
-    if (!this.grade || this.gradeAct === act) return;
+  private gridFx?: PixelGridFX;
+  /** The grade being shown and the one it is easing to (crossing into another land fades over about a second). */
+  private gradeNow?: Float32Array;
+  private gradeTo?: Float32Array;
+  private toneNow = [0, 0, 0, 0, 0, 0];
+  private toneTo = [0, 0, 0, 0, 0, 0];
+  private setGrade(act: 1 | 2 | 3 | 4 | 5 | 6, snap = false) {
+    if (!this.grade || (this.gradeAct === act && !snap)) return;
     this.gradeAct = act;
     const desert = act === 2, moors = act === 3, badlands = act === 4, sink = act === 5, crown = act === 6;
-    this.grade.reset();
-    this.grade.saturate(crown ? -0.2 : sink ? -0.3 : moors ? -0.5 : badlands ? -0.12 : desert ? -0.22 : -0.4);
-    this.grade.contrast(crown ? 0.15 : sink ? 0.14 : badlands ? 0.22 : desert ? 0.12 : 0.16, true);
-    this.grade.brightness(crown ? 0.94 : sink ? 0.88 : moors ? 0.9 : badlands ? 0.97 : desert ? 0.92 : 0.86, true);
-    if (moors) this.grade.multiply([0.93, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.08, 0, 0, 0, 0, 0, 1, 0], true); // the moors' cool grey cast (Act 3)
-    if (sink) this.grade.multiply([0.95, 0, 0, 0, 0, 0, 1.04, 0, 0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0, 1, 0], true); // the sinkholes' damp green-brown cast (Act 5)
-    if (crown) this.grade.multiply([1.02, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 1, 0], true); // the Crown's cool pale stone with a regal dusk-gold warmth (Act 6)
-    if (badlands) this.grade.multiply([1.1, 0, 0, 0, 0, 0, 0.97, 0, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0, 1, 0], true); // the badlands' hot dusty cast (Act 4)
+    const g = new Phaser.Display.ColorMatrix();
+    g.saturate(crown ? -0.2 : sink ? -0.3 : moors ? -0.5 : badlands ? -0.12 : desert ? -0.22 : -0.4);
+    g.contrast(crown ? 0.15 : sink ? 0.14 : badlands ? 0.22 : desert ? 0.12 : 0.16, true);
+    g.brightness(crown ? 0.94 : sink ? 0.88 : moors ? 0.9 : badlands ? 0.97 : desert ? 0.92 : 0.86, true);
+    if (moors) g.multiply([0.93, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.08, 0, 0, 0, 0, 0, 1, 0], true); // the moors' cool grey cast (Act 3)
+    if (sink) g.multiply([0.95, 0, 0, 0, 0, 0, 1.04, 0, 0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0, 1, 0], true); // the sinkholes' damp green-brown cast (Act 5)
+    if (crown) g.multiply([1.02, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 1, 0], true); // the Crown's cool pale stone with a regal dusk-gold warmth (Act 6)
+    if (badlands) g.multiply([1.1, 0, 0, 0, 0, 0, 0.97, 0, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0, 1, 0], true); // the badlands' hot dusty cast (Act 4)
+    this.gradeTo = Float32Array.from(g.getData());
+    this.toneTo = LAND_TONE[act];
+    if (snap || !this.gradeNow) { this.gradeNow = Float32Array.from(this.gradeTo); this.toneNow = [...this.toneTo]; this.applyGrade(); }
+  }
+  /** Eases the shown grade and split tone toward the land's (called every frame; nothing to do once there). */
+  private easeGrade(dtMs: number) {
+    const now = this.gradeNow, to = this.gradeTo;
+    if (!now || !to) return;
+    const k = 1 - Math.exp(-dtMs / 350);
+    let moved = false;
+    for (let i = 0; i < 20; i++) { const d = to[i] - now[i]; if (Math.abs(d) > 1e-4) { now[i] += d * k; moved = true; } else now[i] = to[i]; }
+    for (let i = 0; i < 6; i++) { const d = this.toneTo[i] - this.toneNow[i]; if (Math.abs(d) > 1e-4) { this.toneNow[i] += d * k; moved = true; } else this.toneNow[i] = this.toneTo[i]; }
+    if (moved) this.applyGrade();
+  }
+  private applyGrade() {
+    this.grade?.set(this.gradeNow as unknown as number[]);
+    const t = this.toneNow, fx = this.gridFx;
+    const K = 1.8; // strength of the split tone
+    if (fx) { fx.shadow = [t[0] * K, t[1] * K, t[2] * K]; fx.high = [t[3] * K, t[4] * K, t[5] * K]; }
   }
 
   update(_t: number, dtMs: number) {
     if (this.camSnap > 0 && --this.camSnap === 0) this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
     this.iso?.update(dtMs);
+    this.easeGrade(dtMs);
     this.updateCover();
     { const me = this.entities?.get(this.me)?.state; if (me) this.setGrade(((a) => (a === 3 || a === 4 || a === 5 || a === 6 ? a : 0))(actOfTile(me.x / TILE, me.y / TILE)) || ( me.y >= DESERT_Y0 * TILE && me.y < (DESERT_Y0 + DESERT_H) * TILE ? 2 : 1)); }
     if (loadingActive()) this.checkLoaded();
@@ -3611,9 +3697,14 @@ export class TownScene extends Phaser.Scene {
       ? { up: false, down: false, left: false, right: false }
       : wasdWalks() ? isoInput(k.W.isDown || k.UP.isDown, k.S.isDown || k.DOWN.isDown, k.A.isDown || k.LEFT.isDown, k.D.isDown || k.RIGHT.isDown)
       : isoInput(k.UP.isDown, k.DOWN.isDown, k.LEFT.isDown, k.RIGHT.isDown); // spell keys: W/E/R/T cast, the mouse (or arrows) walks
+    const stick = this.touch?.stick;
+    if (stick?.k && !typing) { // the thumbstick: any direction, straight up the screen is up
+      const w = ISO ? fromIso(stick.x, stick.y) : stick;
+      Object.assign(next, dirInput(w.x, w.y));
+    }
     // Point-and-click: the mouse steers until a movement key is pressed
     let want = next;
-    if (next.up || next.down || next.left || next.right) { this.pointer?.cancel(); this.pointer?.drawRing(); this.pointer?.repick(); } // hover follows the scrolling world
+    if (next.up || next.down || next.left || next.right) { this.pointer?.cancel(); this.pointer?.strikeWalking(); this.pointer?.drawRing(); this.pointer?.repick(); } // hover follows the scrolling world
     else want = this.pointer?.update(Math.min(dtMs, 100)) ?? next;
     // A skill key held down keeps casting toward the mouse, like holding a spell in Diablo 2 (the server drops
     // the tries that come before the cooldown or without the mana, so asking often just means no wasted time)
@@ -3622,6 +3713,10 @@ export class TownScene extends Phaser.Scene {
       else if (this.time.now - this.slotCastAt >= CAST_REPEAT_MS) { this.slotCastAt = this.time.now; this.castSlot(this.heldSlot); }
     }
     this.sendInput(want);
+    if (this.touch) {
+      if (want.vx !== undefined && this.pointer) this.pointer.facing = { x: want.vx, y: want.vy! };
+      if (this.time.now - this.panelAt > 100) { this.panelAt = this.time.now; document.body.classList.toggle("phone-panel", this.anyMenuOpen() || songbookOpen()); } // the buttons make room
+    }
 
     const now = this.time.now, wall = performance.now();
     this.countFps(wall);
@@ -3779,6 +3874,7 @@ export class TownScene extends Phaser.Scene {
       } else if (e.statusTint) { e.sprite.clearTint(); e.statusTint = false; }
       this.shadows.sync(id, e, now); // its shadow, and its lift in a leap (before the gear copies the sprite)
       e.gear?.sync(e.sprite, p);
+      this.shadows.rim(id, e.sprite); // firelight on the side facing a lamp, at night (above body and gear)
       if (e.gear) this.gearFx.tick(e, dtMs, moving);
       if (e.hero) { // the beast trait (took the Hide-Mother's bargain): hide-bound mantle, only for heroes that carry it
         const on = !p.dead && hasTrait(metaOf(p as any, META.cosm), "beast");
@@ -3884,6 +3980,7 @@ export class TownScene extends Phaser.Scene {
       shot.g.y += (py - shot.g.y) * 0.6;
     }
 
+    this.shadows.npcs(now); // townsfolk and other NPCs: cast + contact shadow, firelight
     this.shadows.end();
     const meEnt = this.entities.get(this.me);
     // Other heroes for the minimap (a plain loop: the entity list holds thousands of monsters, no per-frame copies)
@@ -3920,6 +4017,7 @@ export class TownScene extends Phaser.Scene {
     this.ferry?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near || !!this.portals?.near);
     this.waygates?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near);
     this.borders?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, meEnt ? actOfTile(Math.floor(meEnt.sprite.x / TILE), Math.floor(meEnt.sprite.y / TILE)) : 1, dtMs, this.time.now / 1000);
+    if (this.portals && meEnt) this.portals.level = (meEnt.state?.level as number | undefined) ?? 1;
     this.portals?.update(meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near || !!this.shrine?.near);
     if (this.minimap) { this.minimap.war = this.warLast; this.minimap.woken = this.portals?.wokenIds(); this.updateLandLine(meEnt?.state); this.minimap.clan = this.warStd?.clan || undefined; this.minimap.sacked = this.sack?.sacked; this.minimap.towns = this.warTowns2; this.minimap.lines = this.warCols; this.minimap.battles = this.warBattle; } // the war table layer (warTable.ts) and the war overlays (warMap.ts)
     if (this.minimap && this.npcs) this.minimap.markers = [...this.npcs.markers, ...(this.portals?.markers() ?? []), ...(this.bounty?.markers() ?? []), ...(this.dungeon?.markers() ?? []), ...(this.waygates?.markers() ?? []), ...this.roadMarks, ...(this.qcarry?.markers() ?? []), ...(this.tide?.markers() ?? [])];

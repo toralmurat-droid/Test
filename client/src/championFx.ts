@@ -1,3 +1,4 @@
+import { PHONE } from "./phone";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import { AFFIXES, FAMILIES, FAMILY_OF, overlayPlace, unpackAffixes, type AffixKey } from "../../shared/champions";
@@ -70,7 +71,8 @@ export class ChampionFx {
     // only the affixes whose painted sheet is loaded get a detail (the pixel look has none): icons and tint still show
     const okeys = affixes.filter((k) => AFFIXES[k].overlay && !!champOverlayTexture(scene, k));
     const overlays = okeys.map((k) => isoAnchor(scene.add.sprite(e.sprite.x, e.sprite.y, champOverlayTexture(scene, k)!, 0), e.sprite) as Phaser.GameObjects.Sprite);
-    const fx = (e.sprite as any).preFX as Phaser.GameObjects.Components.FX | null | undefined;
+    // phones run without Phaser's built-in effects (main.ts, memory): asking for one would stop the whole picture
+    const fx = PHONE ? undefined : (e.sprite as any).preFX as Phaser.GameObjects.Components.FX | null | undefined;
     const glow = fx ? fx.addGlow(fam.aura, 3, 0, false, 0.1, 8) : undefined;
     const L: Look = { key: n, affixes, okeys, tint: fam.tint, aura: fam.aura, overlays, ring, glow };
     this.looks.set(id, L);

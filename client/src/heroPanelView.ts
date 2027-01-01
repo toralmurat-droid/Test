@@ -23,6 +23,8 @@ export interface HeroPanelData {
   hpRegenRest: number; hpRegenFight: number;
   gauge: boolean; manaRegen: number; manaRestMult: number; mana: number; maxMana: number;
   kills: number; gold: number; devoured: string[];
+  /** Champions slain, and the count the next champion title wants (0 = all earned). */
+  champs?: number; champsNext?: number;
   titlesHtml: string; reactions: string;
   previewLabel?: string;
 }
@@ -74,7 +76,8 @@ export function heroPanelParts(d: HeroPanelData) {
   }).join("");
   const resist = `<h3 class="hsec">Resistances ${q(d.reactions)}</h3><div class="hress">${res}</div>`;
   const devoured = d.devoured.length ? `<h3 class="hsec">Devoured</h3>${d.devoured.map((l) => `<div class="hrow"><span>${l}</span></div>`).join("")}` : "";
-  const foot = `<div class="hfoot">Kills ${d.kills} · Gold ${d.gold}</div>`;
+  const champs = d.champs ? ` · Champions ${d.champs}${d.champsNext ? `/${d.champsNext}` : ""}` : "";
+  const foot = `<div class="hfoot">Kills ${d.kills}${champs} · Gold ${d.gold}</div>`;
   const hint = next && d.previewLabel ? `<div class="hnote">If you ${esc(d.previewLabel)}</div>` : "";
   return { title, xp, pts, attrs, right: offense + defense + resist + devoured + foot + hint + d.titlesHtml };
 }
