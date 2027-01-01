@@ -1,5 +1,6 @@
 {
   "date": "2027-01-01",
+  "pr": 626,
   "title": "Heroes react with more life",
   "changes": [
     "Getting hit now has twice the frames: your hero snaps back, holds and recovers instead of twitching.",
