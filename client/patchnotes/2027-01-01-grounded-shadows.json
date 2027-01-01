@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-01",
+  "pr": 623,
+  "title": "Feet on the ground",
+  "changes": [
+    "Heroes, monsters and every townsfolk now have a soft dark patch under their feet, so nobody seems to float, even at noon.",
+    "Townsfolk, shopkeepers and the watch now cast shadows like heroes do, and are lit by nearby fires at night."
+  ]
+}
