@@ -151,7 +151,7 @@ import { fromIso, ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, scre
 import { hudOccludes, hudSlot } from "./hudSlots";
 import { setupChatToggle } from "./chatToggle";
 import { SMOOTH } from "./isoflag";
-import { addPixelGrid } from "./pixelgrid";
+import { addPixelGrid, PixelGridFX } from "./pixelgrid";
 import { paintSmoothProps } from "./smoothProps";
 import { ChestLayer } from "./chests";
 import { ShrineLayer } from "./shrine";
@@ -391,6 +391,19 @@ const tipEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").r
 /** While a skill key, the right mouse button or Space is held, the spell is asked for this often (ms). */
 const CAST_REPEAT_MS = 90;
 
+/**
+ * Each land's split tone (cosmetic, pixelgrid.ts): a tint added in the darks, then one in the lights, per act.
+ * Moody, not saturated: cool shadows under warm light, as painters and the genre's classics grade their regions.
+ */
+const LAND_TONE: Record<1 | 2 | 3 | 4 | 5 | 6, number[]> = {
+  1: [-0.012, 0.004, 0.03, 0.035, 0.018, -0.02], // Oakvale: blue-green dusk in the shadows, a faint candle warmth in the light
+  2: [0.012, -0.008, 0.035, 0.06, 0.03, -0.035], // desert: violet shade, sun-bleached gold highlights
+  3: [-0.02, 0.0, 0.04, 0.0, 0.012, 0.025], // moors: cold fog both ways
+  4: [0.015, -0.015, 0.02, 0.06, 0.02, -0.04], // badlands: dusty plum shade, burning rust light
+  5: [-0.012, 0.022, 0.0, 0.03, 0.028, -0.02], // sinkholes: green damp in the dark, sickly yellow light
+  6: [-0.01, -0.005, 0.03, 0.05, 0.035, -0.01], // Crown: cold stone shade, regal gold light
+};
+
 export class TownScene extends Phaser.Scene {
   private room!: Room;
   /** The monsters near the hero (the server only sends those), see mobFeed.ts. */
@@ -575,7 +588,7 @@ export class TownScene extends Phaser.Scene {
     const zq = Number(new URLSearchParams(location.search).get("zoom"));
     cam.setZoom(zq > 0 && zq <= 6 ? zq : 3);
     cam.roundPixels = !SMOOTH;
-    if (SMOOTH && PHONE) { this.grade = new Phaser.Display.ColorMatrix(); this.setGrade(1); addPixelGrid(cam, this.grade); } // one pass for all three below
+    if (SMOOTH && PHONE) { this.grade = new Phaser.Display.ColorMatrix(); this.gridFx = addPixelGrid(cam, this.grade); this.setGrade(1); } // one pass for all three below
     else if (SMOOTH && cam.postFX) {
       // Moody grade for the painted world (the HUD is HTML, so it is not affected): muted colours, deeper contrast,
       // a dark vignette around the edges
@@ -584,7 +597,8 @@ export class TownScene extends Phaser.Scene {
       this.grade = cm;
       this.setGrade(1);
       cam.postFX.addVignette(0.5, 0.5, 0.82, 0.55);
-      addPixelGrid(cam); // one pixel density for everything in the world
+      this.gridFx = addPixelGrid(cam); // one pixel density for everything in the world
+      this.setGrade(1, true);
     }
     if (ISO) this.iso = new IsoView(this);
 
@@ -3601,23 +3615,49 @@ export class TownScene extends Phaser.Scene {
   /** The camera's colour grade (SMOOTH only): Oakvale drained and gloomy; the desert (Act 2) keeps a little more of its warm colour; the moors (Act 3) go cool grey; the badlands (Act 4) are warm, dusty and harsh (high contrast, red cast); the sinkholes (Act 5) are damp, earthy and dim (green-brown cast). */
   private grade?: Phaser.Display.ColorMatrix;
   private gradeAct?: 1 | 2 | 3 | 4 | 5 | 6;
-  private setGrade(act: 1 | 2 | 3 | 4 | 5 | 6) {
-    if (!this.grade || this.gradeAct === act) return;
+  private gridFx?: PixelGridFX;
+  /** The grade being shown and the one it is easing to (crossing into another land fades over about a second). */
+  private gradeNow?: Float32Array;
+  private gradeTo?: Float32Array;
+  private toneNow = [0, 0, 0, 0, 0, 0];
+  private toneTo = [0, 0, 0, 0, 0, 0];
+  private setGrade(act: 1 | 2 | 3 | 4 | 5 | 6, snap = false) {
+    if (!this.grade || (this.gradeAct === act && !snap)) return;
     this.gradeAct = act;
     const desert = act === 2, moors = act === 3, badlands = act === 4, sink = act === 5, crown = act === 6;
-    this.grade.reset();
-    this.grade.saturate(crown ? -0.2 : sink ? -0.3 : moors ? -0.5 : badlands ? -0.12 : desert ? -0.22 : -0.4);
-    this.grade.contrast(crown ? 0.15 : sink ? 0.14 : badlands ? 0.22 : desert ? 0.12 : 0.16, true);
-    this.grade.brightness(crown ? 0.94 : sink ? 0.88 : moors ? 0.9 : badlands ? 0.97 : desert ? 0.92 : 0.86, true);
-    if (moors) this.grade.multiply([0.93, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.08, 0, 0, 0, 0, 0, 1, 0], true); // the moors' cool grey cast (Act 3)
-    if (sink) this.grade.multiply([0.95, 0, 0, 0, 0, 0, 1.04, 0, 0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0, 1, 0], true); // the sinkholes' damp green-brown cast (Act 5)
-    if (crown) this.grade.multiply([1.02, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 1, 0], true); // the Crown's cool pale stone with a regal dusk-gold warmth (Act 6)
-    if (badlands) this.grade.multiply([1.1, 0, 0, 0, 0, 0, 0.97, 0, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0, 1, 0], true); // the badlands' hot dusty cast (Act 4)
+    const g = new Phaser.Display.ColorMatrix();
+    g.saturate(crown ? -0.2 : sink ? -0.3 : moors ? -0.5 : badlands ? -0.12 : desert ? -0.22 : -0.4);
+    g.contrast(crown ? 0.15 : sink ? 0.14 : badlands ? 0.22 : desert ? 0.12 : 0.16, true);
+    g.brightness(crown ? 0.94 : sink ? 0.88 : moors ? 0.9 : badlands ? 0.97 : desert ? 0.92 : 0.86, true);
+    if (moors) g.multiply([0.93, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.08, 0, 0, 0, 0, 0, 1, 0], true); // the moors' cool grey cast (Act 3)
+    if (sink) g.multiply([0.95, 0, 0, 0, 0, 0, 1.04, 0, 0, 0, 0, 0, 0.93, 0, 0, 0, 0, 0, 1, 0], true); // the sinkholes' damp green-brown cast (Act 5)
+    if (crown) g.multiply([1.02, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 1, 0], true); // the Crown's cool pale stone with a regal dusk-gold warmth (Act 6)
+    if (badlands) g.multiply([1.1, 0, 0, 0, 0, 0, 0.97, 0, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0, 1, 0], true); // the badlands' hot dusty cast (Act 4)
+    this.gradeTo = Float32Array.from(g.getData());
+    this.toneTo = LAND_TONE[act];
+    if (snap || !this.gradeNow) { this.gradeNow = Float32Array.from(this.gradeTo); this.toneNow = [...this.toneTo]; this.applyGrade(); }
+  }
+  /** Eases the shown grade and split tone toward the land's (called every frame; nothing to do once there). */
+  private easeGrade(dtMs: number) {
+    const now = this.gradeNow, to = this.gradeTo;
+    if (!now || !to) return;
+    const k = 1 - Math.exp(-dtMs / 350);
+    let moved = false;
+    for (let i = 0; i < 20; i++) { const d = to[i] - now[i]; if (Math.abs(d) > 1e-4) { now[i] += d * k; moved = true; } else now[i] = to[i]; }
+    for (let i = 0; i < 6; i++) { const d = this.toneTo[i] - this.toneNow[i]; if (Math.abs(d) > 1e-4) { this.toneNow[i] += d * k; moved = true; } else this.toneNow[i] = this.toneTo[i]; }
+    if (moved) this.applyGrade();
+  }
+  private applyGrade() {
+    this.grade?.set(this.gradeNow as unknown as number[]);
+    const t = this.toneNow, fx = this.gridFx;
+    const K = 1.8; // strength of the split tone
+    if (fx) { fx.shadow = [t[0] * K, t[1] * K, t[2] * K]; fx.high = [t[3] * K, t[4] * K, t[5] * K]; }
   }
 
   update(_t: number, dtMs: number) {
     if (this.camSnap > 0 && --this.camSnap === 0) this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
     this.iso?.update(dtMs);
+    this.easeGrade(dtMs);
     this.updateCover();
     { const me = this.entities?.get(this.me)?.state; if (me) this.setGrade(((a) => (a === 3 || a === 4 || a === 5 || a === 6 ? a : 0))(actOfTile(me.x / TILE, me.y / TILE)) || ( me.y >= DESERT_Y0 * TILE && me.y < (DESERT_Y0 + DESERT_H) * TILE ? 2 : 1)); }
     if (loadingActive()) this.checkLoaded();
