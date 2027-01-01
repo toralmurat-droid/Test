@@ -1,0 +1,8 @@
+{
+  "date": "2027-01-01",
+  "title": "Monsters strike and fall",
+  "changes": [
+    "Monsters now gather themselves, lunge into their blow and settle back, instead of snapping between two poses.",
+    "Slain monsters no longer vanish on the spot: beasts and men topple over and fade, blobs burst flat and seep away."
+  ]
+}

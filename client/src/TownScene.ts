@@ -108,6 +108,7 @@ import { ART_K, CHAR_GROW, CHAR_SCALE, CHARACTERS, CHAR_ORIGIN, CharacterName, c
 import { Ambient } from "./ambient";
 import { Details, dayPhase, dayTime } from "./details";
 import { CastShadows } from "./castShadows";
+import { MobMotion } from "./mobMotion";
 import { activeOf, GearLayer, reqInfoOf, statsOf, GearMenu, iconCanvas, itemColor, preloadGear, RARITY_HEX, showItemCard } from "./gear";
 import { hideCard } from "./gearCard";
 /** pickSlot value while the slot list is choosing the left-click action. */
@@ -215,6 +216,7 @@ function blobPartsLayout(id: string, parts: string[]): BlobPart[] {
 }
 
 interface Entity {
+  windAt?: number; leaning?: boolean; fell?: boolean; // monster attack lunge and death fall (mobMotion.ts)
   swAt?: number; swV?: number; swEnd?: number; // monster swings: first swing frame of its sheet (-1 none), the blow being shown
   runAt?: number; runKey?: string; runPh?: number; // monster run: first run frame of its sheet (-1 none), for which texture, cycle phase 0..1
   running?: boolean; runX?: number; runY?: number; runT?: number; runV?: number; // hero run cycle: run or walk now, last sprite sample, smoothed speed
@@ -454,6 +456,8 @@ export class TownScene extends Phaser.Scene {
   private ambient?: Ambient;
   /** Heroes' and monsters' cast shadows and their hops off the ground (castShadows.ts) */
   private shadows!: CastShadows;
+  /** Monster attack lunges and death falls (mobMotion.ts). */
+  private motion!: MobMotion;
   private details?: Details;
   private siege!: SiegeWork;
   private champFx?: ChampionFx; // champions (shared/champions.ts): tint, glow, icons, painted details, their moments
@@ -556,6 +560,7 @@ export class TownScene extends Phaser.Scene {
       map.createBlankLayer("objects", tiles)!.putTilesAt(displayGrid(Ambient.objectLayerData()), 0, 0).setDepth(-1);
     }
     this.ambient = new Ambient(this); // trees, shadows, smoke, wildlife… (cosmetic only)
+    this.motion = new MobMotion(this, MOB_STRIKE_MS);
     this.shadows = new CastShadows(this, () => !!this.details?.underground);
     this.details = new Details(this); // roof shading, ground detail, ducks, lanterns, day/night
     this.details.onDarkness((d) => this.ambient?.setDarkness(d));
@@ -3813,6 +3818,8 @@ export class TownScene extends Phaser.Scene {
         if (e.mob && p.kind === "trooper") this.trooperFrame(e, p, now);
         e.sprite.setFlipX(dir === "left" && !(p.kind === "trooper" && (parseTroop(p.weapon)?.part === "mouth" || parseTroop(p.weapon)?.part === "work"))); // a tunnel mouth (or a Hold's work) never turns
         if (p.kind === "crawler" && e.sprite.isCropped) e.sprite.setAngle(dir === "left" ? -16 : dir === "right" ? 16 : 0); // leaning on its arms
+        if (e.mob && p.kind !== "crawler" && p.kind !== "trooper" && !(p.job >= 0) && !e.wall) this.motion.lunge(e, p, now, dir); // ease back, lunge, settle
+        if (e.mob && p.dead && !e.fell && p.kind !== "trooper" && !p.hidden) this.motion.fall(e, p); // it falls instead of vanishing
         if (e.mob) e.sprite.setVisible((!p.dead || (p.kind === "trooper" && !!e.artOn)) && !p.hidden);
         else e.sprite.setAlpha(p.dead ? 0.35 : 1).setAngle(p.dead ? 90 : 0);
       }

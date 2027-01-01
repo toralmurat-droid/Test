@@ -345,6 +345,7 @@ export class IsoView {
       o.y = wy + isoY(ax, ay) - ay;
       const z = o.__z || (a && (a as any).__z); // in the air (castShadows.ts hop), or a name/bar riding on one
       if (z) o.y -= z; // drawn higher, still sorted by where its feet are
+      if (o.__ox || o.__oy) { o.x += o.__ox || 0; o.y += o.__oy || 0; } // a screen-only nudge (mobMotion.ts lunge)
       // Depth: overlays and ground decorations keep theirs; the rest sorts by the screen height of the feet
       const g = o.__isoD;
       const orig = g !== undefined && g === o.depth ? o.__isoO : o.depth;
