@@ -104,7 +104,7 @@ import { BATTLE } from "../../shared/war/battles";
 import { CLAN_KEYS } from "../../shared/war/clans";
 import { WarRoadFx } from "./warRoads";
 import type { WarView } from "../../shared/war/view";
-import { ART_K, CHAR_GROW, CHAR_SCALE, CHARACTERS, CHAR_ORIGIN, CharacterName, createArtAnims, ensureCharSheet, HD_CHARS, playCharAnim, preloadArt } from "./artAssets";
+import { ART_K, CHAR_GROW, CHAR_SCALE, CHARACTERS, CHAR_ORIGIN, CharacterName, createArtAnims, ensureCharSheet, HD_CHARS, NPC_NAMES, playCharAnim, preloadArt } from "./artAssets";
 import { Ambient } from "./ambient";
 import { Details, dayPhase, dayTime } from "./details";
 import { CastShadows } from "./castShadows";
@@ -556,7 +556,7 @@ export class TownScene extends Phaser.Scene {
       map.createBlankLayer("objects", tiles)!.putTilesAt(displayGrid(Ambient.objectLayerData()), 0, 0).setDepth(-1);
     }
     this.ambient = new Ambient(this); // trees, shadows, smoke, wildlife… (cosmetic only)
-    this.shadows = new CastShadows(this, () => !!this.details?.underground);
+    this.shadows = new CastShadows(this, () => !!this.details?.underground, new Set<string>(NPC_NAMES));
     this.details = new Details(this); // roof shading, ground detail, ducks, lanterns, day/night
     this.details.onDarkness((d) => this.ambient?.setDarkness(d));
     addWorldProps(this, (x, y, lift, dx) => this.details?.addLight(x, y, 0xffb347, 2.2, 0.75, 0.08, lift, dx), // spear racks, pennants, dummies, lantern poles...
@@ -3940,6 +3940,7 @@ export class TownScene extends Phaser.Scene {
       shot.g.y += (py - shot.g.y) * 0.6;
     }
 
+    this.shadows.npcs(now); // townsfolk and other NPCs: cast + contact shadow, firelight
     this.shadows.end();
     const meEnt = this.entities.get(this.me);
     // Other heroes for the minimap (a plain loop: the entity list holds thousands of monsters, no per-frame copies)
