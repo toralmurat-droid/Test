@@ -16,3 +16,11 @@ test("mobs.json run and swing frames sit after every other frame", () => {
   }
   assert.ok(n > 0 && sw > 0);
 });
+
+// Beasts with a walk cycle (mobs.ts beast3D gait): the cycle is their run frames, played whenever they move
+test("beast gaits carry run frames", () => {
+  const meta: Record<string, { frames: number; run?: number; gait?: boolean }> = JSON.parse(readFileSync("client/public/assets/hd/mobs/mobs.json", "utf8"));
+  const g = Object.entries(meta).filter(([, m]) => m.gait);
+  for (const k of ["mob_warhound", "mob_bonehound", "mob_scorpion", "mob_vulture"]) assert.ok(meta[k]?.gait, k);
+  for (const [k, m] of g) { assert.equal(m.run, 12, k); assert.equal(m.frames, 30, k); }
+});
