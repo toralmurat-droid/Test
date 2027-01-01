@@ -1,5 +1,6 @@
 {
   "date": "2027-01-01",
+  "pr": 620,
   "title": "See where a portal leads",
   "changes": [
     "The portal stone travel list now shows the monster levels around each stone, coloured for your hero like name plates: grey Easy, white for a fair fight, orange Tough, red Deadly.",
