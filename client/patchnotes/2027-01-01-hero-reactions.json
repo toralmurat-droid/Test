@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-01",
+  "title": "Heroes react with more life",
+  "changes": [
+    "Getting hit now has twice the frames: your hero snaps back, holds and recovers instead of twitching.",
+    "Falling in battle is a full motion: a stagger, a buckle to the knees, a tip over and a thud on the ground.",
+    "Casting a skill gathers power, releases and settles over twice as many frames, with a ring that grows and fades."
+  ]
+}
