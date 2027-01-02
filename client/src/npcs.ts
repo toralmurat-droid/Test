@@ -312,6 +312,7 @@ export class NpcLayer {
         const [ox, oy] = SMITHY_ORIGIN[d.prop];
         scene.add.sprite(x, y, d.prop, 0).setOrigin(ox, oy).setScale(1 / SMITHY_TX).setDepth(y).setFlipX(!!d.flip).play({ key: `${d.prop}_idle`, startFrame: Math.floor(d.x * 7) % 12 });
         if (d.prop === "sm_forge") this.chimneySmoke(scene, x, y);
+        if (d.prop === "sm_quench") this.quenchSteam(scene, x, y);
         continue;
       }
       if (d.prop.startsWith("ar_")) { // the armourers' stands and racks (armoury.ts), same pixel grid
@@ -373,6 +374,22 @@ export class NpcLayer {
       frequency: 380,
     }).setDepth(25000);
     isoAnchor(smoke, { x, y });
+  }
+
+  /** Thin steam off the quench barrel's water (the baked 3D barrel has no painted wisps). */
+  private quenchSteam(scene: Phaser.Scene, x: number, y: number) {
+    smokeTexture(scene);
+    const steam = scene.add.particles(x, y - 11, "smoke_px", {
+      frame: [0, 1, 2, 3], x: { min: -3, max: 3 },
+      lifespan: { min: 1600, max: 2400 },
+      speedY: { min: -9, max: -6 },
+      speedX: { min: -1, max: 2 },
+      scale: { start: 0.18, end: 0.55 },
+      alpha: { start: 0.32, end: 0 },
+      tint: 0xdfe6e4,
+      frequency: 520,
+    }).setDepth(25000);
+    isoAnchor(steam, { x, y });
   }
 
   private sparks(x: number, y: number) {

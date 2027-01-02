@@ -11,7 +11,9 @@ import { wood } from "./isoProps";
  *
  * Bonfire-style pixel art at 1.5 texels per world px: flat colour ramps, ordered dithering, dark outline, light from
  * the top left, all drawn in the same isometric view as the buildings. Cosmetic only (collision is NPC_DECOR.solid
- * in shared/npcs.ts). The chimney smoke is a particle emitter (npcs.ts), so it can rise past the frame.
+ * in shared/npcs.ts). The chimney smoke is a particle emitter (npcs.ts), so it can rise past the frame. Baked 3D
+ * versions (tools/art/paint/smithy3d.ts, worldProps BAKED_PROPS) replace all but the rack, with the same frames and feet;
+ * the painted ones here are the fallback.
  */
 export const TX = 1.5;
 export const SMITHY_FRAMES = 12;
