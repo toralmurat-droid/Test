@@ -478,6 +478,12 @@ function material(t: number, wx: number, wy: number, sx: number, sy: number, dep
 }
 
 /** One colour from a palette ramp at level lv (0..len-1), with ordered dithering between steps (the bonfire's pixel look). */
+/** A ramp level shift for the lands painted in dithered ramps: their grass gets the same standing tufts (see tuft). */
+function tuftLv(sx: number, sy: number, tall: number): number {
+  const t = tuft(sx, sy, tall, 0.3, 0);
+  return t > 0 ? -1.1 + (t - 0.45) * 3.8 : t < 0 ? -1.2 : 0;
+}
+
 function ramp(p: number[][], lv: number, sx: number, sy: number) {
   const d = BAYER4[(Math.floor(sy * 1.5) & 3) * 4 + (Math.floor(sx * 1.5) & 3)];
   const c = p[Math.max(0, Math.min(p.length - 1, Math.floor(lv + 0.5 + d * 0.9)))];
@@ -513,7 +519,7 @@ function moorsMaterial(t: number, wx: number, wy: number, sx: number, sy: number
       return 0.65;
     }
     default: { // the grasses: cold moor grass with paler tussocks
-      ramp(MOORGRASS, 2.3 + (m - 0.5) * 2.4 + (n - 0.5) * 1.4 + (hash2(Math.floor(wx * 1.2), Math.floor(wy * 1.2), 507) > 0.93 ? 0.9 : 0), sx, sy);
+      ramp(MOORGRASS, 2.3 + (m - 0.5) * 2.4 + (n - 0.5) * 1.4 + (hash2(Math.floor(wx * 1.2), Math.floor(wy * 1.2), 507) > 0.93 ? 0.9 : 0) + tuftLv(sx, sy, 0.35 + 0.4 * m), sx, sy);
       return 0.45;
     }
   }
@@ -560,7 +566,7 @@ function badlandsMaterial(t: number, wx: number, wy: number, sx: number, sy: num
       return 0.65;
     }
     default: { // the grasses: dry tan scrub
-      ramp(SCRUBP, 2.3 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + (hash2(Math.floor(wx * 1.2), Math.floor(wy * 1.2), 612) > 0.93 ? 0.9 : 0), sx, sy);
+      ramp(SCRUBP, 2.3 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + (hash2(Math.floor(wx * 1.2), Math.floor(wy * 1.2), 612) > 0.93 ? 0.9 : 0) + tuftLv(sx, sy, 0.1 + 0.3 * m), sx, sy);
       return 0.45;
     }
   }
@@ -593,14 +599,14 @@ function sinkholesMaterial(t: number, wx: number, wy: number, sx: number, sy: nu
       return 0.3;
     }
     default: { // the grasses: sodden green-brown
-      ramp(DAMPGRASS, 2.4 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + (wet > 0.7 ? -0.7 : 0), sx, sy);
+      ramp(DAMPGRASS, 2.4 + (m - 0.5) * 2.2 + (n - 0.5) * 1.4 + (wet > 0.7 ? -0.7 : 0) + (wet > 0.7 ? 0 : tuftLv(sx, sy, 0.4 + 0.4 * m)), sx, sy);
       return 0.45;
     }
   }
 }
 
 /** Act 6's grounds: crownPaint.ts paints them (marble flags, paving, dust, wild grass) with this file's ramp and noise. */
-const CROWN_KIT = { ramp, fbm, vn, hash2 };
+const CROWN_KIT = { ramp, fbm, vn, hash2, tuftLv };
 function crownMaterial(t: number, wx: number, wy: number, sx: number, sy: number): number {
   const kind = t === 64 ? "marble" : t === COBBLE || t === FLAGS || t === FLOOR || t === RUBBLE ? "paving" : t === DIRT || t === SAND || t === FIELD || t === CROPS ? "dust" : "grass";
   return paintCrownGround(kind, wx, wy, sx, sy, CROWN_KIT);
