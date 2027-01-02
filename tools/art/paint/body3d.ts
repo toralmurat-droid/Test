@@ -407,6 +407,13 @@ export function build3D(L: Look, w: Dress3D, r: Rig3): Built {
       P.push(cap(knees[i], kneeToFoot(bootTop), shinR, shinR * 0.95, legM, 0.5));
       P.push(cap(kneeToFoot(bootTop - 0.08), feet[i], shinR * 1.12, 1.0, bootM, 0.4));
       P.push(ell(kneeToFoot(bootTop - 0.05), f, [1.3, 1.3, 0.45], bootM, 0.3)); // turned-down cuff
+      if (w.bootTrim !== undefined && (!monster || heroFull)) {
+        // found boots: a buckled strap round the ankle, a capped toe and a dark worn sole
+        const tm = mat(w.bootTrim, { spec: 0.5, lo: 0.45, hi: 1.35, n: 5 });
+        P.push(ell(kneeToFoot(0.8), f, [1.22, 1.22, 0.32], tm, 0.15));
+        P.push(ell([feet[i][0] + f[0] * 2.3, feet[i][1] + f[1] * 2.3, Math.max(0.6, feet[i][2] - 0.25)], f, [0.75, 0.95, 0.6], tm, 0.2));
+        P.push(ell([feet[i][0] + f[0] * 1.2, feet[i][1] + f[1] * 1.2, Math.max(0.2, feet[i][2] - 0.95)], f, [2.25, 1.15, 0.28], mat(shade(w.boots, 0.45), { lo: 0.5, hi: 1.1, n: 4 }), 0.15));
+      }
     } else P.push(cap(knees[i], feet[i], shinR, 0.9, legM, 0.6));
     // foot: points where the body faces
     const toe: V3 = [feet[i][0] + f[0] * 1.5, feet[i][1] + f[1] * 1.5, Math.max(0.55, feet[i][2] - 0.4)];
@@ -538,6 +545,17 @@ export function build3D(L: Look, w: Dress3D, r: Rig3): Built {
     P.push(ell([head[0], head[1], head[2] + 0.75], f, [2.75, 2.75, 2.75], hm, 0.3));
     P.push(ell([head[0], head[1], head[2] - 0.25], f, [2.95, 2.95, 0.42], mat(w.headTrim, { spec: 0.8, lo: 0.35, hi: 1.4 }), 0.1));
     P.push(cap([head[0] + f[0] * 2.65, head[1] + f[1] * 2.65, head[2] + 0.2], [head[0] + f[0] * 2.75, head[1] + f[1] * 2.75, head[2] - 1.8], 0.38, 0.3, hm, 0.1));
+    if (!monster || heroFull) {
+      // a hero's helm: a raised comb from brow to nape, cheek guards hanging past the jaw, a riveted brow band
+      const at = (a: number, si: number, z: number): V3 => [head[0] + f[0] * a + s[0] * si, head[1] + f[1] * a + s[1] * si, head[2] + z];
+      P.push(cap(at(2.2, 0, 2.6), at(0, 0, 3.75), 0.5, 0.55, hm, 0.3), cap(at(0, 0, 3.75), at(-2.4, 0, 2.5), 0.55, 0.45, hm, 0.3));
+      for (const sg of [-1, 1]) P.push(ell(at(0.9, sg * 2.45, -1.2), f, [1.35, 0.55, 1.35], hm, 0.3));
+      const rivet = mat(shade(w.headTrim, 1.25), { spec: 1, lo: 0.6, hi: 1.5, n: 4 });
+      for (let k = 0; k < 8; k++) {
+        const an = (k / 8) * Math.PI * 2, ca = Math.cos(an), sa = Math.sin(an);
+        P.push(sphere(at(ca * 2.98, sa * 2.98, -0.25), 0.3, rivet, 0.05));
+      }
+    }
     if ((monster || heroFull) && w.plume !== undefined) { // a horsehair crest from brow to nape
       const pm = mat(w.plume, { lo: 0.4, hi: 1.35, grain: 0.25 });
       const at = (a: number, z: number): V3 => [head[0] + f[0] * a, head[1] + f[1] * a, head[2] + z];
