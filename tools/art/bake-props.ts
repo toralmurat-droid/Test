@@ -14,6 +14,7 @@ import { ELEMENTS3D } from "./paint/elements3d";
 import { TENT3D } from "./paint/tent3d";
 import { SHARDS3D } from "./paint/shards3d";
 import { STANDARDS3D } from "./paint/standards3d";
+import { LUTIER3D } from "./paint/lutier3d";
 import { spiritLantern } from "../../client/src/lanternArt";
 import * as el from "../../client/src/elementArt";
 import { standingStone, throne } from "../../client/src/throneArt";
@@ -66,7 +67,7 @@ mkdirSync(OUT, { recursive: true });
 const PREVIEW = process.env.PREVIEW;
 if (PREVIEW) mkdirSync(PREVIEW, { recursive: true });
 // the land kits (settlement network step 3): one file per land in paint/landKit/
-for (const P of [...PROPS3D, ...SIEGE_WORKS, ...DUNGEON3D, ...DEEP3D, ...WRECK3D, ...ELEMENTS3D, ...TENT3D, ...SHARDS3D, ...STANDARDS3D, ...OAKVALE_KIT, ...MOORS_KIT, ...BADLANDS_KIT, ...SINKHOLES_KIT, ...SUNSCAR_KIT, ...CROWN_KIT]) {
+for (const P of [...PROPS3D, ...SIEGE_WORKS, ...DUNGEON3D, ...DEEP3D, ...WRECK3D, ...ELEMENTS3D, ...TENT3D, ...SHARDS3D, ...STANDARDS3D, ...LUTIER3D, ...OAKVALE_KIT, ...MOORS_KIT, ...BADLANDS_KIT, ...SINKHOLES_KIT, ...SUNSCAR_KIT, ...CROWN_KIT]) {
   if (only.length && !only.includes(P.key)) continue;
   const t0 = Date.now();
   const sheet = bakeSheet(P.w, P.h, P.frames, (f) => renderProp(P.model(f), P.w, P.h, P.ox, P.oy), (P as { shadow?: number }).shadow ?? 0);

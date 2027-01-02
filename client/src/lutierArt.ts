@@ -18,7 +18,17 @@ export function lutierTextures(scene: Phaser.Scene) {
   }
 }
 
+/**
+ * The stall rebuilt in 3D (tools/art/paint/lutier3d.ts, baked to assets/hd/props, loaded with worldProps BAKED_PROPS):
+ * frame size and feet of each baked sheet. When it loaded, sheet() keeps it and the painted version is not drawn.
+ */
+export const LU3D: Record<string, { w: number; h: number; ox: number; oy: number }> = {
+  lu_bench: { w: 76, h: 68, ox: 38, oy: 50 }, lu_rack: { w: 84, h: 96, ox: 42, oy: 76 },
+};
+
 /** Origin (x, y fractions) of each stall texture: the spot that stands on the decor's tile position. */
-export function lutierOrigin(prop: string): [number, number] {
+export function lutierOrigin(prop: string, scene?: Phaser.Scene): [number, number] {
+  const b = LU3D[prop], tex = scene?.textures.exists(prop) ? scene.textures.get(prop) : undefined;
+  if (b && tex && tex.get(0).width === b.w) return [b.ox / b.w, (b.oy - 2) / b.h];
   return prop === "lu_bench" ? [BN_BX / BN_W, (BN_BY - 2) / BN_H] : [RK_BX / RK_W, (RK_BY - 2) / RK_H];
 }
