@@ -74,7 +74,7 @@ function keptFrames(meta: any, npc: boolean): number[] {
  * frame keeping its old number, so animations, gear overlays (same numbers), forged recolours and pixel reads work
  * unchanged. Sheets in another layout (skill moves, the old `?pixel=1` art) are left alone.
  */
-export function packSheet(scene: Phaser.Scene, key: string, npc = false) {
+export function packSheet(scene: Phaser.Scene, key: string, npc = false, trim = false) {
   if (!HD_CHARS || !scene.textures.exists(key)) return;
   const meta = scene.cache.json.get("characters_meta");
   const tex = scene.textures.get(key), F = CHAR_FRAME;
@@ -84,17 +84,29 @@ export function packSheet(scene: Phaser.Scene, key: string, npc = false) {
   canvas.width = cols * F; canvas.height = Math.ceil(keep.length / cols) * F;
   const ctx = canvas.getContext("2d")!, img = tex.getSourceImage() as CanvasImageSource;
   keep.forEach((n, i) => { const f = tex.get(n); ctx.drawImage(img, f.cutX, f.cutY, F, F, (i % cols) * F, Math.floor(i / cols) * F, F, F); });
+  // A sheet drawn before an animation got more frames has those cells empty: leave them out (registerCharSheet then
+  // plays the frames there are). Gear overlays keep every cell, since an empty overlay cell is normal.
+  const blank = new Set<number>();
+  if (trim) {
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data, W = canvas.width;
+    keep.forEach((n, i) => {
+      const x0 = (i % cols) * F, y0 = Math.floor(i / cols) * F;
+      for (let y = y0; y < y0 + F; y++) for (let x = x0; x < x0 + F; x++) if (px[(y * W + x) * 4 + 3]) return;
+      blank.add(n);
+    });
+  }
   scene.textures.remove(key);
   const out = scene.textures.addCanvas(key, canvas);
   if (!out) return;
-  keep.forEach((n, i) => out.add(n, 0, (i % cols) * F, Math.floor(i / cols) * F, F, F));
+  keep.forEach((n, i) => { if (!blank.has(n)) out.add(n, 0, (i % cols) * F, Math.floor(i / cols) * F, F, F); });
   out.setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
 /** Pixel art on the world's texel grid: NEAREST sampling (the game is antialiased otherwise), and the sheet's animations `${name}_${anim}`. */
 function registerCharSheet(scene: Phaser.Scene, name: string) {
   const npc = isNpcSheet(name);
-  if (HD_CHARS) { packSheet(scene, name, npc); scene.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST); }
+  if (HD_CHARS) { packSheet(scene, name, npc, true); scene.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST); }
+  const tex = scene.textures.get(name);
   const meta = scene.cache.json.get("characters_meta");
   const packedNpc = npc && HD_CHARS && !scene.textures.get(name).has(meta.animations.attack2_down?.frames?.[0]);
   for (const [anim, a] of Object.entries<any>(meta.animations)) {
@@ -102,7 +114,10 @@ function registerCharSheet(scene: Phaser.Scene, name: string) {
     if (scene.anims.exists(key)) continue;
     const sub = packedNpc ? NPC_STAND_IN[animBase(anim)] : undefined;
     const src = sub ? meta.animations[`${sub}${anim.slice(anim.lastIndexOf("_"))}`] ?? a : a;
-    scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(name, { frames: src.frames }), frameRate: src.fps, repeat: src.loop ? -1 : 0 });
+    // older sheets (NPCs, archived heroes) lack the newer in-between frames: play what they have in the same time
+    const frames: number[] = HD_CHARS ? src.frames.filter((f: number) => tex.has(f as unknown as string)) : src.frames;
+    const use = frames.length ? frames : src.frames, fps = src.fps * use.length / src.frames.length;
+    scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(name, { frames: use }), frameRate: fps, repeat: src.loop ? -1 : 0 });
   }
 }
 

@@ -16,11 +16,14 @@ export const PAINT_COLS = 8;
 const FLUID = new Set(["walk", "run", "walk2"]);
 /** Attacks drawn as 8 in-between frames in painted sheets (same duration as the 4-frame ones). */
 const SWING8 = new Set(["attack", "attack2", "attack3", "attack4", "attack5"]);
+/** Painted sheets: more in-between frames for reactions, same duration (frames, fps). */
+const MORE: Record<string, [number, number]> = { hit: [4, 20], ko: [8, 12], skill: [8, 20] };
 /** Animation list for a sheet: painted sheets get 8-frame (smoother) walk/run cycles and attack swings. */
 export function animsOf(painted: boolean) {
   return ANIMS.map((a) => !painted ? a
     : FLUID.has(a.name) ? { ...a, frames: PAINT_COLS, fps: Math.round(a.fps * 8 / 6) }
-    : SWING8.has(a.name) ? { ...a, frames: PAINT_COLS, fps: a.fps * 2 } : a);
+    : SWING8.has(a.name) ? { ...a, frames: PAINT_COLS, fps: a.fps * 2 }
+    : MORE[a.name] ? { ...a, frames: MORE[a.name][0], fps: MORE[a.name][1] } : a);
 }
 /** Value of a 4-key attack table at a fractional phase (extrapolates a little before 0 for anticipation). */
 const keyAt = (arr: number[], t: number) => {
@@ -1396,6 +1399,34 @@ function rotateLying(src: Canvas, key: string): Canvas {
   return layDown(r, key);
 }
 
+/**
+ * A frame turned `deg` clockwise about the feet (head toward the right, as rotateLying), sliding toward where
+ * the lying frame centres the body, so a fall tips over smoothly instead of snapping flat.
+ */
+function tilt(src: Canvas, deg: number): Canvas {
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), px = FW / 2, py = 29.5 * K;
+  let top = FH;
+  for (let y = 0; y < FH && top === FH; y++) for (let x = 0; x < FW; x++) if (src.alpha(x, y)) { top = y; break; }
+  const slide = -s * Math.max(0, py - top) / 2, out = mk();
+  groundShadow(out, 16 + slide / K, 29, 11 - 5 * Math.cos(a), 1.5, 70);
+  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+    // 4 samples a texel: kept when at least 2 land on the body (no stray specks or holes along the turned edges)
+    let hit = 0, best: [number, number] | null = null, bd = 9;
+    for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+      const dx = x + ox - px - slide, dy = y + oy - py, fx = px + dx * c + dy * s, fy = py - dx * s + dy * c;
+      const sx = Math.floor(fx), sy = Math.floor(fy);
+      if (sx < 0 || sy < 0 || sx >= FW || sy >= FH) continue;
+      const g = src.get(sx, sy);
+      if (!g[1]) continue;
+      hit++;
+      const d = Math.abs(fx - sx - 0.5) + Math.abs(fy - sy - 0.5);
+      if (d < bd) { bd = d; best = g; }
+    }
+    if (hit >= 2 && best) out.pxN(x, y, best[0], best[1]);
+  }
+  return out;
+}
+
 function stars(c: Canvas, t: number) {
   const pts = [[0, 0], [5, -1], [10, 0]];
   pts.forEach(([x, y], i) => {
@@ -1415,6 +1446,8 @@ const cycle = () => [...Array(PAINT_COLS).keys()].map((t) => (t * 2 * Math.PI) /
  * the impact held for two frames and an easing follow-through back toward guard.
  */
 const SWING_T = [-0.2, -0.45, 0.35, 1.0, 1.7, 2.0, 2.5, 3.0];
+/** Painted skill cast: a slow gather, the release held, then a settle. */
+const SKILL_T = [-0.3, 0.2, 0.7, 1.2, 1.8, 2.1, 2.6, 3.0];
 function swing8(hero: Hero, B: (t: number) => Pose, move?: MoveId, leanIn = false): Canvas[] {
   return SWING_T.map((at, t) => {
     const attack = Math.max(0, Math.min(3, Math.round(at)));
@@ -1725,6 +1758,14 @@ export function animFrames(hero: Hero, anim: string, dir: Dir): Canvas[] {
         const f3 = shift(renderFrame(hero, { ...B(3), attack: 3 }), 2);
         return [f0, f1, f2, f3];
       }
+      if (fluid()) return SKILL_T.map((at, t) => { // painted: 8 frames gathering power, release, settle
+        const attack = Math.max(0, Math.min(3, Math.round(at))), dip = Math.max(0, 1 - Math.abs(at - 2) * 1.4);
+        const f = renderFrame(hero, { ...B(t), attack, attackT: at, move: "a3", bob: dip, crouch: at < 0.5 ? 1 - Math.max(0, at) : dip * 0.5 });
+        aura(f, col, t, at >= 0.8);
+        if (at >= 1.7 && at < 2.5) arc(f, 16, 19, 13 + (at - 1.7) * 2.5, 0, 359, rgbMix(col, 0xffffff, 0.4), 170 - (at - 1.7) * 90);
+        if (at >= 2.5) arc(f, 16, 19, 15, 0, 359, col, 110 - (at - 2.5) * 100);
+        return f;
+      });
       return [0, 1, 2, 3].map((attack, t) => {
         const f = renderFrame(hero, { ...B(t), attack, move: "a3", bob: attack === 2 ? 1 : 0, crouch: attack === 0 ? 1 : 0 });
         aura(f, col, t, attack >= 1);
@@ -1735,12 +1776,27 @@ export function animFrames(hero: Hero, anim: string, dir: Dir): Canvas[] {
     }
     case "hit": {
       const a = renderFrame(hero, { ...B(0), lean: 2, expr: "squint" }, true, 0.55);
+      if (fluid()) return [a, // painted: snap back, hold, recover
+        renderFrame(hero, { ...B(1), lean: 2.6, crouch: 0.6, expr: "squint" }, true, 0.2),
+        renderFrame(hero, { ...B(2), lean: 1.6, crouch: 0.3, expr: "squint" }),
+        renderFrame(hero, { ...B(3), lean: 0.6, expr: "n" })];
       return [a, renderFrame(hero, { ...B(1), lean: 1, expr: "squint" })];
     }
     case "ko": {
       const lying = rotateLying(renderFrame(hero, { ...B(0), expr: "x" }, false), `${hero.name}|${hero.weaponKind}|${dir}|ko`);
       const last = rotateLying(renderFrame(hero, { ...B(0), expr: "x" }, false), `${hero.name}|${hero.weaponKind}|${dir}|ko`);
       stars(last, 0);
+      if (fluid()) { // painted: recoil, stagger, buckle to the knees, tip over, land with a small bounce
+        const knee = (t: number) => renderFrame(hero, { ...B(t), crouch: 3, lean: 1, expr: "x" }, false);
+        const bounce = mk(); bounce.blit(lying, 0, -0.5);
+        return [
+          renderFrame(hero, { ...B(0), lean: 2, expr: "squint" }, true, 0.35),
+          renderFrame(hero, { ...B(1), lean: 2.6, crouch: 1, expr: "squint" }),
+          renderFrame(hero, { ...B(2), lean: 1.6, crouch: 2, expr: "x" }),
+          renderFrame(hero, { ...B(3), crouch: 3, lean: 1, expr: "x" }),
+          tilt(knee(4), 28), tilt(knee(5), 62), bounce, last,
+        ];
+      }
       return [
         renderFrame(hero, { ...B(0), lean: 2, expr: "squint" }),
         renderFrame(hero, { ...B(1), crouch: 3, lean: 1, expr: "x" }),
