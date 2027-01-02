@@ -217,6 +217,8 @@ export function blob(c: V3, ru: number, rv: number, rz: number, m: Mat, k = 0.5,
  * Cloth / net / board: a thin sheet from corner a along e1 (s) and e2 (t), pushed along its normal by warp(s, t).
  * `keep(s, t)` false = a hole (tapered tails, rips, net mesh). Thickness th texels.
  */
+/** Distance reported inside a cloth hole: past ROUND + WEAR, or weathering would fill the hole back in. */
+const HOLE = WEAR_ON ? ROUND + WEAR + 0.1 : 0.35;
 export function cloth(a: V3, e1: V3, e2: V3, m: Mat, warp: (s: number, t: number) => number = () => 0, keep: (s: number, t: number) => boolean = () => true, th = 0.45): Prim {
   const l1 = Math.hypot(...e1), l2 = Math.hypot(...e2);
   const u1: V3 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
@@ -236,8 +238,8 @@ export function cloth(a: V3, e1: V3, e2: V3, m: Mat, warp: (s: number, t: number
     const cs = clamp(s), ct = clamp(t);
     const off = Math.hypot((s - cs) * l1, (t - ct) * lw); // distance past the edge, in the plane
     const dn = Math.abs(N - warp(cs, ct)) * 0.6 - th;
-    if (off > 0) return keep(cs, ct) ? Math.max(dn, off) : Math.max(dn, off, 0.35);
-    return keep(s, t) ? dn : Math.max(dn, 0.35);
+    if (off > 0) return keep(cs, ct) ? Math.max(dn, off) : Math.max(dn, off, HOLE);
+    return keep(s, t) ? dn : Math.max(dn, HOLE);
   } };
 }
 /** Wood grain along an axis ("u" | "v" | "z"): long streaks and the odd dark knot. */
