@@ -256,7 +256,6 @@ export class SkillFx {
     this.scene.tweens.add({ targets: g, alpha: 0, duration: ms, delay: 40, onComplete: () => g.destroy() });
   }
 
-  /** Bright crescent swipe around a point (weapon trail). */
   /**
    * A blade smear in pixels: a crescent that sweeps open over ~90 ms, thick and white-hot at the leading edge, tapering
    * and cooling through the style's colours toward the tail, a dithered ragged rim, then it burns out tail first.
