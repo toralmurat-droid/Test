@@ -7,7 +7,7 @@
  * and a contact shadow cast by the model's own feet. Shading uses the same flat ramps and ordered dither as the
  * painted props, and the same 1px outline as worldProps.sheet(), so the baked sheet drops in under the same key.
  */
-import { hash3, scene, type Mat, type Prim, type V3 } from "./mob3d";
+import { hash3, noise3, scene, type Mat, type Prim, type V3 } from "./mob3d";
 
 export type { V3 };
 /** A prop model: prims plus glowing texels, light spill and a ground ellipse under it (model space, texels). */
@@ -26,6 +26,22 @@ export interface PropModel {
 export type PMat = Mat & { sub?: (x: number, y: number, z: number) => Mat | undefined };
 
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+/**
+ * Weathering (Murat 2027-01-02: "anything too sharp or too right angled should look more realistic"): every surface is
+ * rounded by ROUND texels (no knife-edged corners) and pushed in and out by slow noise, up to WEAR texels on wood,
+ * stone and cloth (a worn, hand-made wobble instead of ruler-straight planes), far less on metal (glinting, spec >= 0.5).
+ * PROP_WEAR=0 bakes the old crisp models (comparisons).
+ */
+const WEAR_ON = process.env.PROP_WEAR !== "0";
+export const ROUND = 0.4, WEAR = 0.55;
+function weathered(ps: Prim[], x: number, y: number, z: number): number {
+  const d = scene(ps, x, y, z, null);
+  if (!WEAR_ON || d > 2.5) return d;
+  const w = { m: null as Mat | null }; scene(ps, x, y, z, w);
+  const amp = w.m && w.m.spec >= 0.5 ? WEAR * 0.2 : WEAR;
+  const n = noise3(x / 3.1, y / 3.1, z / 3.1) * 0.7 + noise3(x / 1.3 + 7, y / 1.3, z / 1.3) * 0.3;
+  return d - ROUND + (n - 0.5) * 2 * amp;
+}
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const dith = (x: number, y: number) => BAYER[(y & 3) * 4 + (x & 3)];
 const L: V3 = (() => { const l: V3 = [0.32, 0.62, 0.8]; const n = Math.hypot(...l); return [l[0] / n, l[1] / n, l[2] / n]; })();
@@ -48,11 +64,12 @@ export function renderProp(model: PropModel, W: number, H: number, ox: number, o
   const ps = model.prims.filter((p) => !p.inner);
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of ps) { u0 = Math.min(u0, p.lo[0]); u1 = Math.max(u1, p.hi[0]); v0 = Math.min(v0, p.lo[1]); v1 = Math.max(v1, p.hi[1]); z0 = Math.min(z0, p.lo[2]); z1 = Math.max(z1, p.hi[2]); }
+  const grow = WEAR_ON ? ROUND + WEAR : 0; u0 -= grow; v0 -= grow; z0 -= grow; u1 += grow; v1 += grow; z1 += grow;
   const at = (X: number, Y: number, s: number): V3 => [(s + X) / 2, (s - X) / 2, s / 2 - Y];
-  const sd = (p: V3) => scene(ps, p[0], p[1], p[2], null);
+  const sd = (p: V3) => weathered(ps, p[0], p[1], p[2]);
   const norm = (p: V3): V3 => {
-    const e = 0.1, [x, y, z] = p;
-    const n: V3 = [scene(ps, x + e, y, z, null) - scene(ps, x - e, y, z, null), scene(ps, x, y + e, z, null) - scene(ps, x, y - e, z, null), scene(ps, x, y, z + e, null) - scene(ps, x, y, z - e, null)];
+    const e = 0.1, [x, y, z] = p, W = (a: number, b: number, c: number) => weathered(ps, a, b, c);
+    const n: V3 = [W(x + e, y, z) - W(x - e, y, z), W(x, y + e, z) - W(x, y - e, z), W(x, y, z + e) - W(x, y, z - e)];
     const l = Math.hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l];
   };
   /** Soft shadow toward the light: 1 = lit, 0 = fully shaded. */

@@ -1,0 +1,8 @@
+{
+  "date": "2027-01-02",
+  "title": "Worn edges",
+  "changes": [
+    "Props no longer have ruler-straight, knife-sharp edges: towers, carts, racks, stalls, tents and the other 3D-built props are rounded and slightly uneven, like hand-cut wood and weathered stone.",
+    "The painted props and buildings get the same treatment: every block's edges roll over into a lit bevel and its faces bulge a little."
+  ]
+}
