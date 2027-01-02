@@ -1,5 +1,5 @@
 {
- "sources": "b5afa8999ef69f7d",
+ "sources": "007c4466099542e5",
  "clips": {
   "w_firebolt": {
    "ms": 3050,
@@ -115,7 +115,7 @@
   },
   "su_blades": {
    "ms": 4050,
-   "frames": 81
+   "frames": 82
   },
   "su_colossus": {
    "ms": 5250,
