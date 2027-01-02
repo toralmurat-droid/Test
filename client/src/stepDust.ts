@@ -50,7 +50,12 @@ function puffAt(scene: Phaser.Scene, now: number): Puff | undefined {
     speedX: { onEmit: () => q.vx + (Math.random() - 0.5) * q.spread },
     speedY: { onEmit: () => q.vy - q.up * (0.5 + Math.random()) },
     accelerationY: { onEmit: () => (q.splash ? 90 : 6) },
-    scale: { onEmit: () => q.splash ? 0.07 + Math.random() * 0.05 : 0.18 + Math.random() * 0.1, onUpdate: (_p: any, _k: any, t: number, v: number) => (q.splash ? v : v * (1 + t * 1.2)) },
+    // onUpdate gets the particle's current scale: growing from that compounded every frame and a puff swelled into a
+    // haze over the whole screen (reel 2027-01-02). Grow from the size it was thrown at instead.
+    scale: {
+      onEmit: (p: any) => { p.grow = q.splash ? 0 : 1.2; return (p.s0 = q.splash ? 0.07 + Math.random() * 0.05 : 0.18 + Math.random() * 0.1); },
+      onUpdate: (p: any, _k: any, t: number) => p.s0 * (1 + t * p.grow),
+    },
     alpha: { start: 1, end: 0 },
   });
   isoAnchor(q.em, q.at);
@@ -74,12 +79,14 @@ function kick(scene: Phaser.Scene, now: number, x: number, y: number, ground: Gr
   q.free = now + 700;
 }
 
-type Walker = { sprite: Phaser.GameObjects.Sprite; running?: boolean; dust?: { f: number; k: string; x: number; y: number; vx: number; vy: number; ran: number } };
+type Walker = { sprite: Phaser.GameObjects.Sprite; running?: boolean; dust?: { f: number; k: string; x: number; y: number; vx: number; vy: number; ran: number; last: number } };
+/** Fewest ms between two puffs of one hero: a real run lands a foot every ~170 ms at most. */
+const MIN_GAP = 140;
 
 /** Once per frame for a hero on screen, after its animation is chosen. */
 export function stepDust(scene: Phaser.Scene, e: Walker, moving: boolean, now: number, act: number) {
   const s = e.sprite, key = s.anims.currentAnim?.key ?? "", f = s.anims.currentFrame?.index ?? 0;
-  const d = (e.dust ??= { f: -1, k: "", x: s.x, y: s.y, vx: 0, vy: 0, ran: 0 });
+  const d = (e.dust ??= { f: -1, k: "", x: s.x, y: s.y, vx: 0, vy: 0, ran: 0, last: 0 });
   // screen velocity (smoothed), so the dust trails behind whatever way the hero runs on screen
   const sx = isoX(s.x, s.y) - isoX(d.x, d.y), sy = isoY(s.x, s.y) - isoY(d.x, d.y);
   if (Math.abs(sx) + Math.abs(sy) < 20) { d.vx += (sx - d.vx) * 0.3; d.vy += (sy - d.vy) * 0.3; }
@@ -87,18 +94,22 @@ export function stepDust(scene: Phaser.Scene, e: Walker, moving: boolean, now: n
   const run = key.includes("_run_"), walk = key.includes("_walk");
   if (run) d.ran = now;
   const g = groundAt(s.x, s.y);
-  // a footfall (frames 1 and 5 of the 8-frame cycles), also when a slow frame rate skipped past it
-  const from = key === d.k ? d.f : f - 1, n = (f - from + 8) % 8, hit = n > 0 && n < 8 && [1, 5].find((c) => (c - from + 8) % 8 > 0 && (c - from + 8) % 8 <= n);
-  if ((run || walk) && hit) {
+  // a footfall (frames 1 and 5 of the 8-frame cycles), also when a slow frame rate skipped past it. A new animation
+  // (turning, walk <-> run, back from a swing) restarts on frame 1: that is no footfall, or every turn in a fight threw
+  // a puff and the pooled dust piled up into a haze over the whole screen.
+  const from = key === d.k ? d.f : f, n = (f - from + 8) % 8, hit = n > 0 && n < 8 && [1, 5].find((c) => (c - from + 8) % 8 > 0 && (c - from + 8) % 8 <= n);
+  if ((run || walk) && hit && now - d.last >= MIN_GAP) {
     // dust thrown back and out from the planted foot
     const look = LOOK[g];
     if (look && (run || look.walk)) {
       const m = Math.hypot(d.vx, d.vy) || 1, bx = -d.vx / m, by = -d.vy / m, side = hit === 1 ? 1 : -1;
+      d.last = now;
       kick(scene, now, s.x + by * side * 2.5, s.y - bx * side * 1.2, g, act, run ? 1 : 0.5, bx * (run ? 14 : 7), by * (run ? 7 : 4));
     }
   }
   // a hard stop from a run skids a fan of dust forward
-  if (!moving && d.ran && now - d.ran < 120 && !key.includes("_run_")) {
+  if (!moving && d.ran && now - d.ran < 120 && !key.includes("_run_") && now - d.last >= MIN_GAP) {
+    d.last = now;
     const m = Math.hypot(d.vx, d.vy) || 1;
     kick(scene, now, s.x, s.y, g, act, 1.5, (d.vx / m) * 18, (d.vy / m) * 8, 14);
     d.ran = 0;

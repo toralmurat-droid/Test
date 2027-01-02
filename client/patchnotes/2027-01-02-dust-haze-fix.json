@@ -1,0 +1,8 @@
+{
+  "date": "2027-01-02",
+  "title": "Clear air in fights",
+  "changes": [
+    "Fixed the footstep dust swelling into a grey haze that could cover the whole screen during fights.",
+    "Heroes no longer kick up a puff every time they turn or swing: dust rises only on real footfalls."
+  ]
+}
