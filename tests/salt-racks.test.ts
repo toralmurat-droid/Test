@@ -15,8 +15,9 @@ function hero(done: string[]) {
   return { quests } as any;
 }
 
-test("bare racks before either quest, and with no hero", () => {
-  assert.equal(rackLook(undefined), "bare");
+test("bare racks before either quest; nothing decided before the quests arrive", () => {
+  assert.equal(rackLook(undefined), undefined);
+  assert.equal(rackLook({} as any), undefined);
   assert.equal(rackLook(hero([])), "bare");
 });
 test("herring after Smoke and Salt, cod after Salt and Steel, both = the full rack", () => {

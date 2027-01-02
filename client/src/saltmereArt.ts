@@ -454,8 +454,8 @@ let rackShown: RackLook | undefined;
  * Hangs this hero's catch on the drying lines (rackLook): bakes that look's sheet the first time it is needed and
  * swaps every rack to it. Cheap to call every frame: it only works when the look changes.
  */
-export function setSaltRacks(scene: Phaser.Scene, look: RackLook) {
-  if (!ISO || look === rackShown || !racks.length || !racks[0].scene) return;
+export function setSaltRacks(scene: Phaser.Scene, look: RackLook | undefined) {
+  if (!ISO || !look || look === rackShown || !racks.length || !racks[0].scene) return;
   rackShown = look;
   const key = RACK_KEY[look];
   sheet(scene, key, FISHRACK.W, FISHRACK.H, N, fishLine(look === "full" || look === "cod", look === "full" || look === "herring"), 0);
