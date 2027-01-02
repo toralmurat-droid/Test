@@ -11,7 +11,8 @@ import { wood } from "./isoProps";
  *
  * Bonfire-style pixel art like Brann's smithy (smithy.ts): 1.5 texels per world px, flat ramps with ordered dithering,
  * light from the top left, a dark outline. A glint runs over the metal now and then and the cloth stirs in the wind.
- * Cosmetic only (collision is NPC_DECOR.solid).
+ * Cosmetic only (collision is NPC_DECOR.solid). Baked 3D versions (tools/art/paint/armoury3d.ts, worldProps BAKED_PROPS) load
+ * under the same keys with the same frames and feet; the painted ones here are the fallback.
  */
 export const AR_TX = 1.5;
 const N = 12;
