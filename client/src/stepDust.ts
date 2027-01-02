@@ -80,8 +80,8 @@ function kick(scene: Phaser.Scene, now: number, x: number, y: number, ground: Gr
 }
 
 type Walker = { sprite: Phaser.GameObjects.Sprite; running?: boolean; dust?: { f: number; k: string; x: number; y: number; vx: number; vy: number; ran: number; last: number } };
-/** Fewest ms between two puffs of one hero: a real run lands a foot every ~170 ms at most. */
-const MIN_GAP = 140;
+/** Fewest ms between two footfall puffs of one hero: a full-speed run (timeScale 1.6) lands a foot every ~104 ms. */
+const MIN_GAP = 90;
 
 /** Once per frame for a hero on screen, after its animation is chosen. */
 export function stepDust(scene: Phaser.Scene, e: Walker, moving: boolean, now: number, act: number) {
@@ -108,8 +108,7 @@ export function stepDust(scene: Phaser.Scene, e: Walker, moving: boolean, now: n
     }
   }
   // a hard stop from a run skids a fan of dust forward
-  if (!moving && d.ran && now - d.ran < 120 && !key.includes("_run_") && now - d.last >= MIN_GAP) {
-    d.last = now;
+  if (!moving && d.ran && now - d.ran < 120 && !key.includes("_run_")) {
     const m = Math.hypot(d.vx, d.vy) || 1;
     kick(scene, now, s.x, s.y, g, act, 1.5, (d.vx / m) * 18, (d.vy / m) * 8, 14);
     d.ran = 0;
