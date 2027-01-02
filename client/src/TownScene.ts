@@ -1,5 +1,7 @@
 import { preloadTrees3d } from "./trees3d";
 import Phaser from "phaser";
+import { setSaltRacks } from "./saltmereArt";
+import { rackLook } from "./saltRacks";
 import { MobFeed } from "./mobFeed";
 import type { MobViewMsg } from "../../shared/mobView";
 import { quake } from "./camfx";
@@ -3562,6 +3564,7 @@ export class TownScene extends Phaser.Scene {
 
   private guards = new Map<string, number>();
   private guardsAt = 0;
+  private racksAt = 0;
   private settled = 0;
   private lastMid = { x: NaN, y: NaN };
   /** Lift the loading screen once the hero is in, the camera has caught up with it and the ground around it is painted. */
@@ -4021,6 +4024,7 @@ export class TownScene extends Phaser.Scene {
     if (this.npcs) { this.npcs.hidePrompt = !!this.chests?.near || !!this.shrine?.near || !!this.portals?.near || !!this.waygates?.near || !!this.ferry?.near || !!this.stash?.near || !!this.bounty?.near; this.npcs.extraBlock = (this.bounty?.trackerBlock() ?? "") + (this.bounty?.writBlock() ?? "") + (this.qcarry?.trackerBlock(this.me, (id) => this.entities.get(id)?.state?.name ?? "A friend") ?? ""); }
     this.npcs?.objects.hideCarried(this.qcarry?.update(this.me, (id) => this.entities.get(id)));
     this.npcs?.update(meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, meEnt?.state);
+    if (meEnt?.state && now >= this.racksAt) { this.racksAt = now + 500; setSaltRacks(this, rackLook(meEnt.state)); } // Saltmere's racks follow this hero's quests
     this.grimoire?.update(meEnt?.state?.cls);
     this.ferry?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near || !!this.portals?.near);
     this.waygates?.update(meEnt?.state, meEnt && !meEnt.state.dead ? meEnt.sprite : undefined, !!this.npcs?.isOpen || !!this.chests?.near);
