@@ -18,6 +18,7 @@ import { LUTIER3D } from "./paint/lutier3d";
 import { ARMOURY3D } from "./paint/armoury3d";
 import { SMITHY3D } from "./paint/smithy3d";
 import { GORE3D } from "./paint/gore3d";
+import { CRYPT3D } from "./paint/crypt3d";
 import { spiritLantern } from "../../client/src/lanternArt";
 import * as el from "../../client/src/elementArt";
 import { standingStone, throne } from "../../client/src/throneArt";
@@ -70,7 +71,7 @@ mkdirSync(OUT, { recursive: true });
 const PREVIEW = process.env.PREVIEW;
 if (PREVIEW) mkdirSync(PREVIEW, { recursive: true });
 // the land kits (settlement network step 3): one file per land in paint/landKit/
-for (const P of [...PROPS3D, ...SIEGE_WORKS, ...DUNGEON3D, ...DEEP3D, ...WRECK3D, ...ELEMENTS3D, ...TENT3D, ...SHARDS3D, ...STANDARDS3D, ...LUTIER3D, ...ARMOURY3D, ...SMITHY3D, ...GORE3D, ...OAKVALE_KIT, ...MOORS_KIT, ...BADLANDS_KIT, ...SINKHOLES_KIT, ...SUNSCAR_KIT, ...CROWN_KIT]) {
+for (const P of [...PROPS3D, ...SIEGE_WORKS, ...DUNGEON3D, ...DEEP3D, ...WRECK3D, ...ELEMENTS3D, ...TENT3D, ...SHARDS3D, ...STANDARDS3D, ...LUTIER3D, ...ARMOURY3D, ...SMITHY3D, ...GORE3D, ...CRYPT3D, ...OAKVALE_KIT, ...MOORS_KIT, ...BADLANDS_KIT, ...SINKHOLES_KIT, ...SUNSCAR_KIT, ...CROWN_KIT]) {
   if (only.length && !only.includes(P.key)) continue;
   const t0 = Date.now();
   const sheet = bakeSheet(P.w, P.h, P.frames, (f) => renderProp(P.model(f), P.w, P.h, P.ox, P.oy), (P as { shadow?: number }).shadow ?? 0);
