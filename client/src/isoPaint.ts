@@ -32,6 +32,9 @@ export type Mat = (l: number, s: number, t: number, x: number, y: number) => num
 /** Plain material from a ramp, `bias` shifts it lighter (+) or darker (-). */
 export const mat = (pal: number[], bias = 0, k = 1): Mat => (l, _s, _t, x, y) => ramp(pal, l * k + bias, x, y);
 
+/** Edge roll of IsoPaint.box (units) and the largest bulge of its faces. */
+export const SOFT = 1.5, WOBBLE = 0.7;
+
 export class IsoPaint {
   private zb: Float32Array;
   /** Optional: told which model point (u, v, z) won each pixel, so a caller can clip or outline by ownership. */
@@ -77,9 +80,30 @@ export class IsoPaint {
   /** Axis box [u0,u1]x[v0,v1]x[z0,z1]; `m` gets (s, t) along the face (s across, t up; on the top s = u, t = v). */
   box(u0: number, u1: number, v0: number, v1: number, z0: number, z1: number, m: Mat, faces = 7) {
     const du = u1 - u0, dv = v1 - v0, dz = z1 - z0, k = 2.2;
-    if (faces & 1) this.surf((s, t) => [[u0 + s * du, v0 + t * dv, z1], [0, 0, 1]], Math.ceil(du * k) + 1, Math.ceil(dv * k) + 1, m);
-    if (faces & 2) this.surf((s, t) => [[u0 + s * du, v1, z0 + t * dz], [0, 1, 0]], Math.ceil(du * k) + 1, Math.ceil(dz * k) + 1, m);
-    if (faces & 4) this.surf((s, t) => [[u1, v0 + s * dv, z0 + t * dz], [1, 0, 0]], Math.ceil(dv * k) + 1, Math.ceil(dz * k) + 1, m);
+    // Worn edges (Murat 2027-01-02: nothing ruler-sharp): the faces' outer rims roll over by up to SOFT units, so each
+    // visible edge is a rounded, lit bevel instead of a knife line, and the face bulges a little with slow noise
+    // (a hand-cut block, not a CAD box). Thin boxes (planks, slats) round less, never more than a third of their size.
+    const R = Math.min(SOFT, du / 3, dv / 3, dz / 3), W = WOBBLE * Math.min(1, Math.min(du, dv, dz) / 3);
+    const sd = hsh(Math.round(u0 * 7), Math.round(v0 * 7 + z0 * 13), 71) * 50;
+    const roll = (e: number) => (e >= R || R <= 0 ? 0 : R - Math.sqrt(R * R - (R - e) * (R - e))); // inset at distance e from a rim
+    const bend = (e: number) => (e >= R || R <= 0 ? 0 : (R - e) / R); // how far the normal tips out there
+    const wob = (a: number, b: number) => W ? (Math.sin(a * 0.9 + sd) * Math.sin(b * 0.7 + sd * 1.3) + Math.sin((a + b) * 0.45 + sd * 0.7) * 0.6) * W * 0.5 : 0;
+    const rim = (a: number, la: number, b: number, lb: number) => { const ea = Math.min(a, la - a), eb = Math.min(b, lb - b); return [ea, eb, a < la - a ? -1 : 1, b < lb - b ? -1 : 1]; };
+    if (faces & 1) this.surf((s, t) => {
+      const [ea, eb, sa, sb] = rim(s * du, du, t * dv, dv), e = Math.min(ea, eb);
+      const n = norm([ea < eb ? sa * bend(ea) : 0, eb <= ea ? sb * bend(eb) : 0, 1]);
+      return [[u0 + s * du, v0 + t * dv, z1 - roll(e) + wob(s * du, t * dv) * (1 - bend(e))], n];
+    }, Math.ceil(du * k) + 1, Math.ceil(dv * k) + 1, m);
+    if (faces & 2) this.surf((s, t) => {
+      const [ea, eb, sa, sb] = rim(s * du, du, t * dz, dz), e = Math.min(ea, eb);
+      const n = norm([ea < eb ? sa * bend(ea) : 0, 1, eb <= ea ? sb * bend(eb) : 0]);
+      return [[u0 + s * du, v1 - roll(e) + wob(s * du, t * dz + 3) * (1 - bend(e)), z0 + t * dz], n];
+    }, Math.ceil(du * k) + 1, Math.ceil(dz * k) + 1, m);
+    if (faces & 4) this.surf((s, t) => {
+      const [ea, eb, sa, sb] = rim(s * dv, dv, t * dz, dz), e = Math.min(ea, eb);
+      const n = norm([1, ea < eb ? sa * bend(ea) : 0, eb <= ea ? sb * bend(eb) : 0]);
+      return [[u1 - roll(e) + wob(s * dv + 5, t * dz) * (1 - bend(e)), v0 + s * dv, z0 + t * dz], n];
+    }, Math.ceil(dv * k) + 1, Math.ceil(dz * k) + 1, m);
   }
   /** Round rod from a to b, radius r (a stick, a pole, a spear shaft). `s` runs along it. */
   rod(a: V3, b: V3, r: number, m: Mat) {
