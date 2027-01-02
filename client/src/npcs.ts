@@ -325,7 +325,7 @@ export class NpcLayer {
         continue;
       }
       if (d.prop.startsWith("lu_")) { // Wren's bench and lute rack (lutierArt.ts)
-        const [ox, oy] = lutierOrigin(d.prop);
+        const [ox, oy] = lutierOrigin(d.prop, scene);
         scene.add.sprite(x, y, d.prop, 0).setOrigin(ox, oy).setScale(d.scale / LU_TX).setDepth(y).setFlipX(!!d.flip).play({ key: `${d.prop}_idle`, startFrame: Math.floor(d.x * 5) % 6 });
         continue;
       }
