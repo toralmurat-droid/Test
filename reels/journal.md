@@ -360,3 +360,15 @@ POSTED 2026-12-31 17:24: reels/2026-12-31-pocket-badlands (type: updates) https:
 - Next: Sat 01-02 war report (one live battle + 2 short lines); Sun 01-03 Reckoning result (Crown, Sat 19:00 Zurich).
 
 POSTED 2027-01-01 17:19: reels/2027-01-01-glass-stings (type: mobs) https://www.instagram.com/reel/DhqNxc1ioXO/
+
+## STATS 2027-01-02 (17:10 Zurich)
+- glass-stings (mobs, first Glasswind Flats footage, 24 h): 122 views / 108 reach, avg watch 3.7 s, 1 like: at the pool, in line with the bright-biome posts.
+- pocket-badlands (updates, phones, 48 h): 130 / 104, 4.7 s, 1 like (flat after day 1). desert-snow 129 / 3.8 s, crown-night 74. Followers 5, 25 posts, 0 comments.
+- Lesson: three bright posts in a row all land at 122-130: brightness keeps reach at the pool but no longer breaks out of it; the only breakouts (buried-guards 450, red-badlands 203, lute-fight 175) had a visible threat + something new in frame 1. Best views by type: mobs 450 > exploration 203 > characters 175 > community 157 > gameplay 154 > updates 146 > mechanics 130.
+
+## 2027-01-02 camp-flips (Saturday war report #3, shrunk format)
+- Facts from play.fmtpa.ch/war.json (log 12-31 21:09 -> 01-02 16:09 UTC): Redfang Hollow flipped 10 times since 01-01 00:00 UTC (Host, Hide-Kin, Redfang, Wardens all held it; Veiled never); Wardens hold it now, Host sieging again (siege ends ~17:49 Zurich). Thane's Rest / Turfhallow swapped Host <-> Veiled 6 times. Territories: Wardens 23, Host 14, Redfang 13, Hide-Kin 12, Veiled 10. Reckoning tonight 19:00 Zurich, Veiled crowned.
+- Filmed IN Redfang Hollow (x240-263 rows 102-119, gates at x240/x263 rows 110-111; local world = Wardens watch post, same as live; inside: bandits + chief + brutes vs Warden troops, west gate: blobs + Mother Blob). Row 110 open end to end; (250,111), (254,111), (252,113) solid.
+- Shape (test = shrunk war report: one live battle, one story, 4 short lines): 'this camp flipped 10 times in 2 days' -> 'four clans held it since new year' -> 'bandits, blobs, Wardens all at once' -> 'who holds it by sunday?' -> end card. Blob Slayer 8.6 s, 5 cuts, ~11 s. No 'Wardens hold it now' line (siege could flip it before posting).
+- Take 1 dropped: bats (AoE) inside the camp provoked the Warden troops, the hero died in shot 2 and respawned in Oakvale ('No magic in Oakvale!'). Take 2 (basic attacks only) survived but the west-gate shot (236,111) was empty, so its text 'bandits, blobs, Wardens' was false. Take 3: all shots inside the stockade, attacks only, REEL_HEAL=1; battle (bandits vs Wardens) in frame 1. 11.0 s.
+- Next: Sun 01-03 Reckoning result (Crown, from war.json 'reck' after 21:00 Zurich tonight) unless Murat confirmed vote options.

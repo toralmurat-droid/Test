@@ -1,0 +1,175 @@
+{
+ "caption": "war report from the Riven Marches: Redfang Hollow changed hands 10 times since new year. the Ossuary Host, the Hide-Kin, the Redfang Compact and the Wardens all held it for a few hours, and the Host is back at the gate again. five AI clans fight day and night, heroes swear to a side and tip it ⚔️ tonight at 19:00 (Zurich) the Crown Keep is up for grabs too.\n\nwho holds it by sunday?\n\nplay.fmtpa.ch (link in bio)\n\n#pixelart #indiegame #mmorpg #browsergame #multiplayer #clanwar #pixelgame #rpg",
+ "music": "blob-slayer.mp3",
+ "musicStart": 8.6,
+ "shots": [
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    254,
+    110
+   ],
+   "route": [
+    [
+     247,
+     110
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1100,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1800,
+     "aim": "mob"
+    }
+   ],
+   "text": "this camp flipped\n10 times in 2 days"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    244,
+    112
+   ],
+   "route": [
+    [
+     244,
+     114
+    ],
+    [
+     249,
+     114
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1100,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1800,
+     "aim": "mob"
+    }
+   ],
+   "text": "four clans held it\nsince new year"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    252,
+    112
+   ],
+   "route": [
+    [
+     246,
+     112
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1100,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1800,
+     "aim": "mob"
+    }
+   ],
+   "text": "bandits and Wardens\nstill fight inside"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    238,
+    110
+   ],
+   "route": [
+    [
+     247,
+     110
+    ]
+   ],
+   "ms": 2200,
+   "text": "who holds it\nby sunday?"
+  },
+  {
+   "cls": "vampire",
+   "time": "day",
+   "grade": false,
+   "zoom": 3,
+   "textStyle": "voice",
+   "goto": [
+    259,
+    112
+   ],
+   "route": [
+    [
+     259,
+     116
+    ]
+   ],
+   "ms": 2200,
+   "casts": [
+    {
+     "id": "attack",
+     "at": 300,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1100,
+     "aim": "mob"
+    },
+    {
+     "id": "attack",
+     "at": 1800,
+     "aim": "mob"
+    }
+   ],
+   "text": "Redfang Hollow\nplay.fmtpa.ch",
+   "textAt": "center"
+  }
+ ]
+}
