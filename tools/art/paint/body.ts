@@ -2342,7 +2342,7 @@ function dress3D(r: Rig): Dress3D {
     head: hg, headCol: hat ? hat.color : L.headCol ?? 0x888888, headTrim: hat ? hat.accent : L.headTrim ?? 0xd9a93a,
     plume: hg === "cap" ? (hat ? hat.accent : L.plume ?? L.headTrim) : hg === "helm" && mob3D ? L.plume : undefined,
     legs: L.legs, legCol: L.legCol,
-    boots: shoes ? shoes.color : L.boots, bootStyle: shoes ? "leather" : L.bootStyle ?? "leather",
+    boots: shoes ? shoes.color : L.boots, bootStyle: shoes ? "leather" : L.bootStyle ?? "leather", bootTrim: shoes?.accent,
     wings: shoes?.style === "wings" ? shoes.accent : undefined,
     sleeve: L.sleeve, arms: L.arms, glove: L.glove,
     armour: gear?.slot === "armour" && gear.style === "trim" ? { col: gear.color, trim: gear.accent } : undefined,
