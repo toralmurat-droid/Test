@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-02",
+  "patch": 405,
+  "pr": 638,
+  "title": "Sharper blade sweeps",
+  "changes": [
+    "Slashing skills (Rend, Pounce, Thirst, sweeping skills, parry ripostes and the swings of legendary and mythic weapons) now draw a pixel blade smear in the skill's colours instead of a thin glowing line: it sweeps open hot at the leading edge, tapers toward the tail and crumbles away, throwing a few sparks."
+  ]
+}
