@@ -46,7 +46,7 @@ export interface Rig3 {
 }
 
 // ---- materials: ramps built from a single colour with the house hue shift (cool shadows, warm lights) ---------
-interface Mat { ramp: number[]; spec: number; grain: number; glow?: boolean }
+interface Mat { ramp: number[]; spec: number; grain: number; glow?: boolean; /** surface detail: a light offset at a world point (mail rings, plate seams, stitches) */ tex?: (x: number, y: number, z: number) => number }
 const rampCache = new Map<string, number[]>();
 /** How far a dark colour's ramp may be stretched up (heroes 2.8 so black cloth still reads; monsters stay dark and weathered). */
 let rampCap = 2.8, monster = false;
@@ -358,13 +358,41 @@ export function build3D(L: Look, w: Dress3D, r: Rig3): Built {
   const bootM = w.bootStyle === "bare" ? skin : mat(w.boots, { spec: w.bootStyle === "greave" ? 0.6 : 0.15, lo: 0.3, hi: 1.4 });
   const torsoM = w.torso === "bare" ? skin
     : w.torso === "mail" ? mat(w.torsoCol, { spec: 0.55, grain: 0.2, lo: 0.3, hi: 1.35 })
-      : w.torso === "plate" ? mat(w.torsoCol, { spec: 0.8, lo: 0.3, hi: 1.45 })
+      : w.torso === "plate" ? mat(w.torsoCol, heroFull || !monster ? { spec: 1.0, lo: 0.26, hi: 1.3 } : { spec: 0.8, lo: 0.3, hi: 1.45 })
         : mat(w.torsoCol, { grain: heroFull ? 0.12 : 0.05, lo: 0.36, hi: heroFull ? 1.18 : 1.38 });
   const trimM = w.trim !== undefined ? mat(w.trim, { spec: 0.7, lo: 0.45, hi: 1.45, n: 5 }) : null;
   const armArm = w.armour;
   const sleeveM = armArm ? mat(armArm.col, { spec: 0.8, lo: 0.3, hi: 1.45 }) : w.arms === "bare" ? skin : mat(w.sleeve, { grain: 0.05 });
   const handM = w.glove !== undefined ? mat(w.glove, { lo: 0.4, hi: 1.5 }) : skin;
   const linen = mat(LINEN, { lo: 0.45, hi: 1.12 });
+  // ---- surface detail of worn armour, in body space (pinned to the hips, so it moves with the body, not the frame)
+  if (heroFull || !monster) {
+    const bs = (x: number, y: number, z: number) => { const qx = x - pelvis[0], qy = y - pelvis[1]; return [qx * f[0] + qy * f[1], qx * s[0] + qy * s[1], z - pelvis[2]]; };
+    // riveted mail: staggered rows of rings, a dark gap under each row, a bright ring top now and then
+    const mailTex = (x: number, y: number, z: number) => {
+      const [a, si, h] = bs(x, y, z), row = Math.floor(h * 1.45), u = (a + si) * 1.1 + (row & 1) * 0.5;
+      const fr = h * 1.45 - row;
+      return fr < 0.34 ? -0.3 : (Math.floor(u) & 1) ? 0.1 : -0.08 + (fr > 0.7 && hash3(Math.floor(u), row, 7) > 0.65 ? 0.16 : 0);
+    };
+    // plate: overlapping lames over the belly (a dark seam, a lit top edge below it), a raised ridge down the front
+    const chestH = chest[2] - pelvis[2];
+    const plateTex = (x: number, y: number, z: number) => {
+      const [a, si, h] = bs(x, y, z);
+      let v = a > 0 && Math.abs(si) < 0.35 && h > 1 ? 0.14 : 0;
+      if (h < chestH - 0.6 && h > -1.5) { const l = (chestH - 0.6 - h) / 1.2, fr = l - Math.floor(l); v += fr < 0.24 ? -0.42 : fr < 0.45 ? 0.14 : 0; }
+      return v;
+    };
+    // leather: pale stitched seams down the sides and scuffs
+    const leatherTex = (x: number, y: number, z: number) => {
+      const [, si, h] = bs(x, y, z);
+      const stitch = Math.abs(Math.abs(si) - 1.35 * b) < 0.2 && ((h * 2.2) & 1) ? 0.2 : 0;
+      return stitch + (hash3(Math.floor(x * 0.7), Math.floor(y * 0.7), Math.floor(z * 0.7)) - 0.5) * 0.12;
+    };
+    if (w.torso === "mail") { Object.assign(torsoM, mat(w.torsoCol, { spec: 0.45, lo: 0.24, hi: 1.12 })); torsoM.tex = mailTex; }
+    else if (w.torso === "plate") torsoM.tex = plateTex;
+    else if (w.torso === "leather") torsoM.tex = leatherTex;
+    if (w.legs === "mail") { Object.assign(legM, mat(w.legCol, { spec: 0.4, lo: 0.24, hi: 1.12 })); legM.tex = mailTex; }
+  }
 
   if (L.bones) bones3D(L, w, r, P, f, s, { nearS, farS, nearE, farE, nearH, farH, hips, knees, feet, chest, pelvis, waist, head });
   else {
@@ -403,6 +431,15 @@ export function build3D(L: Look, w: Dress3D, r: Rig3): Built {
       const a = qx * f[0] + qy * f[1], si = qx * s[0] + qy * s[1];
       return Math.max(Math.hypot(a / (2.25 * b), si / (3.2 * b)) - 1, Math.abs(qz) - 0.32);
     }, trimM, 0.15));
+  }
+  if (w.torso === "plate" && (heroFull || !monster)) {
+    // pauldrons: a domed plate on each shoulder with a gilt (or darker) rolled edge, so the armour reads as plate
+    const edge = trimM ?? mat(shade(w.torsoCol, 0.6), { spec: 0.6, lo: 0.4, hi: 1.3, n: 5 });
+    for (const sh of [nearS, farS]) {
+      const out = sh === nearS ? 1 : -1, c: V3 = [sh[0] + s[0] * out * 0.35, sh[1] + s[1] * out * 0.35, sh[2] + 0.35];
+      P.push(ell(c, f, [1.45 * b, 1.55 * b, 1.05], torsoM, 0.3));
+      P.push(ell([c[0], c[1], c[2] - 0.7], f, [1.7 * b, 1.8 * b, 0.42], edge, 0.1));
+    }
   }
   if (w.torso === "jerkin" || w.torso === "leather" || w.torso === "tailcoat") {
     // coat skirts: a flared cone round the hips, open at the front so the legs stride through
@@ -1140,6 +1177,7 @@ export function render3D(model: Built, fr: number | Frame3): Ray3Out {
       let v = light3(nn, ao, sun);
       if (m.spec) v += glint(nn, 18) * m.spec * 0.9 * (0.3 + 0.7 * sun);
       if (m.grain) v += (hash3(Math.round(x * 1.6), Math.round(y * 1.6), Math.round(z * 1.6)) - 0.5) * m.grain * 0.7;
+      if (m.tex) v += m.tex(x, y, z);
       if (m.glow) v = Math.max(v, 0.62);
       const li = rampStep(v, m.ramp.length, i, j);
       const c = m.ramp[li], a = (j * W + i) * 4;
