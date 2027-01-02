@@ -5,7 +5,8 @@ import { iso } from "./isoBox";
 /**
  * Props of the two deep dungeons (shared/dungeon.ts), painted in code at the dungeon's 1.5 texels per world px:
  * the Lantern Crypt's stone sarcophagi, votive candles and skull stacks, and the Undercity's sandstone pillars,
- * water jars and sand drifts. Light from the top left like everything else.
+ * water jars and sand drifts. Light from the top left like everything else. The sarcophagus and pillar have baked 3D
+ * versions (tools/art/paint/crypt3d.ts, worldProps BAKED_PROPS) with the same frames; the painted ones are the fallback.
  */
 const hash = (x: number, y: number, s: number) => {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 982451653)) | 0;
