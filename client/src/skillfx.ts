@@ -256,22 +256,45 @@ export class SkillFx {
     this.scene.tweens.add({ targets: g, alpha: 0, duration: ms, delay: 40, onComplete: () => g.destroy() });
   }
 
-  /** Bright crescent swipe around a point (weapon trail). */
+  /**
+   * A blade smear in pixels: a crescent that sweeps open over ~90 ms, thick and white-hot at the leading edge, tapering
+   * and cooling through the style's colours toward the tail, a dithered ragged rim, then it burns out tail first.
+   */
   slash(x: number, y: number, r: number, style: FxStyle, ang = Math.random() * Math.PI * 2, sweep = 2.4) {
     const g = this.scene.add.graphics().setDepth(DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
     g.setPosition(x + 0.01, y - 6);
-    const pal = PALETTE[style];
-    const sq = ISO ? 0.55 : 0.75;
-    for (let k = 0; k < 3; k++) {
-      g.lineStyle(3 - k, pal[k] ?? 0xffffff, 1 - k * 0.25).beginPath();
-      for (let i = 0; i <= 12; i++) {
-        const a = ang - sweep / 2 + (sweep * i) / 12, rr = r * (0.75 + 0.25 * Math.sin((i / 12) * Math.PI)) - k * 2;
-        const px = Math.cos(a) * rr, py = Math.sin(a) * rr * sq;
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    const pal = PALETTE[style], sq = ISO ? 0.55 : 0.75, dir = Math.random() < 0.5 ? 1 : -1;
+    // cells of the crescent: u = 0 tail .. 1 leading edge, w = 0 outer rim .. 1 inner edge of the band
+    const cells: { px: number; py: number; u: number; w: number; d: number }[] = [];
+    const seen = new Set<number>(), steps = Math.ceil(r * sweep * 1.4), thick = Math.max(3, r * 0.32);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, a = ang + dir * (-sweep / 2 + sweep * u), t = thick * (0.15 + 0.85 * Math.sin(u * Math.PI * 0.5 + 0.2) ** 1.5);
+      for (let k = 0; k <= t; k += 0.7) {
+        const rr = r - k, px = Math.round(Math.cos(a) * rr), py = Math.round(Math.sin(a) * rr * sq), key = (px + 512) * 1024 + py + 512;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cells.push({ px, py, u, w: k / Math.max(1, t), d: ((px * 7 + py * 13) & 3) / 4 });
       }
-      g.strokePath();
     }
-    this.scene.tweens.add({ targets: g, alpha: 0, angle: 25, duration: 220, onComplete: () => g.destroy() });
+    const start = this.t, open = 90, burn = 200;
+    const draw = () => {
+      const age = this.t - start, head = Math.min(1, age / open), tail = Math.max(0, (age - open * 0.6) / burn) * 1.25;
+      g.clear();
+      for (const c of cells) {
+        if (c.u > head || c.u < tail) continue;
+        const fresh = 1 - (head - c.u), heat = c.u * 0.6 + (1 - c.w) * 0.4 + fresh * 0.25;
+        if (c.w > 0.75 && c.d > heat - 0.2) continue; // a ragged, dithered inner edge
+        if (c.u - tail < 0.12 && c.d > (c.u - tail) / 0.12) continue; // the tail crumbles as it burns out
+        const col = heat > 1.08 ? 0xffffff : heat > 0.95 ? pal[0] : heat > 0.72 ? pal[1] : heat > 0.45 ? pal[2] : pal[3] ?? pal[2];
+        g.fillStyle(col, Math.min(0.95, 0.25 + heat * 0.6)).fillRect(c.px, c.py, 1, 1);
+      }
+    };
+    draw();
+    this.emit(open + burn * 0.85, 16, draw);
+    this.scene.time.delayedCall(open + burn * 0.85 + 20, () => g.destroy());
+    // a few sparks thrown off the leading edge
+    const ea = ang + dir * sweep / 2;
+    for (let i = 0; i < 4; i++) this.p(x + Math.cos(ea) * r, y + Math.sin(ea) * r * sq, 6, pick(pal.slice(0, 2)), { vx: -Math.sin(ea) * dir * rnd(30, 60), vy: Math.cos(ea) * dir * rnd(15, 30), vz: rnd(5, 20), g: 60, life: rnd(180, 300), size: 1 });
   }
 
   /** Column of light from the sky. */
