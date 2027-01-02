@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-02",
+  "pr": 637,
+  "title": "Dust underfoot",
+  "changes": [
+    "Running heroes now kick up dust at every footfall: pale puffs on sand (red in the Badlands), brown on dirt roads and fields, a faint haze on grass, splashes in shallow water, nothing on boards and flagstones.",
+    "Stopping hard from a run skids a small fan of dust ahead of you."
+  ]
+}

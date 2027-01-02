@@ -150,6 +150,7 @@ import { BorderLayer } from "./borders";
 import { FerryLayer, FERRY_NO } from "./ferry";
 import { WAYGATE_RANGE, WAYGATES } from "../../shared/act2";
 import { CROWNWAYS } from "../../shared/crown";
+import { stepDust } from "./stepDust";
 import { fromIso, ISO, IsoView, isoAnchor, isoInput, isoX, isoY, screenDir, screenDir8, screenOf, setBaseDepth } from "./iso";
 import { hudOccludes, hudSlot } from "./hudSlots";
 import { setupChatToggle } from "./chatToggle";
@@ -3841,6 +3842,7 @@ export class TownScene extends Phaser.Scene {
         if (e.sprite.anims.timeScale !== 1 && !(e.sprite.anims.currentAnim?.key ?? "").includes("_run_")) e.sprite.anims.timeScale = 1;
         e.sprite.setAlpha(p.dead ? 0.6 : 1);
         if (this.forms.tick(id, e, moving, this.dirOf(e), now)) e.sprite.setAlpha(0); // a beast in the hero's place
+        else if (!p.dead) stepDust(this, e, moving, now, this.gradeAct ?? 1); // footfall dust, skids, dodge bursts
       } else {
         const step = moving ? Math.floor(now / 150) % 2 : 0;
         // Monsters gather themselves before a blow (wind-up frame) and lunge when it lands (strike frame)
