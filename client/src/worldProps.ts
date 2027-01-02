@@ -75,6 +75,8 @@ export const BAKED_PROPS: Record<string, [number, number]> = {
   ar_rack_oak: [70, 62], ar_rack_salt: [70, 62], ar_rack_sand: [70, 62],
   // Brann's smithy (smithy.ts, same frames and feet; the rack stays painted)
   sm_forge: [132, 132], sm_anvil: [42, 37], sm_quench: [34, 53], sm_grind: [52, 50], sm_bench: [84, 70],
+  // the Mawdeep's grim props (goreArt.ts GORE, same frames and feet; the floor decals stay painted)
+  dg_hook: [36, 74], dg_cage: [50, 70], dg_frame: [46, 66], dg_block: [56, 46], dg_slab: [72, 56], dg_pike: [22, 64],
   wp_venom_caps: [34, 30], wp_ice_spikes: [34, 40], wp_ember_vent: [34, 34], wp_storm_stone: [30, 50], wp_hollow_throne: [108, 120],
   wp_crownstone0: [30, 54], wp_crownstone1: [30, 54], wp_crownstone2: [30, 54], qobj_ward: [30, 54], qobj_ward_broken: [30, 54],
   wc_tent: [132, 110],

@@ -7,6 +7,8 @@ import { iso, timberBeam, timberPost } from "./isoBox";
  * did to the villagers they dragged down. Blood pools and drag smears, villagers' remains, meat hooks, cages, flaying
  * frames, butcher's blocks, the stitching slab where hides are sewn onto the living, and heads on pikes.
  * Painted in code at 1.5 texels per world px like the other dungeon props, dark and weathered, light from the top left.
+ * The standing props have baked 3D versions (tools/art/paint/gore3d.ts, worldProps BAKED_PROPS) with the same frames and
+ * feet; the painted ones here are the fallback.
  */
 const hash = (x: number, y: number, s: number) => {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 982451653)) | 0;
