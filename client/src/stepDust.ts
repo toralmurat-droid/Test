@@ -7,8 +7,8 @@ import { PHONE } from "./phone";
 
 /**
  * Footfall dust (cosmetic): a running hero kicks up a puff at each footfall, sand and dirt more than grass, water
- * splashes, boards and flagstones stay clean; a sharp stop from a run skids a small fan ahead, a dodge throws dust at
- * both ends. One pooled emitter per puff, anchored where it fell, so the dust stays on the ground as the hero runs on.
+ * splashes, boards and flagstones stay clean; a sharp stop from a run skids a small fan ahead (a dodge already has its
+ * own puff in TownScene.showDodge). One pooled emitter per puff, anchored where it fell, so the dust stays on the ground as the hero runs on.
  */
 type Ground = "sand" | "dirt" | "grass" | "stone" | "wood" | "water";
 const LOOK: Record<Ground, { tint: number[]; n: number; a: number; walk: boolean } | null> = {
@@ -104,7 +104,5 @@ export function stepDust(scene: Phaser.Scene, e: Walker, moving: boolean, now: n
     d.ran = 0;
   }
   if (!moving && !run) d.ran = 0;
-  // a dodge roll: a burst where it leaves the ground
-  if (key.includes("_dodge_") && key !== d.k) kick(scene, now, s.x, s.y, g, act, 2, 0, 0, 22);
   d.f = f; d.k = key;
 }
