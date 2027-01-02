@@ -7,6 +7,7 @@ import { isoAnchor } from "./iso";
 import { hsh, IsoPaint, mat, ramp, type Mat, type V3 } from "./isoPaint";
 import { BONER, BRASSR, IRONR, REDR, ROPER, stone, STONER, WOODR, wood } from "./isoProps";
 import { SALT_GLOWS, SALT_PERCHES } from "./saltmereReg";
+import { RACK_KEY, type RackLook } from "./saltRacks";
 import { staticObj } from "./staticChunks";
 import { sheet } from "./worldProps";
 
@@ -292,18 +293,22 @@ function boulder(variant: number) {
 
 // ---- fish racks --------------------------------------------------------------------------------------------------
 export const FISHRACK = { W: 124, H: 56, OY: 14 };
-/** Split fish hung in rows on a drying line along u, swaying (6 frames). The posts are the map's fence. */
-function fishLine(p: import("./worldProps").Pen, f: number) {
+/**
+ * Split fish hung in rows on a drying line along u, swaying (6 frames). The posts are the map's fence. Every third hook
+ * holds a cod, the others herring; a look without one leaves those hooks empty (client/src/saltRacks.ts).
+ */
+const fishLine = (cod: boolean, herring: boolean) => (p: import("./worldProps").Pen, f: number) => {
   const { W, H, OY } = FISHRACK;
   const g = new IsoPaint(p, W, H, 30, OY), ph = (f / N) * TAU;
   const sag = (s: number) => 27 - Math.sin(s * Math.PI) * 2.4;
   for (let i = 0; i < 24; i++) g.rod([i * 4, 0, sag(i / 24)], [(i + 1) * 4, 0, sag((i + 1) / 24)], 0.35, mat(ROPER));
   for (let k = 0; k < 11; k++) {
+    if (!(k % 3 ? herring : cod)) continue;
     const s = (k + 0.5) / 11, x = s * 96, swing = Math.sin(ph + k * 1.7) * 0.7, z0 = sag(s), len = 11 + hsh(k, 1, 41) * 3.5;
     g.rod([x, 0.8, z0], [x + swing * 0.3, 1.2 + swing, z0 - 2.4], 0.22, mat(ROPER, -0.15));
     g.blob([x + swing * 0.3, 1.4 + swing, z0 - 2.4 - len * 0.5], 1.15, 1.9, len * 0.5, (l, s2, t, x2, y2) => ramp(k % 3 ? SMOKED : FISH, l + (t > 0.78 ? 0.14 : 0) - (t < 0.1 ? 0.22 : 0), x2, y2));
   }
-}
+};
 
 // ---- placing -----------------------------------------------------------------------------------------------------
 const hash = (x: number, y: number, s: number) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -416,6 +421,7 @@ function buildLayout(): Spot[] {
 export function addSaltmereProps(scene: Phaser.Scene, light?: (x: number, y: number, lift: number, dx: number) => void) {
   if (!ISO) return;
   layout ??= buildLayout();
+  racks.length = 0; rackShown = undefined; // a new scene (back from the start screen) draws its own racks
   const mk = (key: string, w: number, h: number, frames: number, draw: (p: import("./worldProps").Pen, f: number) => void) => sheet(scene, key, w, h, frames, draw, 0);
   mk("salt_smack0", SMACK.W, SMACK.H, 1, smack(0)); mk("salt_smack1", SMACK.W, SMACK.H, 1, smack(1));
   for (let v = 0; v < 3; v++) mk(`salt_rowboat${v}`, ROWBOAT.W, ROWBOAT.H, 1, rowboat(v));
@@ -423,10 +429,10 @@ export function addSaltmereProps(scene: Phaser.Scene, light?: (x: number, y: num
   mk("salt_post", POST.W, POST.H, 1, mooringPost);
   for (let v = 0; v < 2; v++) mk(`salt_pots${v}`, POTS.W, POTS.H, 1, lobsterPots(v));
   for (let v = 0; v < 4; v++) mk(`salt_boulder${v}`, BOULDER.W, BOULDER.H, 1, boulder(v));
-  mk("salt_fishline", FISHRACK.W, FISHRACK.H, N, fishLine);
-  for (const k of ["salt_buoy", "salt_fishline"]) if (!scene.anims.exists(`${k}_idle`)) scene.anims.create({ key: `${k}_idle`, frames: scene.anims.generateFrameNumbers(k, { start: 0, end: N - 1 }), frameRate: k === "salt_buoy" ? 5 : 3, repeat: -1 });
+  for (const k of ["salt_buoy"]) if (!scene.anims.exists(`${k}_idle`)) scene.anims.create({ key: `${k}_idle`, frames: scene.anims.generateFrameNumbers(k, { start: 0, end: N - 1 }), frameRate: k === "salt_buoy" ? 5 : 3, repeat: -1 });
   const perches = SALT_PERCHES.length;
   for (const s of layout) {
+    if (s.key === "salt_fishline") { racks.push(scene.add.sprite(s.x, s.y, "__DEFAULT").setOrigin(s.ox, s.oy).setScale(1 / TX).setDepth(s.depth ?? s.y).setVisible(false)); continue; }
     const spr = scene.add.sprite(s.x, s.y, s.key, 0).setOrigin(s.ox, s.oy).setScale(1 / TX).setDepth(s.depth ?? s.y).setFlipX(!!s.flip);
     if (s.frames) spr.play({ key: `${s.key}_idle`, startFrame: Math.floor(hash(Math.round(s.x), Math.round(s.y), 9) * N) });
     if (s.bob) { // swell: the hull rides up and down a pixel or so, each out of step
@@ -439,6 +445,25 @@ export function addSaltmereProps(scene: Phaser.Scene, light?: (x: number, y: num
     if (s.key === "salt_post") SALT_PERCHES.push({ x: s.x, y: s.y, z: POST.HEIGHT / TX + 2 });
   }
   void perches;
+}
+
+// ---- the racks follow the hero's quests ---------------------------------------------------------------------------
+const racks: Phaser.GameObjects.Sprite[] = [];
+let rackShown: RackLook | undefined;
+/**
+ * Hangs this hero's catch on the drying lines (rackLook): bakes that look's sheet the first time it is needed and
+ * swaps every rack to it. Cheap to call every frame: it only works when the look changes.
+ */
+export function setSaltRacks(scene: Phaser.Scene, look: RackLook | undefined) {
+  if (!ISO || !look || look === rackShown || !racks.length || !racks[0].scene) return;
+  rackShown = look;
+  const key = RACK_KEY[look];
+  sheet(scene, key, FISHRACK.W, FISHRACK.H, N, fishLine(look === "full" || look === "cod", look === "full" || look === "herring"), 0);
+  if (!scene.anims.exists(`${key}_idle`)) scene.anims.create({ key: `${key}_idle`, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: N - 1 }), frameRate: 3, repeat: -1 });
+  for (const spr of racks) {
+    spr.setTexture(key, 0).setVisible(true).play({ key: `${key}_idle`, startFrame: Math.floor(hash(Math.round(spr.x), Math.round(spr.y), 9) * N) });
+    if (!spr.getData("static")) { spr.setData("static", 1); staticObj(scene, spr); }
+  }
 }
 
 // ---- night glow ------------------------------------------------------------------------------------------------

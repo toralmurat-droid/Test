@@ -107,7 +107,7 @@ Work branch: `claude/wizardly-franklin-nedywr`. All phases shipped in one PR, #4
   burning watch-fire and a smoking smoke-pit per hero. The quay edge along the square was dropped (it stood on the
   beach, five tiles from the water): boulders follow the shore between the piers instead. `shared/saltmere.ts` is
   `area:map` (`tools/ci/critical-areas.mjs`, CLAUDE.md). Review: OK TO MERGE.
-- Open for later: the per-hero town reactions to the Redfang chain (cod on the racks, lanterns lit; Marta's and
-  Agna's lines already follow it); new character art for the five NPCs (placeholder sheets now); tuning the coast sound volumes by ear; a real fishing mechanic (decision 3).
+- Open for later: the per-hero town reactions to the Redfang chain (lanterns lit; cod and herring on the racks done
+  2027-01-02 by the game master, client/src/saltRacks.ts; Marta's and Agna's lines already follow it); new character art for the five NPCs (placeholder sheets now); tuning the coast sound volumes by ear; a real fishing mechanic (decision 3).
 - 2026-11-15: #456 brought Murat's "Tides of Saltmere" (`tides-of-saltmere.mp3`, slot `saltmere`); merging it, this
   branch's placeholder slot (`saltmere-tune.mp3`, `SALT_TOWNS`, its README section) was dropped for it.

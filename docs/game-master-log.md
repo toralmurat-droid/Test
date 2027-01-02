@@ -10,10 +10,12 @@ The first one (2026-12-27, champions in every land) shipped; see Runs.
 
 ## Backlog
 
+- Saltmere leftovers (docs/saltmere-rework-progress.md): harbour lanterns lit per hero after the Redfang chain; a real fishing mechanic.
 - Quest concepts leftovers (docs/quest-concepts-progress.md "Open for a later session"): titles only from Rumours/Apprentice (rumour ambusher party farm fixed 2026-12-29).
 
 ## Runs
 
+- 2027-01-02 (Saturday): quests/story (world reacts to the hero). Saltmere's fish racks follow the hero's own quests: bare drying lines at first, herring after Smoke and Salt, cod after Salt and Steel, both = the old full rack; each look baked only when first needed (client/src/saltRacks.ts, saltmereArt.ts setSaltRacks). Done from docs/saltmere-rework-progress.md "Open for later" (the lanterns half stays open), PR #632.
 - 2027-01-01 (Friday): map/world QoL. Portal stone travel list shows each destination's monster levels ("Lv a-b"), coloured by the hero's level like name plates; a town's stone shows the nearest wilds (shared/portalLevels.ts, client/src/portal.ts levelTag), PR #620.
 - 2026-12-31 (Thursday): characters/progression (backlog item done). Champion hunter titles: each champion slain with the hero there (killing blow or group mate close by, like kill XP) counts, saved as HeroSave.champs; 25 give Champion Hunter, 100 Championsbane (shared/cosmetics.ts CHAMPION_TITLES, server/titles.ts champSlain); the hero panel footer shows the count and the next goal; ACCOUNT_API 7. Also fixed a rumour spot edge case (a "missing" ambusher could rise past its 3-6 tile ring after the snap to open ground; tests/rumours.test.ts failed on 2026-12-31), PR #617.
 - 2026-12-30 (Wednesday): UI/UX. Death recap: the death screen lists what struck the hero in the last 8 s (top 4 sources with hits, damage over time and element colour, total taken; overkill left out), from a short per-hero log the server keeps (shared/deathRecap.ts, client/src/deathRecap.ts, TownRoom damagePlayer + "died"), PR #615.
