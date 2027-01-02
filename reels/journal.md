@@ -372,3 +372,5 @@ POSTED 2027-01-01 17:19: reels/2027-01-01-glass-stings (type: mobs) https://www.
 - Shape (test = shrunk war report: one live battle, one story, 4 short lines): 'this camp flipped 10 times in 2 days' -> 'four clans held it since new year' -> 'bandits, blobs, Wardens all at once' -> 'who holds it by sunday?' -> end card. Blob Slayer 8.6 s, 5 cuts, ~11 s. No 'Wardens hold it now' line (siege could flip it before posting).
 - Take 1 dropped: bats (AoE) inside the camp provoked the Warden troops, the hero died in shot 2 and respawned in Oakvale ('No magic in Oakvale!'). Take 2 (basic attacks only) survived but the west-gate shot (236,111) was empty, so its text 'bandits, blobs, Wardens' was false. Take 3: all shots inside the stockade, attacks only, REEL_HEAL=1; battle (bandits vs Wardens) in frame 1. 11.0 s.
 - Next: Sun 01-03 Reckoning result (Crown, from war.json 'reck' after 21:00 Zurich tonight) unless Murat confirmed vote options.
+
+POSTED 2027-01-02 17:40: reels/2027-01-02-camp-flips (Saturday war report #3) https://www.instagram.com/reel/Dhs003dAwaE/
